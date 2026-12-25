@@ -1,0 +1,19 @@
+name: Report a mistake
+description: A wrong answer, broken code or a broken link
+title: "Mistake: "
+labels: ["bug"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Question id or file
+      placeholder: lc-207
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong, and what is right?
+      description: Link a source if you can.
+    validations:
+      required: true

@@ -1,0 +1,21 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python tools/build_index.py --check
+      - run: python tools/build_page.py --check
+      - name: No private questions in the repo
+        run: test -z "$(git ls-files my-questions page/my-questions.js)"

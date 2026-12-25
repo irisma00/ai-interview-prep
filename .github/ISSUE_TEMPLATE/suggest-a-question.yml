@@ -1,0 +1,23 @@
+name: Suggest a question
+description: A question that is missing here
+title: "Question: "
+labels: ["new question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: In your own words. No questions from a confidential interview.
+    validations:
+      required: true
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options: [Coding, Data coding, Machine learning, Statistics, NLP, LLM, LLM agents, Not sure]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the source, if there is one

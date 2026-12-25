@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions | AI interview prep</title>
+<meta name="claude:search" content="A study page for interview questions on coding, data coding, machine learning, statistics, NLP and LLMs. Related questions are grouped in a list on the left. Open one to think first, then show the answer, the mock interview or the code. Each person can mark questions done and write notes. Like flash cards with a reading pane.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light;--bg:#fff2f2;--bar:#a9b5df;--panel:#fffcfc;--tint:#fff2f2;--line:#ecd8da;--ink:#181b2e;--soft:#43475c;--accent:#46549a;--strong:#2d336b;--mark:#a9b5df;--key:#8a2a9b;--str:#2a6b33;--com:#666a7c;--num:#a34700;--fn:#1f56b5;--type:#0b6a76;--serif:"Times New Roman",Times,"Liberation Serif",serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=white]{--bg:#fff;--bar:#f1f3f8;--panel:#fff;--tint:#f1f3f8;--line:#d9dce5;--ink:#1b1d24;--soft:#50545f;--accent:#3f4f9c;--strong:#26315f}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16171d;--bar:#22242f;--panel:#1c1d25;--tint:#2b2d3a;--line:#3a3d4d;--ink:#e4e5ec;--soft:#abafbe;--accent:#a3b1ec;--strong:#c3ccf7;--mark:#6f7cb5;--key:#d9a3ec;--str:#9ccf9b;--com:#9a9fb0;--num:#f0aa78;--fn:#8fb8ff;--type:#74cbd6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--serif);overflow-x:clip}
+a{color:var(--strong)}
+button,input,textarea,select{font:inherit;color:inherit}
+::placeholder{color:var(--soft);opacity:1}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 12px;min-height:32px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--strong);border-color:var(--strong);color:var(--panel)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{background:var(--bar);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px}
+h1{font:700 1.25rem/1.2 var(--serif);color:var(--strong);margin:0}
+#q{flex:1 1 150px;max-width:280px}
+#q,#topic,#theme{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:.9375rem;min-height:32px}
+#filters{display:flex;flex-wrap:wrap;gap:4px 8px;margin-left:auto}
+.fg{display:flex;gap:4px}
+.fg+.fg{border-left:1px solid var(--accent);padding-left:8px}
+#filters button{min-height:30px;padding:2px 8px;font-size:.8125rem;border-radius:16px}
+#filters .c{margin-left:4px;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:clamp(240px,24vw,360px) minmax(0,1fr) clamp(240px,22vw,340px);grid-template-rows:minmax(0,1fr);height:calc(100vh - var(--hh,56px))}
+#list{overflow-y:auto;border-right:1px solid var(--line);padding:0 0 32px}
+#list h2{font:700 .9375rem/1.3 var(--serif);color:var(--strong);margin:0;padding:16px 16px 4px}
+#list h2 span,.sec .n{color:var(--soft);font-weight:400;font-size:.8125rem;margin-left:4px;font-variant-numeric:tabular-nums}
+#list h3{margin:0}
+.sec{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:4px 16px;min-height:32px;font:700 .8125rem/1.3 var(--serif);color:var(--accent)}
+.sec .n{margin-left:auto}
+.sec:hover,.row:hover{background:var(--panel)}
+.chev{display:inline-block;width:8px;transition:transform .15s}
+.sec[aria-expanded=true] .chev{transform:rotate(90deg)}
+.row{display:flex;align-items:flex-start;gap:4px;padding:0 12px 0 28px}
+.row.cur{background:var(--panel);box-shadow:inset 3px 0 0 var(--accent)}
+:root[data-theme=white] :is(.row,.sec):hover,:root[data-theme=white] .row.cur{background:var(--tint)}
+.item{flex:1;text-align:left;background:none;border:0;border-radius:0;padding:4px 0;font-size:.8125rem;line-height:1.35;min-height:28px}
+.item small{color:var(--soft);font-size:.75rem;margin-left:4px}
+.blank{border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--soft);font-size:.6875rem;margin-left:4px;white-space:nowrap}
+.dn{flex:none;position:relative;width:16px;height:16px;min-height:0;padding:0;margin-top:6px;border-radius:50%;border-color:var(--mark);font-size:.6875rem;line-height:1}
+.dn::after{content:"";position:absolute;inset:-6px}
+#view{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#head{padding:12px 24px 8px;border-bottom:1px solid var(--line)}
+#head h2{font:700 1.25rem/1.3 var(--serif);color:var(--strong);margin:0}
+#meta{color:var(--soft);font-size:.8125rem}
+#ctl{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#ctl button,#back{font-size:.8125rem;min-height:28px;padding:2px 12px;border-radius:16px}
+#doneBtn{margin-left:auto}
+#body{flex:1;overflow:auto;padding:16px 24px 64px;background:var(--panel)}
+#side{border-left:1px solid var(--line);display:flex;flex-direction:column;padding:16px;gap:8px;overflow:auto}
+#side h3{margin:0;font:700 .9375rem var(--serif);color:var(--accent)}
+#mine{flex:1;min-height:200px;resize:vertical;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+#status,.empty{color:var(--soft);font-size:.8125rem}
+.empty{font-size:1rem;max-width:60ch}
+#rel{display:flex;flex-direction:column;gap:4px;font-size:.875rem;line-height:1.35}
+#back{display:none;margin-bottom:8px}
+.md{max-width:72ch;margin:0 auto;line-height:1.6}
+.md h2,.md h3,.md h4{font:700 1.0625rem/1.3 var(--serif);color:var(--strong);margin:24px 0 8px}
+.md h2{font-size:1.1875rem}
+.md>:first-child{margin-top:0}
+.md p,.md ul,.md ol,.md table,.md pre,.md blockquote{margin:0 0 12px}
+.md ul,.md ol{padding-left:24px}
+.md code{font:.875em/1.5 var(--mono);background:var(--tint);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+.md pre{font:.9375rem/1.5 var(--mono);overflow-x:auto;padding:4px 0}
+.md pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;font-size:.9375rem}
+.md th,.md td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--tint)}
+.md .katex-display{overflow-x:auto;overflow-y:hidden}
+.hljs-keyword,.hljs-literal{color:var(--key)}
+.hljs-string,.hljs-regexp{color:var(--str)}
+.hljs-comment,.hljs-meta{color:var(--com);font-style:italic}
+.hljs-number{color:var(--num)}
+.hljs-title,.hljs-title.function_{color:var(--fn)}
+.hljs-title.class_{color:var(--type)}
+.hljs-built_in,.hljs-type{color:var(--type)}
+.hljs-params{color:var(--ink)}
+.hljs-subst{color:var(--ink)}
+.md.wide{max-width:none}
+.turn.i{color:var(--strong)}
+.turn.c{border-left:3px solid var(--mark);padding-left:12px}
+@media(max-width:64em){main{grid-template-columns:clamp(240px,32vw,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#side{grid-column:2;border-left:0;border-top:1px solid var(--line);max-height:32vh}#list{grid-row:1/3}#mine{min-height:64px}}
+@media(max-width:47.5em){main{display:block;height:auto}#list{border:0}#view,#side{display:none}#side{max-height:none}#mine{min-height:160px}.open #list,.open header{display:none}.open #view{display:block}.open #side{display:flex}#body{overflow:visible;padding:16px}#head{padding:12px 16px 8px}#back{display:inline-block}#filters{margin-left:0;flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.fg,#filters button{flex:none;white-space:nowrap}#head{position:relative}#ctl button:not(#doneBtn){padding:2px 9px}#doneBtn{position:absolute;top:12px;right:16px}}
+@media(pointer:coarse){button,#q,#topic,#theme,.item,.sec,#filters button,#ctl button,#back{min-height:44px}#rel a{display:flex;align-items:center;min-height:44px}#q,#topic,#theme,#mine{font-size:1rem}.item{padding:12px 0}.dn{min-height:0;margin:14px 14px 0}.dn::after{inset:-14px}.row{padding-right:0}}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header>
+  <h1>Questions</h1>
+  <input id="q" type="search" placeholder="Search" aria-label="Search questions, answers and notes">
+  <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+  <select id="theme" aria-label="Color theme"><option value="">Blush</option><option value="white">White</option><option value="dark">Dark</option></select>
+  <div id="filters" role="group" aria-label="Filter">
+    <span class="fg"><button data-f="all" aria-pressed="true">All<span class="c"></span></button></span>
+    <span class="fg"><button data-f="todo" aria-pressed="false">Not done<span class="c"></span></button><button data-f="done" aria-pressed="false">Done<span class="c"></span></button><button data-f="noted" aria-pressed="false">My notes<span class="c"></span></button></span>
+    <span class="fg"><button data-f="Easy" aria-pressed="false">Easy<span class="c"></span></button><button data-f="Medium" aria-pressed="false">Medium<span class="c"></span></button><button data-f="Hard" aria-pressed="false">Hard<span class="c"></span></button></span>
+    <span class="fg"><button data-f="open" aria-pressed="false">Blank<span class="c"></span></button></span>
+  </div>
+</header>
+<main>
+  <nav id="list" aria-label="Questions"></nav>
+  <section id="view">
+    <div id="head"><p class="empty">Pick a question on the left. The answer stays hidden until you ask for it.</p></div>
+    <div id="body"></div>
+  </section>
+  <aside id="side">
+    <h3>My notes</h3>
+    <textarea id="mine" aria-label="My notes on this question" placeholder="Pick a question first" disabled></textarea>
+    <div id="status" role="status"></div>
+    <div id="rel"></div>
+  </aside>
+</main>
+<script src="questions.js"></script>
+<script src="my-questions.js"></script><!-- your private questions, if you have any -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const all = window.QUESTIONS || [], byId = new Map(all.map(x => [x.id, x]));
+const isQ = x => x.kind !== "guide";
+let cur = null, tab = "question", filter = "all", store = null, noStore = false;
+
+// Marks and notes. Every change goes to this browser first. In Claude it is then saved to the
+// viewer's own private space, and the browser copy is dropped once that worked.
+const LOCAL = "interview-questions", OPEN = "interview-questions-open";
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
+
+// Color theme, kept in this browser
+const theme = document.getElementById("theme"), root = document.documentElement;
+theme.value = root.dataset.theme || "";
+if (theme.selectedIndex < 0) theme.value = "";
+theme.onchange = () => {
+  root.dataset.theme = theme.value;
+  try { localStorage.setItem("interview-questions-theme", theme.value); } catch (_) {}
+};
+const waiting = read(LOCAL, {}), mine = {...waiting}, busy = {}, timers = {};
+let openSecs = new Set(read(OPEN, []));
+const isDone = x => !!mine[x.id]?.done, isNoted = x => !!mine[x.id]?.text?.trim();
+
+function change(id, part, delay) {
+  waiting[id] = {...waiting[id], ...part, q: id, at: new Date().toISOString()};  // only what changed
+  mine[id] = {...mine[id], ...waiting[id]};
+  const kept = write(LOCAL, waiting);
+  if (noStore) say(id, kept ? "Saved in this browser." : "Not saved: this browser blocks storage.");
+  else say(id, "Saving…");
+  if (store) { clearTimeout(timers[id]); timers[id] = setTimeout(() => flush(id), delay); }
+}
+async function flush(id) {
+  const row = waiting[id];
+  if (!store || busy[id] || !row) return;
+  busy[id] = true;
+  let ok = false;
+  try {
+    const saved = await store.doc(id).get();  // keep what another device saved
+    await store.doc(id).set({done: false, text: "", ...(saved.exists ? saved.data() : {}), ...row});
+    ok = true;
+    if (waiting[id] === row) { delete waiting[id]; write(LOCAL, waiting); say(id, "Saved."); }
+  } catch (e) { say(id, "Kept in this browser, not in your account: " + (e?.message || e)); }
+  busy[id] = false;
+  if (ok && waiting[id]) flush(id);
+}
+function say(id, text) { if (cur?.id === id) $("#status").textContent = text; }
+
+async function connect() {
+  let db = null, me = null;
+  try { db = await window.claude?.use?.("db"); me = db && await (await window.claude.use("user"))?.id(); } catch (_) {}
+  if (!db || !me) { noStore = true; return; }
+  const base = "data/users/" + me;
+  store = {doc: id => db.doc(base + "/" + id)};
+  db.collection(base).onSnapshot(snap => {
+    snap.docs.forEach(d => { const v = d.data(); if (v.q) mine[v.q] = {...v, ...waiting[v.q]}; });
+    paint();
+  }, () => { if (cur) $("#status").textContent = "Your saved marks could not load. Reload the page to try again."; });
+  Object.keys(waiting).forEach(flush);
+}
+
+// List
+const FILTERS = {all: () => true, todo: x => !isDone(x), done: isDone, noted: isNoted, open: x => !x.answered,
+  Easy: x => x.difficulty === "Easy", Medium: x => x.difficulty === "Medium", Hard: x => x.difficulty === "Hard"};
+const text = new Map(all.map(x => [x.id, [x.title, x.id, x.group, x.topic, x.question, x.answer].join(" ").toLowerCase()]));
+function matches(x) {
+  if ($("#topic").value && x.topic !== $("#topic").value) return false;
+  if (filter !== "all" && !(isQ(x) && FILTERS[filter](x))) return false;
+  const words = $("#q").value.trim().toLowerCase();
+  return !words || text.get(x.id).includes(words) || (mine[x.id]?.text || "").toLowerCase().includes(words);
+}
+function renderList() {
+  const shown = all.filter(matches), topics = new Map();
+  shown.forEach(x => {
+    if (!topics.has(x.topic)) topics.set(x.topic, new Map());
+    const groups = topics.get(x.topic);
+    if (!groups.has(x.group)) groups.set(x.group, []);
+    groups.get(x.group).push(x);
+  });
+  const unfold = $("#q").value.trim() !== "";
+  const count = xs => { const qs = xs.filter(isQ); return qs.length ? `${qs.filter(isDone).length} / ${qs.length}` : xs.length; };
+  $("#list").innerHTML = [...topics].map(([topic, groups]) => `<h2>${esc(topic)}<span>${count([...groups.values()].flat())}</span></h2>` +
+    [...groups].map(([group, xs]) => {
+      const key = topic + "/" + group, open = unfold || openSecs.has(key);
+      return `<h3><button class="sec" data-sec="${esc(key)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">›</span><span>${esc(group)}</span><span class="n">${count(xs)}</span></button></h3>` + (open ? xs.map(row).join("") : "");
+    }).join("")).join("") || `<p class="empty" style="padding:16px">Nothing matches.</p>`;
+  const inTopic = all.filter(x => isQ(x) && (!$("#topic").value || x.topic === $("#topic").value));
+  $("#filters").querySelectorAll("button").forEach(b => { b.querySelector(".c").textContent = inTopic.filter(FILTERS[b.dataset.f]).length; });
+}
+function row(x) {
+  const note = [x.private ? "private" : "", x.difficulty, isNoted(x) ? "noted" : ""].filter(Boolean).join(", ");
+  return `<div class="row${cur === x ? " cur" : ""}"><button class="item" data-id="${esc(x.id)}"${cur === x ? ' aria-current="true"' : ""}>${esc(x.title)}${note ? `<small>${esc(note)}</small>` : ""}${x.answered ? "" : `<span class="blank" title="No answer yet">blank</span>`}</button>` +
+    (isQ(x) ? `<button class="dn" data-done="${esc(x.id)}" aria-pressed="${isDone(x)}" aria-label="Done: ${esc(x.title)}">${isDone(x) ? "✓" : ""}</button>` : "") + `</div>`;
+}
+
+// Question
+const TABS = [["question", "Question"], ["answer", "Answer"], ["mock", "Mock interview"], ["code", "Code"]];
+const tabsOf = x => isQ(x) ? TABS.filter(([k]) => k === "question" || x[k]) : [["answer", "Guide"]];
+function open(id, push = true) {
+  const [name, part] = id.split("~");  // "guide-patterns~intervals" is one section of a guide
+  id = name;
+  const x = byId.get(id);
+  if (!x) return;
+  cur = x; tab = tabsOf(x)[0][0];
+  openSecs.add(x.topic + "/" + x.group); write(OPEN, [...openSecs]);
+  if (push) { try { history.replaceState(null, "", "#" + id); } catch (_) {} }
+  document.body.classList.add("open");
+  $("#head").innerHTML = `<button id="back">Back</button><h2>${esc(x.title)}</h2><div id="meta">${[x.topic, x.group, x.difficulty].filter(Boolean).map(esc).join(" · ")}</div>
+    <div id="ctl">${tabsOf(x).map(([k, label]) => `<button data-tab="${k}">${label}</button>`).join("")}${isQ(x) ? `<button id="doneBtn"></button>` : ""}</div>`;
+  $("#mine").disabled = false; $("#mine").placeholder = "Your notes or your own code. Saved as you type.";
+  $("#mine").value = mine[id]?.text || ""; $("#status").textContent = "";
+  const rel = (x.related || []).map(r => byId.get(r)).filter(Boolean);
+  $("#rel").innerHTML = rel.length ? `<h3>Related questions</h3>` + rel.map(r => `<a href="#${esc(r.id)}">${esc(r.title)}</a>`).join("") : "";
+  show(); paint();
+  $("#list .cur")?.scrollIntoView({block: "nearest"});
+  const slug = h => h.textContent.toLowerCase().replace(/[^\w\- ]/g, "").trim().replace(/ /g, "-");
+  if (part) [...$("#body").querySelectorAll("h2, h3, h4")].find(h => slug(h) === part)?.scrollIntoView();
+}
+function show() {
+  $("#ctl").querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+  const box = $("#body"), x = cur;
+  box.scrollTop = 0;
+  if (tab === "code") { box.innerHTML = `<div class="md wide"><pre><code></code></pre></div>`; box.querySelector("code").textContent = x.code; color(box, "python"); return; }
+  box.innerHTML = `<div class="md"></div>`;
+  const md = box.firstChild;
+  if (x[tab]) markdown(md, x[tab]);
+  if (tab === "mock") md.querySelectorAll("p").forEach(p => { const who = p.firstElementChild?.textContent; if (who === "Interviewer:") p.className = "turn i"; if (who === "Candidate:") p.className = "turn c"; });
+  if (tab === "question") {
+    const p = document.createElement("p"); p.className = "empty";
+    if (x.answered) p.textContent = "Answer it in your own words first, then open the answer" + (x.mock ? " or the mock interview." : ".");
+    else p.innerHTML = `No answer yet. In a copy of the repo, ask Claude Code or Codex: <code>Answer ${esc(x.id)} and write the transcript</code>`;
+    md.append(p);
+  }
+}
+
+// Colors for code. Without a known language the code stays plain.
+function color(box, lang) {
+  if (!window.hljs) return;
+  box.querySelectorAll("pre code").forEach(c => {
+    const l = lang || c.className.match(/language-(\S+)/)?.[1];
+    if (l && hljs.getLanguage(l)) c.innerHTML = hljs.highlight(c.textContent, {language: l}).value;
+  });
+}
+
+// Markdown: formulas are taken out first and drawn by KaTeX at the end.
+function markdown(box, src) {
+  const tex = [];
+  const keep = (t, block) => `<span data-tex="${tex.push([t, block]) - 1}"></span>`;
+  const parts = src.split(/(^```[\s\S]*?^```[ \t]*$|`[^`\n]+`)/m);
+  const out = parts.map(p => {
+    const m = p.match(/^```math\n([\s\S]*?)\n```/);
+    if (m) return keep(m[1], true);
+    if (p.startsWith("`")) return p;
+    return p.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => keep(t, true)).replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g, (_, t) => keep(t, false));
+  }).join("");
+  if (!window.marked || !window.DOMPurify) { box.style.whiteSpace = "pre-wrap"; box.textContent = src; return; }
+  box.innerHTML = DOMPurify.sanitize(marked.parse(out, {gfm: true}), {FORBID_TAGS: ["style", "form", "iframe", "img"], FORBID_ATTR: ["style"]});
+  box.querySelectorAll("[data-tex]").forEach(s => {
+    const [t, block] = tex[s.dataset.tex] || [""];
+    if (window.katex) katex.render(t, s, {displayMode: block, throwOnError: false}); else s.textContent = t;
+  });
+  color(box);
+  box.querySelectorAll("a[href^='https://']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+}
+
+function paint() {
+  renderList();
+  if (!cur) return;
+  const b = $("#doneBtn");
+  if (b) { b.setAttribute("aria-pressed", isDone(cur)); b.textContent = isDone(cur) ? "✓ Done" : "Mark done"; }
+  if (document.activeElement !== $("#mine")) $("#mine").value = mine[cur.id]?.text || "";
+}
+function toggle(id) { change(id, {done: !mine[id]?.done}, 0); paint(); }
+
+$("#list").onclick = e => {
+  const sec = e.target.closest(".sec"), dn = e.target.closest(".dn"), item = e.target.closest(".item");
+  if (sec) { const k = sec.dataset.sec; openSecs.has(k) ? openSecs.delete(k) : openSecs.add(k); write(OPEN, [...openSecs]); renderList(); $(`.sec[data-sec="${CSS.escape(k)}"]`)?.focus(); }
+  else if (dn) { toggle(dn.dataset.done); $(`.dn[data-done="${dn.dataset.done}"]`)?.focus(); }
+  else if (item) open(item.dataset.id);
+};
+$("#head").onclick = e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; show(); }
+  else if (b.id === "doneBtn") toggle(cur.id);
+  else if (b.id === "back") { document.body.classList.remove("open"); $("#list .cur")?.scrollIntoView({block: "center"}); }
+};
+$("#mine").oninput = e => { change(cur.id, {text: e.target.value}, 700); renderList(); };
+// Tab adds four spaces, Shift+Tab removes them, Enter keeps the indent. Esc, then Tab, leaves the box.
+let leave = false;
+$("#mine").onkeydown = e => {
+  const c = e.target;
+  if (e.isComposing) return;
+  if (e.key === "Escape") { leave = true; return; }
+  if (e.key === "Shift") return;
+  const from = c.value.lastIndexOf("\n", c.selectionStart - 1) + 1, line = c.value.slice(from, c.selectionStart);
+  if (e.key === "Tab" && !leave) {
+    e.preventDefault();
+    const a = c.selectionStart, b = c.selectionEnd, old = c.value.slice(from, b);
+    if (!e.shiftKey && a === b) document.execCommand("insertText", false, "    ");
+    else {
+      const now = e.shiftKey ? old.replace(/^ {1,4}/gm, "") : old.replace(/^(?=.)/gm, "    ");
+      if (now === old) return;
+      const first = e.shiftKey ? -Math.min(4, old.match(/^ */)[0].length) : 4;
+      c.setSelectionRange(from, b);
+      document.execCommand(now ? "insertText" : "delete", false, now);
+      c.setSelectionRange(Math.max(from, a + first), Math.max(from, b + now.length - old.length));
+    }
+  } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    document.execCommand("insertText", false, "\n" + line.match(/^ */)[0] + (/:\s*$/.test(line) ? "    " : ""));
+  }
+  leave = false;
+};
+$("#q").oninput = renderList;
+$("#topic").onchange = renderList;
+$("#filters").onclick = e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  filter = b.dataset.f;
+  $("#filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderList();
+};
+addEventListener("hashchange", () => open(location.hash.slice(1), false));
+new ResizeObserver(() => document.documentElement.style.setProperty("--hh", $("header").offsetHeight + "px")).observe($("header"));
+
+[...new Set(all.map(x => x.topic))].forEach(t => $("#topic").add(new Option(t, t)));
+if (!openSecs.size) { const f = all.find(isQ); if (f) openSecs.add(f.topic + "/" + f.group); }
+if (all.length) renderList(); else $("#list").innerHTML = `<p class="empty" style="padding:16px">No questions found. Run python tools/build_page.py.</p>`;
+if (byId.has(location.hash.slice(1).split("~")[0])) open(location.hash.slice(1), false);
+connect();
+}
+</script>
+</body>
+</html>
