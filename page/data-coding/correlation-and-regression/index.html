@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlation and regression: data coding interview questions | AI interview prep</title>
+<meta name="description" content="4 data coding interview questions on Correlation and regression, with answers and mock interviews: How do you compare the directions of two vectors? How closely do two lists follow a straight line?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/correlation-and-regression/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Correlation and regression: data coding interview questions | AI interview prep">
+<meta property="og:description" content="4 data coding interview questions on Correlation and regression, with answers and mock interviews: How do you compare the directions of two vectors? How closely do two lists follow a straight line?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/correlation-and-regression/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Correlation and regression: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-cosine">How do you compare the directions of two vectors?</a></li><li><a href="#dc-pearson">How closely do two lists follow a straight line?</a></li><li><a href="#dc-spearman">How do you measure a trend that is not a straight line?</a></li><li><a href="#dc-fit-line">How do you find the least-squares line through some points?</a></li></ul>
+<section id="dc-cosine">
+<h2>How do you compare the directions of two vectors?</h2>
+<p>Compare the directions of two vectors, given as lists.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+
+
+def dot(u, v):
+    if len(u) != len(v):
+        raise ValueError(&quot;the lists must have the same length&quot;)
+    return sum(a * b for a, b in zip(u, v))
+
+
+def cosine(u, v):
+    size = math.hypot(*u) * math.hypot(*v)
+    product = dot(u, v)
+    return product / size if size else 0.0
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; cosine([3, 4], [6, 8]), cosine([3, 4], [4, 3])
+(1.0, 0.96)
+&gt;&gt;&gt; cosine([3, 4], [4, -3]), cosine([3, 4], [-3, -4])
+(0.0, -1.0)
+</code></pre>
+<p><strong>How it works:</strong> <code>dot</code> grows with the length of both vectors and with how well they line up. Dividing by both lengths leaves only the second part, a number from -1 to 1. <code>math.hypot(*u)</code> is the length of u. One pass over the d numbers of each vector: O(d).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The zero vector points nowhere. The true answer is undefined, and this version says 0.</li>
+<li><code>zip</code> stops at the shorter list without a word. <code>dot</code> therefore checks the lengths.</li>
+<li>Rounding can lead to 1.0000000000000002. Limit the value to the range -1 to 1 before you ask for the angle.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What if you search for the best match among many vectors?</em> Divide each stored vector by its length once. Afterwards the cosine is a dot product, and a matrix product scores the whole collection.</li>
+<li><em>Cosine or Euclidean distance?</em> For vectors of length 1 both give the same ranking, because the squared distance is 2 - 2 * cosine.</li>
+<li><em>What does cosine ignore?</em> Size. A user who rated 2 films and one who rated 200 can look the same. If the size matters, use the dot product.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> How similar are the vectors (3, 4) and (4, 3)?</p>
+<p><strong>Candidate:</strong> Do you care about their direction, or also about their length?</p>
+<p><strong>Interviewer:</strong> Direction.</p>
+<p><strong>Candidate:</strong> Then cosine similarity. The dot product is 12 plus 12, so 24. Both lengths are 5. 24 / 25 is 0.96, so they point in almost the same direction.</p>
+<p><strong>Interviewer:</strong> What can fail in your function?</p>
+<p><strong>Candidate:</strong> Lists of different length and a vector of zeros. I raise an error for the first. For the second I return 0 and say so in the documentation.</p>
+<p><strong>Interviewer:</strong> I have 5 million stored vectors and one query at a time.</p>
+<p><strong>Candidate:</strong> I scale the stored vectors to length 1 in advance and multiply the matrix with the scaled query. If that takes too long, I use an approximate index such as HNSW. It looks at a small part of the vectors and may miss a few true neighbors.</p>
+<p><strong>Interviewer:</strong> How would you know how many it misses?</p>
+<p><strong>Candidate:</strong> I take a few hundred queries, compute the exact top 10 by brute force, and measure which share the index returns.</p>
+</details>
+<p><a href="../../#dc-cosine">Mark done or take notes</a></p>
+</section>
+<section id="dc-pearson">
+<h2>How closely do two lists follow a straight line?</h2>
+<p>Measure how closely two lists follow a straight line, from -1 to 1.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def deviations(values):
+    center = sum(values) / len(values)
+    return [v - center for v in values]
+
+
+def pearson(xs, ys):
+    if len(xs) != len(ys):
+        raise ValueError(&quot;the lists must have the same length&quot;)
+    if len(set(xs)) &lt; 2 or len(set(ys)) &lt; 2:
+        raise ValueError(&quot;each list needs at least two different values&quot;)
+    return cosine(deviations(xs), deviations(ys))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; practice, mistakes = [2, 4, 6, 8, 10], [9, 7, 8, 3, 3]
+&gt;&gt;&gt; round(pearson(practice, mistakes), 3)
+-0.894
+&gt;&gt;&gt; pearson([-3, -1, 1, 3], [3, 1, 1, 3])
+0.0
+</code></pre>
+<p><strong>How it works:</strong> Shift both lists so that their mean is 0, then take the cosine of the two shifted lists. A positive product means that both values are on the same side of their means. In the example, more practice goes with fewer mistakes: the products add up to -32, and -32 / (√40 * √32) is about -0.894.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A list with one repeated value does not vary, so there is nothing to correlate. This function raises an error, where NumPy warns and returns <code>nan</code>.</li>
+<li>The second example is y = |x|. y is fully determined by x, but the falling half cancels the rising half.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What changes if you convert minutes to hours?</em> Nothing. Shifting or stretching a list by a positive factor does not change the correlation.</li>
+<li><em>When do you prefer Spearman?</em> For curved relations that always go up or always go down, and for data with outliers. It is <a href="#dc-spearman">Pearson on the ranks</a>.</li>
+<li><em>Cities with more cafes have more traffic accidents. What do you conclude?</em> That both grow with population. Correlation alone cannot tell a cause from a shared cause.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Is there a link between practice hours and mistakes?</p>
+<p><strong>Candidate:</strong> I would plot the points first. For one number, I use the Pearson correlation, if a straight line is a fair description.</p>
+<p><strong>Interviewer:</strong> Assume it is. How do you compute it?</p>
+<p><strong>Candidate:</strong> I subtract the mean from each list. Then I multiply pairwise and add, and divide by the lengths of the two shifted lists. It is the cosine similarity after centering.</p>
+<p><strong>Interviewer:</strong> You get -0.894. Interpret it.</p>
+<p><strong>Candidate:</strong> Strong and negative: people with more practice make fewer mistakes. Its square is 0.8, so a line explains 80% of the variation in mistakes. With five people this is uncertain.</p>
+<p><strong>Interviewer:</strong> Another pair of columns gives exactly 0. Nothing there?</p>
+<p><strong>Candidate:</strong> No straight-line trend. There can still be a curve. For x from -3 to 3 and y as the absolute value of x, the correlation is 0 although x decides y.</p>
+<p><strong>Interviewer:</strong> And if one column never changes?</p>
+<p><strong>Candidate:</strong> Then the formula is 0 / 0. I raise an error. Returning 0 would claim that there is no relation, and we do not know that.</p>
+</details>
+<p><a href="../../#dc-pearson">Mark done or take notes</a></p>
+</section>
+<section id="dc-spearman">
+<h2>How do you measure a trend that is not a straight line?</h2>
+<p>Compute the Spearman correlation. Tied values share the average of their ranks.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def ranks(values):
+    &quot;&quot;&quot;Rank 1 is the smallest. Equal values get their average rank.&quot;&quot;&quot;
+    if any(value != value for value in values):
+        raise ValueError(&quot;nan has no rank&quot;)
+    order = sorted(range(len(values)), key=lambda row: values[row])
+    result = [0.0] * len(values)
+    start = 0
+    while start &lt; len(order):
+        end = start
+        while end &lt; len(order) and values[order[end]] == values[order[start]]:
+            end += 1
+        for row in order[start:end]:
+            result[row] = (start + 1 + end) / 2
+        start = end
+    return result
+
+
+def spearman(xs, ys):
+    return pearson(ranks(xs), ranks(ys))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; ranks([30, 10, 20, 20])
+[4.0, 1.0, 2.5, 2.5]
+&gt;&gt;&gt; dose, growth = [1, 2, 3, 4, 5, 6], [2, 3, 5, 9, 40, 300]
+&gt;&gt;&gt; round(pearson(dose, growth), 3), round(spearman(dose, growth), 3)
+(0.724, 1.0)
+</code></pre>
+<p><strong>How it works:</strong> Replace each value by its place in the sorted order, then take the Pearson correlation of the places. Only the order matters, so any curve that always rises gives 1. Equal values form a run in the sorted order. A run from position <code>start + 1</code> to <code>end</code> gets the average of the two. The sort costs O(n log n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Ties need the average rank. If ties are ranked by their position in the file, the result changes with the order of the rows.</li>
+<li>The short formula 1 - 6 * sum(d²) / (n * (n² - 1)) is only exact without ties.</li>
+<li><code>nan</code> is not equal to anything, itself included, so it has no place in an order. Reject it.</li>
+<li>A constant list has equal ranks everywhere, so <code>pearson</code> raises an error.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>When is Spearman close to 0 although x decides y?</em> When the curve goes up and then down, such as y = x² around 0.</li>
+<li><em>What is Kendall's tau?</em> It counts pairs: the share of pairs in the same order minus the share in the opposite order. It is easier to interpret, and usually smaller in size.</li>
+<li><em>Where does this appear in machine learning?</em> When a metric is compared with human ratings. The scales differ, so only the order is compared.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Growth rises with the dose, but the Pearson correlation is only 0.72. Why?</p>
+<p><strong>Candidate:</strong> Pearson measures how close the points are to a line. Here the last value is 300 and the one before it 40, so the curve bends sharply.</p>
+<p><strong>Interviewer:</strong> I only want to know if more dose means more growth.</p>
+<p><strong>Candidate:</strong> Then I use the ranks. Both lists always go up, so the ranks are 1 to 6 in both, and the Spearman correlation is 1.</p>
+<p><strong>Interviewer:</strong> Two plants have the same growth. Which rank do they get?</p>
+<p><strong>Candidate:</strong> Both get the average of the places they fill. For 10, 20, 20, 30 the two 20s fill places 2 and 3, so each gets 2.5.</p>
+<p><strong>Interviewer:</strong> What if the 300 was a typing error and should be 30?</p>
+<p><strong>Candidate:</strong> The rank falls from 6 to 5, and the 40 rises to 6. Spearman goes from 1 to about 0.94. An extreme value can only move by places, so its influence is limited.</p>
+<p><strong>Interviewer:</strong> You have 1.0 from six plants. Is the effect proven?</p>
+<p><strong>Candidate:</strong> If there were no link, a perfect order in one given direction would have a chance of 1 in 720. So chance is unlikely. Whether the dose is the cause depends on how the doses were assigned.</p>
+</details>
+<p><a href="../../#dc-spearman">Mark done or take notes</a></p>
+</section>
+<section id="dc-fit-line">
+<h2>How do you find the least-squares line through some points?</h2>
+<p>Find the slope and intercept with the smallest sum of squared errors.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def fit_line(xs, ys):
+    if len(xs) != len(ys) or len(set(xs)) &lt; 2:
+        raise ValueError(&quot;need equal lengths and two different x values&quot;)
+    dx = deviations(xs)
+    slope = dot(dx, ys) / dot(dx, dx)
+    return slope, (sum(ys) - slope * sum(xs)) / len(xs)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; hours, battery = [0, 2, 3, 7], [10, 7, 5.5, -0.5]
+&gt;&gt;&gt; fit_line(hours, battery)
+(-1.5, 10.0)
+</code></pre>
+<p><strong>How it works:</strong> The slope compares how y moves with x to how x moves at all. Centering x is enough: the mean of y cancels, because the centered x values add up to 0. The intercept makes the errors add up to 0. One pass, O(n).</p>
+<p>Gradient descent reaches the same line in many small steps:</p>
+<pre><code class="language-python">def descend_line(xs, ys, rate=0.05, steps=1000):
+    slope = intercept = 0.0
+    for _ in range(steps):
+        push_slope = push_intercept = 0.0
+        for x, y in zip(xs, ys):
+            miss = y - (slope * x + intercept)
+            push_slope += miss * x
+            push_intercept += miss
+        slope += rate * 2 * push_slope / len(xs)
+        intercept += rate * 2 * push_intercept / len(xs)
+    return slope, intercept
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; [round(v, 4) for v in descend_line(hours, battery)]
+[-1.5, 10.0]
+&gt;&gt;&gt; [round(v, 4) for v in descend_line(hours, battery, rate=0.001)]
+[-0.6224, 5.5839]
+&gt;&gt;&gt; [f&quot;{v:.0e}&quot; for v in descend_line(hours, battery, rate=0.1, steps=50)]
+['-1e+17', '-2e+16']
+</code></pre>
+<p>Each point pushes the line toward itself. A point above the line pushes the intercept up, and it pushes the slope in proportion to its x. The average push, times the learning rate, is one step. The three runs show a good rate, a rate that is too small to arrive in 1,000 steps, and one that overshoots further each time.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>All points on one vertical line: no slope exists, so raise an error. A single point is the same case.</li>
+<li>The largest safe rate depends on the scale of x. Here it is about 0.06. With x in minutes and not hours, it would be far smaller.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Who needs gradient descent if there is a formula?</em> Models without a formula, such as neural networks, and data that does not fit in memory.</li>
+<li><em>Could it stop at the wrong line?</em> The squared error of a line has a single valley if x varies. With a small enough rate and enough steps it reaches the bottom.</li>
+<li><em>How good is the fit?</em> R-squared compares the squared errors of the line with those of a flat guess at the mean of y. At 1 the line hits every point, at 0 it is no better than the flat guess. On new data it can be negative:</li>
+</ul>
+<pre><code class="language-python">def r_squared(actual, predicted):
+    if len(actual) != len(predicted) or len(set(actual)) &lt; 2:
+        raise ValueError(&quot;need equal lengths and two different actual values&quot;)
+    misses = [a - p for a, p in zip(actual, predicted)]
+    spread = deviations(actual)
+    return 1 - dot(misses, misses) / dot(spread, spread)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; week, stock = [0, 1, 2, 3, 4], [9, 8, 6, 6, 1]
+&gt;&gt;&gt; slope, intercept = fit_line(week, stock)
+&gt;&gt;&gt; round(slope, 3), round(intercept, 3)
+(-1.8, 9.6)
+&gt;&gt;&gt; round(r_squared(stock, [slope * w + intercept for w in week]), 3)
+0.853
+</code></pre>
+<ul>
+<li><em>Can you fit it from running sums, without a second pass for the means?</em> Yes, with four sums. They can be updated point by point and added across machines:</li>
+</ul>
+<pre><code class="language-python">def fit_line_from_sums(points):
+    n = x_sum = y_sum = xx_sum = xy_sum = 0
+    low, high = math.inf, -math.inf
+    for x, y in points:
+        n += 1
+        x_sum += x
+        y_sum += y
+        xx_sum += x * x
+        xy_sum += x * y
+        low, high = min(low, x), max(high, x)
+    spread = n * xx_sum - x_sum * x_sum
+    if low &gt;= high or spread == 0:
+        raise ValueError(&quot;need at least two different x values&quot;)
+    slope = (n * xy_sum - x_sum * y_sum) / spread
+    return slope, (y_sum - slope * x_sum) / n
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; [round(v, 3) for v in fit_line_from_sums(zip(week, stock))]
+[-1.8, 9.6]
+&gt;&gt;&gt; late = [1.7e9 + w for w in week]
+&gt;&gt;&gt; round(fit_line(late, stock)[0], 3)
+-1.8
+&gt;&gt;&gt; round(fit_line_from_sums(zip(late, stock))[0], 3)
+0.011
+</code></pre>
+<p>The last result is wrong. Unix timestamps have squares with 19 digits, a float keeps about 16, and <code>spread</code> is a small difference of two such numbers. Subtract the first timestamp from each x before summing. Rounding is also why the code compares the smallest and the largest x: for seven points at x = 0.7, <code>spread</code> is tiny but not 0.</p>
+<ul>
+<li><em>What does one outlier do?</em> Squaring gives it a lot of influence, above all at the far left or right. Absolute errors or the Huber loss reduce that.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Battery level against hours of use. Fit a line.</p>
+<p><strong>Candidate:</strong> Least squares, predicting the level from the hours?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> I subtract the mean from the hours. The slope is the dot product of the centered hours and the levels, over the dot product of the centered hours with themselves. For your four points the slope is -1.5 per hour and the intercept is 10.</p>
+<p><strong>Interviewer:</strong> Prove that it is right.</p>
+<p><strong>Candidate:</strong> The points lie on 10 minus 1.5 times the hours, so all four errors are 0. For noisy data I would compare with <code>numpy.polyfit</code> and check that the errors add up to 0.</p>
+<p><strong>Interviewer:</strong> Solve it by gradient descent.</p>
+<p><strong>Candidate:</strong> I start with slope 0 and intercept 0. In each step I compute the miss for each point, y minus the prediction. The intercept moves by the rate times twice the average miss. The slope uses the average of miss times x.</p>
+<p><strong>Interviewer:</strong> After a few steps you see values like 1e16.</p>
+<p><strong>Candidate:</strong> The rate is too high, so each step lands further away on the other side. I lower it until the loss falls steadily. Standardizing x also helps, because slope and intercept then react on a similar scale.</p>
+<p><strong>Interviewer:</strong> And if it is stable but wrong?</p>
+<p><strong>Candidate:</strong> Then it may not be finished. With rate 0.001 and 1,000 steps I get a slope of -0.62. I would plot the loss: if it still falls at the end, I need more steps or a higher rate.</p>
+</details>
+<p><a href="../../#dc-fit-line">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

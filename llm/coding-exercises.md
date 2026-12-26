@@ -35,7 +35,7 @@ _No answer yet._
 
 _No answer yet._
 
-## Write a custom transformer loss that covers both forward and backward prediction.
+## Write a transformer loss for forward and backward prediction.
 <!-- id: llm-code-bidirectional-loss | related: ml-loss-functions, llm-masking -->
 
 _No answer yet._

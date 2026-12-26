@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays and hashing: coding interview questions | AI interview prep</title>
+<meta name="description" content="12 coding interview questions on Arrays and hashing, with answers and mock interviews: 1. Two Sum. 13. Roman to Integer. 14. Longest Common Prefix. 49. Group Anagrams.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/arrays-and-hashing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arrays and hashing: coding interview questions | AI interview prep">
+<meta property="og:description" content="12 coding interview questions on Arrays and hashing, with answers and mock interviews: 1. Two Sum. 13. Roman to Integer. 14. Longest Common Prefix. 49. Group Anagrams.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/arrays-and-hashing/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Arrays and hashing: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-1">1. Two Sum</a></li><li><a href="#lc-13">13. Roman to Integer</a></li><li><a href="#lc-14">14. Longest Common Prefix</a></li><li><a href="#lc-49">49. Group Anagrams</a></li><li><a href="#lc-128">128. Longest Consecutive Sequence</a></li><li><a href="#lc-169">169. Majority Element</a></li><li><a href="#lc-217">217. Contains Duplicate</a></li><li><a href="#lc-242">242. Valid Anagram</a></li><li><a href="#lc-268">268. Missing Number</a></li><li><a href="#lc-347">347. Top K Frequent Elements</a></li><li><a href="#lc-349">349. Intersection of Two Arrays</a></li><li><a href="#lc-1929">1929. Concatenation of Array</a></li></ul>
+<section id="lc-1">
+<h2>1. Two Sum <small>Easy</small></h2>
+<p>Given a list of integers and a target, return the positions of the two different elements whose sum is the target. The input has exactly one such pair. <a href="https://leetcode.com/problems/two-sum/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>nums = [8, 1, 5, 11]</code>, <code>target = 16</code> gives <code>[2, 3]</code>, because 5 + 11 = 16.</p>
+<p>Limits: up to 10⁴ numbers, values and target between -10⁹ and 10⁹.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the list sorted?</td>
+<td>Sorted input allows two pointers with O(1) extra space. Here it is not sorted.</td>
+</tr>
+<tr>
+<td>Can values repeat?</td>
+<td>Yes. Two equal values may be the answer, for example <code>[5, 5]</code> with target 10.</td>
+</tr>
+<tr>
+<td>Can one element be used twice?</td>
+<td>No. This decides the order of &quot;check&quot; and &quot;store&quot; in the loop.</td>
+</tr>
+<tr>
+<td>Return positions or values?</td>
+<td>Positions. Sorting the plain list would lose them.</td>
+</tr>
+<tr>
+<td>What if there is no pair?</td>
+<td>The problem promises one. The code still returns <code>[]</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>For each number <code>num</code>, the only useful partner is <code>target - num</code>. A hash map from value to position answers &quot;have I already seen it, and where?&quot; in O(1) on average.</p>
+<p>It is enough to look backwards. For the answer pair <code>(i, j)</code> with <code>i &lt; j</code>, the element at <code>i</code> is already in the map when the loop reaches <code>j</code>.</p>
+<h3>Approaches</h3>
+<p>Code: <code>two_sum.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>two_sum_brute</code></td>
+<td>Try every pair</td>
+<td>O(n²)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>two_sum_sorted</code></td>
+<td>Sort (index, value) pairs, move two pointers inward</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>two_sum</code></td>
+<td>One pass with a hash map</td>
+<td>O(n) average</td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<p>With n = 10⁴ there are about 5 × 10⁷ pairs. Brute force is slow in Python but not impossible. The hash map is the expected answer.</p>
+<p>Why the two pointers in <code>two_sum_sorted</code> are safe: if the smallest and largest remaining values add up to too little, the smallest one cannot reach the target with any remaining partner, so it can be dropped. The other side is symmetric.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Storing before checking.</strong> With target 16, the number 8 would find itself and return the same position twice. <code>two_sum</code> checks first and stores after.</li>
+<li><strong>Sorting the plain list.</strong> The original positions are lost. Sort pairs instead, as <code>two_sum_sorted</code> does.</li>
+<li><strong>Using <code>target - num in nums</code> on the list.</strong> That is a linear scan inside a loop, so the total is O(n²).</li>
+<li><strong>Building the whole map first and forgetting to compare positions.</strong> A two-pass version must check that the partner is a different element.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>What if the numbers arrive as a stream?</strong> The one-pass version already works. It needs memory for every distinct value seen so far.</li>
+<li><strong>What about three numbers?</strong> Sort, fix one number, and run two pointers on the rest: O(n²).</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You get a list of integers and a target. Return the positions of the two elements that add up to the target.</p>
+<p><strong>Candidate:</strong> Let me check that I understand. For <code>[8, 1, 5, 11]</code> and target 16, I return <code>[2, 3]</code>, because 5 plus 11 is 16. I return positions, not values.</p>
+<p><strong>Interviewer:</strong> Correct.</p>
+<p><strong>Candidate:</strong> Can the list contain duplicates?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> So <code>[5, 5]</code> with target 10 gives <code>[0, 1]</code>. But I may not use one element twice, so in my first example 8 cannot pair with itself?</p>
+<p><strong>Interviewer:</strong> Right.</p>
+<p><strong>Candidate:</strong> Is the list sorted?</p>
+<p><strong>Interviewer:</strong> No.</p>
+<p><strong>Candidate:</strong> Does the order of the two positions matter, and is there always an answer?</p>
+<p><strong>Interviewer:</strong> Any order. There is always exactly one answer.</p>
+<p><strong>Candidate:</strong> How large are the list and the values?</p>
+<p><strong>Interviewer:</strong> Up to ten thousand numbers. Values can be large and negative.</p>
+<p><strong>Candidate:</strong> Then I cannot use the values as array positions. The simplest solution is to try every pair with two loops. That is O(n²) time and O(1) space. For ten thousand numbers it is about fifty million pairs, which is slow in Python.</p>
+<p><strong>Interviewer:</strong> Can you do better?</p>
+<p><strong>Candidate:</strong> For each number I know exactly which partner I need: the target minus that number. The inner loop only searches for that partner. If I keep a hash map from value to position, the search is O(1) on average, and the whole thing is O(n) time and O(n) space.</p>
+<p><strong>Interviewer:</strong> Would sorting help?</p>
+<p><strong>Candidate:</strong> It would work with two pointers, but I would have to sort pairs of index and value to keep the positions. That is O(n log n) time and still O(n) space, so the hash map is better here.</p>
+<p><strong>Interviewer:</strong> Go ahead and code the hash map.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def two_sum(nums, target):
+    seen = {}
+    for i, num in enumerate(nums):
+        if target - num in seen:
+            return [seen[target - num], i]
+        # store after the check, so an element never pairs with itself
+        seen[num] = i
+    return []
+</code></pre>
+<p>I check for the partner first and store the current number after. The final <code>return []</code> is only reached if there is no pair.</p>
+<p><strong>Interviewer:</strong> Is it a problem that you only look at earlier elements?</p>
+<p><strong>Candidate:</strong> No. For the answer pair, one position comes first. When I reach the second one, the first is already in the map. So one pass is enough.</p>
+<p><strong>Interviewer:</strong> Run it on your example.</p>
+<p><strong>Candidate:</strong> <code>nums = [8, 1, 5, 11]</code>, target 16.</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th>num</th>
+<th>needed</th>
+<th>in the map?</th>
+<th>map after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>8</td>
+<td>no, the map is empty</td>
+<td>{8: 0}</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>15</td>
+<td>no</td>
+<td>{8: 0, 1: 1}</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>11</td>
+<td>no</td>
+<td>{8: 0, 1: 1, 5: 2}</td>
+</tr>
+<tr>
+<td>3</td>
+<td>11</td>
+<td>5</td>
+<td>yes, at position 2</td>
+<td>return <code>[2, 3]</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first row shows why the order matters. If I stored 8 before checking, it would match itself.</p>
+<p><strong>Interviewer:</strong> What happens with <code>[5, 5]</code> and target 10?</p>
+<p><strong>Candidate:</strong> The first 5 needs 5, the map is empty, so I store position 0. The second 5 needs 5 and finds position 0. I return <code>[0, 1]</code>. With negative numbers, <code>[-3, 8, 3, 1]</code> and target 0 gives <code>[0, 2]</code>.</p>
+<p><strong>Interviewer:</strong> What is the complexity?</p>
+<p><strong>Candidate:</strong> O(n) time on average, because each number does one lookup and one insert. The space is O(n) for the map. Hash lookups can degrade with many collisions, so the O(n) is an average, not a worst case.</p>
+<p><strong>Interviewer:</strong> What if the list were sorted?</p>
+<p><strong>Candidate:</strong> I would put one pointer at each end. If the sum is too small, I move the left pointer right. If it is too large, I move the right pointer left. That is O(n) time and O(1) extra space.</p>
+<p><strong>Interviewer:</strong> Why does that never skip the answer?</p>
+<p><strong>Candidate:</strong> Say the sum is too small. The right value is the largest one left, so the left value cannot reach the target with any remaining partner. Dropping it is safe. The same argument works on the other side.</p>
+<p><strong>Interviewer:</strong> Now I have one fixed list and many targets.</p>
+<p><strong>Candidate:</strong> I would sort once with the positions attached and run two pointers for each target, which is O(n) per query with no new memory. If the list is small and there are very many queries, I could store every pair sum once. That costs O(n²) time and space, and then each query is one lookup.</p>
+<p><strong>Interviewer:</strong> And if I want every pair, not just one?</p>
+<p><strong>Candidate:</strong> I would map each value to a list of its positions and output all earlier partners for each number. The time is O(n) plus the size of the output, and the output can be quadratic when many values are equal.</p>
+<p><strong>Interviewer:</strong> Good. That covers it.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Two Sum: https://leetcode.com/problems/two-sum/&quot;&quot;&quot;
+
+
+def two_sum_brute(nums, target):
+    &quot;&quot;&quot;Try every pair. O(n^2) time, O(1) space.&quot;&quot;&quot;
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+    return []
+
+
+def two_sum_sorted(nums, target):
+    &quot;&quot;&quot;Sort (index, value) pairs, then move two pointers.
+    O(n log n) time, O(n) space.&quot;&quot;&quot;
+    pairs = sorted(enumerate(nums), key=lambda pair: pair[1])
+    left, right = 0, len(pairs) - 1
+    while left &lt; right:
+        total = pairs[left][1] + pairs[right][1]
+        if total == target:
+            return sorted([pairs[left][0], pairs[right][0]])
+        if total &lt; target:
+            left += 1
+        else:
+            right -= 1
+    return []
+
+
+def two_sum(nums, target):
+    &quot;&quot;&quot;Remember each value&#x27;s index and look up the complement.
+    O(n) time, O(n) space.&quot;&quot;&quot;
+    seen = {}
+    for i, num in enumerate(nums):
+        if target - num in seen:
+            return [seen[target - num], i]
+        # store after the check, so an element never pairs with itself
+        seen[num] = i
+    return []
+</code></pre></details>
+<p><a href="../../#lc-1">Mark done or take notes</a></p>
+</section>
+<section id="lc-13">
+<h2>13. Roman to Integer <small>Easy</small></h2>
+<p>Convert a valid Roman numeral between 1 and 3999 to an integer. Symbols are added, except that a smaller symbol directly before a larger one is subtracted, as in IV = 4. <a href="https://leetcode.com/problems/roman-to-integer/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>&quot;MCDXLIV&quot;</code> is M + CD + XL + IV = 1000 + 400 + 40 + 4 = 1444.</p>
+<p>Limits: 1 to 15 characters.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the input always a valid numeral?</td>
+<td>The short solution is only correct for valid input. <code>&quot;IC&quot;</code> would give 99 without an error.</td>
+</tr>
+<tr>
+<td>Only uppercase I, V, X, L, C, D, M?</td>
+<td>Then a dictionary lookup never fails.</td>
+</tr>
+<tr>
+<td>Is the range 1 to 3999?</td>
+<td>No zero, no negatives, no bar notation for larger numbers.</td>
+</tr>
+<tr>
+<td>Is it called once or millions of times?</td>
+<td>With only 3999 possible inputs, a full lookup table is an option.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>A valid numeral goes from large to small. A smaller symbol stands before a larger one only in the six subtractive pairs:</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>IV</th>
+<th>IX</th>
+<th>XL</th>
+<th>XC</th>
+<th>CD</th>
+<th>CM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Value</td>
+<td>4</td>
+<td>9</td>
+<td>40</td>
+<td>90</td>
+<td>400</td>
+<td>900</td>
+</tr>
+</tbody>
+</table>
+<p>So one comparison with the next symbol is enough: smaller than the next means subtract, otherwise add.</p>
+<h3>Approaches</h3>
+<p>Code: <code>roman_to_integer.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>roman_to_int_expand</code></td>
+<td>Replace each pair by plain additions (CM becomes DCCCC), then sum</td>
+<td>O(n), six passes</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>roman_to_int</code></td>
+<td>One pass, compare with the next symbol</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p>The longest valid numeral is <code>MMMDCCCLXXXVIII</code> = 3888 with 15 characters, so both are constant time in practice.</p>
+<p>A right-to-left scan works too. Keep the previous value, subtract the current one if it is smaller, and add it otherwise. This needs no bounds check.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Missing bounds check.</strong> The last symbol has no next one. Test <code>i + 1 &lt; len(s)</code> first.</li>
+<li><strong>Using <code>&lt;=</code> instead of <code>&lt;</code>.</strong> Equal neighbors as in <code>II</code> must be added.</li>
+<li><strong>Ignoring the result of <code>s.replace</code>.</strong> Strings are immutable, so <code>replace</code> returns a new one.</li>
+<li><strong>Assuming invalid input fails.</strong> <code>&quot;IIII&quot;</code> returns 4 and <code>&quot;IC&quot;</code> returns 99, although neither is a standard numeral.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Convert a Roman numeral, given as a string, to an integer.</p>
+<p><strong>Candidate:</strong> Let me restate it. There are seven symbols from I for 1 to M for 1000. Normally I add the values. In six cases a smaller symbol stands before a larger one and is subtracted, like IV for 4 or CM for 900.</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Can I assume the input is a valid numeral? So I never see <code>&quot;IIII&quot;</code> or <code>&quot;IC&quot;</code>?</p>
+<p><strong>Interviewer:</strong> Assume it is valid for now.</p>
+<p><strong>Candidate:</strong> Only uppercase letters, not empty, and values from 1 to 3999?</p>
+<p><strong>Interviewer:</strong> Correct.</p>
+<p><strong>Candidate:</strong> Is it called once, or many times, for example inside a parser?</p>
+<p><strong>Interviewer:</strong> Start with a single call. We can talk about scale later.</p>
+<p><strong>Candidate:</strong> The input has at most 15 characters, so speed is not the problem. I want something simple and clearly correct.</p>
+<p>The direct approach is to remove the special cases first. I replace each of the six pairs with its plain form, so CM becomes DCCCC and IV becomes IIII. Then I add up all characters. It is correct, but it lists the six rules by hand and builds a new string up to six times.</p>
+<p><strong>Interviewer:</strong> Can you avoid that?</p>
+<p><strong>Candidate:</strong> Yes. In a valid numeral the symbols go from large to small. The only time a smaller one comes before a larger one is in a subtractive pair. So I need one pass: if a symbol is smaller than the next one, I subtract it, otherwise I add it.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">VALUES = {&quot;I&quot;: 1, &quot;V&quot;: 5, &quot;X&quot;: 10, &quot;L&quot;: 50, &quot;C&quot;: 100, &quot;D&quot;: 500, &quot;M&quot;: 1000}
+
+
+def roman_to_int(s):
+    total = 0
+    for i, ch in enumerate(s):
+        if i + 1 &lt; len(s) and VALUES[ch] &lt; VALUES[s[i + 1]]:
+            total -= VALUES[ch]
+        else:
+            total += VALUES[ch]
+    return total
+</code></pre>
+<p>The bounds check covers the last symbol, which is always added. The comparison is strict, so the two symbols in II are both added.</p>
+<p><strong>Interviewer:</strong> Walk me through an example.</p>
+<p><strong>Candidate:</strong> <code>&quot;MCDXLIV&quot;</code>, which should be 1444.</p>
+<table>
+<thead>
+<tr>
+<th>symbol</th>
+<th>next</th>
+<th>action</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M</td>
+<td>C</td>
+<td>add 1000</td>
+<td>1000</td>
+</tr>
+<tr>
+<td>C</td>
+<td>D</td>
+<td>smaller, subtract 100</td>
+<td>900</td>
+</tr>
+<tr>
+<td>D</td>
+<td>X</td>
+<td>add 500</td>
+<td>1400</td>
+</tr>
+<tr>
+<td>X</td>
+<td>L</td>
+<td>smaller, subtract 10</td>
+<td>1390</td>
+</tr>
+<tr>
+<td>L</td>
+<td>I</td>
+<td>add 50</td>
+<td>1440</td>
+</tr>
+<tr>
+<td>I</td>
+<td>V</td>
+<td>smaller, subtract 1</td>
+<td>1439</td>
+</tr>
+<tr>
+<td>V</td>
+<td>none</td>
+<td>add 5</td>
+<td>1444</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interviewer:</strong> What is the complexity?</p>
+<p><strong>Candidate:</strong> O(n) time for one pass and O(1) extra space, because the dictionary always has seven entries.</p>
+<p><strong>Interviewer:</strong> Which tests would you write?</p>
+<p><strong>Candidate:</strong> <code>&quot;I&quot;</code> for the smallest input. <code>&quot;II&quot;</code> for equal neighbors. <code>&quot;IX&quot;</code> for a subtraction at the end and <code>&quot;XLII&quot;</code> for one at the start, which is 42. <code>&quot;MMMCMXCIX&quot;</code> for the largest value, 3999. <code>&quot;MMMDCCCLXXXVIII&quot;</code> for the longest input, 3888. Since there are only 3999 values, I could also write the reverse conversion and test all of them.</p>
+<p><strong>Interviewer:</strong> Is there another way to write the loop?</p>
+<p><strong>Candidate:</strong> I can scan from right to left and keep the previous value. If the current value is smaller, I subtract it, otherwise I add it. It has the same complexity and needs no bounds check.</p>
+<p><strong>Interviewer:</strong> Now the input may be invalid. What changes?</p>
+<p><strong>Candidate:</strong> My function would return a wrong answer without any error. <code>&quot;IIII&quot;</code> gives 4 and <code>&quot;IC&quot;</code> gives 99. I would do a round trip: convert to an integer, convert that back to the standard numeral, and compare it with the input. I would also check the characters first and require a value from 1 to 3999. The range check is needed because a simple converter turns 4000 into <code>&quot;MMMM&quot;</code>, which would match.</p>
+<p><strong>Interviewer:</strong> How do you convert back?</p>
+<p><strong>Candidate:</strong> Greedy, with 13 values from large to small, pairs included.</p>
+<pre><code class="language-python">def int_to_roman(num):
+    table = [(1000, &quot;M&quot;), (900, &quot;CM&quot;), (500, &quot;D&quot;), (400, &quot;CD&quot;),
+             (100, &quot;C&quot;), (90, &quot;XC&quot;),
+             (50, &quot;L&quot;), (40, &quot;XL&quot;), (10, &quot;X&quot;), (9, &quot;IX&quot;),
+             (5, &quot;V&quot;), (4, &quot;IV&quot;), (1, &quot;I&quot;)]
+    parts = []
+    for value, symbol in table:
+        count, num = divmod(num, value)
+        parts.append(symbol * count)
+    return &quot;&quot;.join(parts)
+</code></pre>
+<p>For 1444 it takes one M and leaves 444, then CD leaves 44, then XL leaves 4, then IV.</p>
+<p><strong>Interviewer:</strong> Now it is called millions of times.</p>
+<p><strong>Candidate:</strong> There are only 3999 valid numerals. I would build a dictionary from numeral to integer once, using this converter. Each call is one lookup, and a missing key means the input is invalid. It costs a little startup time and memory, so I would only do it if profiling showed that this function matters.</p>
+<p><strong>Interviewer:</strong> Last one. The characters arrive one at a time.</p>
+<p><strong>Candidate:</strong> I hold one pending value. When a new symbol arrives, I subtract the pending value if it is smaller than the new one, otherwise I add it. The new symbol becomes the pending one. At the end I add what is pending. That is O(1) memory.</p>
+<p><strong>Interviewer:</strong> Good, thank you.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Roman to Integer: https://leetcode.com/problems/roman-to-integer/&quot;&quot;&quot;
+
+VALUES = {&quot;I&quot;: 1, &quot;V&quot;: 5, &quot;X&quot;: 10, &quot;L&quot;: 50, &quot;C&quot;: 100, &quot;D&quot;: 500, &quot;M&quot;: 1000}
+EXPANDED = {&quot;IV&quot;: &quot;IIII&quot;, &quot;IX&quot;: &quot;VIIII&quot;, &quot;XL&quot;: &quot;XXXX&quot;, &quot;XC&quot;: &quot;LXXXX&quot;,
+           &quot;CD&quot;: &quot;CCCC&quot;, &quot;CM&quot;: &quot;DCCCC&quot;}
+
+
+def roman_to_int_expand(s):
+    &quot;&quot;&quot;Rewrite each subtractive pair as plain additions, then sum.
+    O(n) time, O(n) space.&quot;&quot;&quot;
+    for pair, plain in EXPANDED.items():
+        # strings are immutable: keep the returned value
+        s = s.replace(pair, plain)
+    return sum(VALUES[ch] for ch in s)
+
+
+def roman_to_int(s):
+    &quot;&quot;&quot;Subtract a symbol when a larger one follows it, otherwise add it.
+    O(n) time, O(1) space.&quot;&quot;&quot;
+    total = 0
+    for i, ch in enumerate(s):
+        if i + 1 &lt; len(s) and VALUES[ch] &lt; VALUES[s[i + 1]]:
+            total -= VALUES[ch]
+        else:
+            total += VALUES[ch]
+    return total
+</code></pre></details>
+<p><a href="../../#lc-13">Mark done or take notes</a></p>
+</section>
+<section id="lc-14">
+<h2>14. Longest Common Prefix <small>Easy</small></h2>
+<p>Given a list of strings, return the longest string that all of them start with. Return <code>&quot;&quot;</code> if there is none. <a href="https://leetcode.com/problems/longest-common-prefix/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[&quot;interview&quot;, &quot;internet&quot;, &quot;interval&quot;]</code> gives <code>&quot;inter&quot;</code>.</p>
+<p>Limits: 1 to 200 strings, each with 0 to 200 lowercase letters.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can the list be empty?</td>
+<td>The problem says no. The code returns <code>&quot;&quot;</code> anyway.</td>
+</tr>
+<tr>
+<td>Can a string be empty?</td>
+<td>Yes, and then the answer is <code>&quot;&quot;</code>.</td>
+</tr>
+<tr>
+<td>Lowercase only?</td>
+<td>No case or Unicode handling needed.</td>
+</tr>
+<tr>
+<td>One call, or many queries on a changing set?</td>
+<td>Many queries need a stored prefix or a trie.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>The answer is a prefix of every string, so it is a prefix of the first one and no longer than the shortest one. Use the first string as a reference and compare column by column. Stop at the first difference or when a string ends.</p>
+<p><strong>This is optimal in the worst case.</strong> If all n strings are the same and have length m, every one of the n × m characters must be read, because any unread character could differ.</p>
+<h3>Approaches</h3>
+<p>Code: <code>longest_common_prefix.py</code>. Here n is the number of strings, m the length of the shortest one, and k the length of the first one.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>longest_common_prefix_brute</code></td>
+<td>Try prefixes of the first string, longest first</td>
+<td>O(n × k²)</td>
+</tr>
+<tr>
+<td><code>longest_common_prefix_sorted</code></td>
+<td>Compare only the smallest and the largest string</td>
+<td>O(n) string comparisons, each at most the string length</td>
+</tr>
+<tr>
+<td><code>longest_common_prefix</code></td>
+<td>Compare column by column</td>
+<td>O(n × m)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why the smallest and largest are enough.</strong> Let <code>low</code> and <code>high</code> be the first and last string in dictionary order, with common prefix p. Every other string lies between them. A string between two strings that start with p must also start with p. The answer cannot be longer than p, because <code>low</code> and <code>high</code> are in the list.</p>
+<p>Other options:</p>
+<ul>
+<li><strong>Shrink a running prefix</strong> string by string. Same O(n × m) bound up to string lengths, but a mismatch in the last string is found late.</li>
+<li><strong>Binary search on the length.</strong> If length L works, every shorter length works. This is O(n × m × log m), so it is slower here.</li>
+<li><strong>Trie.</strong> It reads every character of every string. It pays off for many prefix queries, not for one.</li>
+</ul>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Reading <code>s[i]</code> before checking the length.</strong> For <code>[&quot;ab&quot;, &quot;a&quot;]</code> this raises <code>IndexError</code>. Test <code>i == len(s)</code> first.</li>
+<li><strong>Wrong direction in the brute force.</strong> Counting up from 0 and returning the first match always returns <code>&quot;&quot;</code>, because every string starts with <code>&quot;&quot;</code>.</li>
+<li><strong>Forgetting the final return.</strong> When the whole first string matches, as in <code>[&quot;a&quot;, &quot;ab&quot;]</code>, the loop ends without a difference.</li>
+<li><strong>Trie without an end mark.</strong> For <code>[&quot;ab&quot;, &quot;abc&quot;]</code> a walk along single children would give <code>&quot;abc&quot;</code>. Stop at a node where a word ends.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>Which pair has the longest common prefix?</strong> Sort the strings. The best pair is adjacent in sorted order.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Write a function that finds the longest common prefix of a list of strings.</p>
+<p><strong>Candidate:</strong> So for <code>[&quot;interview&quot;, &quot;internet&quot;, &quot;interval&quot;]</code> I return <code>&quot;inter&quot;</code>, and for <code>[&quot;cat&quot;, &quot;dog&quot;]</code> I return the empty string?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Can the list be empty, or can a single string be empty?</p>
+<p><strong>Interviewer:</strong> There is always at least one string. A string can be empty.</p>
+<p><strong>Candidate:</strong> If any string is empty, the answer is empty. With a single string, the answer is that string. Are the characters only lowercase letters?</p>
+<p><strong>Interviewer:</strong> Yes. Up to 200 strings with up to 200 characters each.</p>
+<p><strong>Candidate:</strong> So at most 40,000 characters in total. Is this one call, or many queries on the same set?</p>
+<p><strong>Interviewer:</strong> One call for now.</p>
+<p><strong>Candidate:</strong> The answer must be a prefix of the first string. The brute force tries each prefix of the first string, from longest to shortest, and returns the first one that all strings start with. If the first string has k characters, that is k prefixes, n strings, and up to k steps per check, so O(n × k²). It would pass, but it compares the same first characters again and again.</p>
+<p><strong>Interviewer:</strong> How do you avoid that?</p>
+<p><strong>Candidate:</strong> I compare column by column. First character 0 of all strings, then character 1, and so on. I stop at the first difference, or when a string has no more characters. Each character is read at most once, so it is O(n × m), where m is the length of the shortest string.</p>
+<p><strong>Interviewer:</strong> Can it be done faster?</p>
+<p><strong>Candidate:</strong> Not in the worst case. If all strings are identical, I must read every character to be sure, because any one I skip could be different.</p>
+<p><strong>Interviewer:</strong> Did you consider other approaches?</p>
+<p><strong>Candidate:</strong> A trie works, but it reads every string completely before it can answer, so it only helps with many queries. Another idea is to look only at the smallest and the largest string in dictionary order. Everything else lies between them, so the common prefix of those two is shared by all. That is short, but it needs a proof. I prefer the column scan.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def longest_common_prefix(strs):
+    if not strs:
+        return &quot;&quot;
+    first = strs[0]
+    for i, ch in enumerate(first):
+        for s in strs[1:]:
+            if i == len(s) or s[i] != ch:
+                return first[:i]
+    return first
+</code></pre>
+<p>The first string is the reference. For each position I check all other strings. If one has ended or has a different character, the prefix is everything before position i. If the loop finishes, the whole first string is the prefix.</p>
+<p><strong>Interviewer:</strong> Why is the length check first?</p>
+<p><strong>Candidate:</strong> <code>or</code> stops at the first true condition. If <code>i</code> equals the length of <code>s</code>, Python never evaluates <code>s[i]</code>, which would raise an error.</p>
+<p><strong>Interviewer:</strong> Run your example.</p>
+<p><strong>Candidate:</strong> <code>[&quot;interview&quot;, &quot;internet&quot;, &quot;interval&quot;]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th>characters</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>i, i, i</td>
+<td>match</td>
+</tr>
+<tr>
+<td>1</td>
+<td>n, n, n</td>
+<td>match</td>
+</tr>
+<tr>
+<td>2</td>
+<td>t, t, t</td>
+<td>match</td>
+</tr>
+<tr>
+<td>3</td>
+<td>e, e, e</td>
+<td>match</td>
+</tr>
+<tr>
+<td>4</td>
+<td>r, r, r</td>
+<td>match</td>
+</tr>
+<tr>
+<td>5</td>
+<td>v, n</td>
+<td>different, return <code>first[:5]</code> = <code>&quot;inter&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<p>At position 5 I stop at the second string and never look at the third.</p>
+<p><strong>Interviewer:</strong> Edge cases?</p>
+<p><strong>Candidate:</strong> <code>[&quot;&quot;]</code>: the outer loop does not run and I return the empty string. <code>[&quot;ab&quot;, &quot;a&quot;]</code>: at position 1 the second string has ended, so I return <code>&quot;a&quot;</code>. <code>[&quot;a&quot;, &quot;ab&quot;]</code>: the first string finishes and I return <code>&quot;a&quot;</code>. <code>[&quot;same&quot;, &quot;same&quot;]</code>: I return <code>&quot;same&quot;</code>.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> O(n × m) time in the worst case, and much less when there is an early difference. The algorithm needs only two indices. <code>strs[1:]</code> copies the list of references in each round, which does not change the time bound. I could loop over <code>strs</code> directly to avoid the copy, since comparing the first string with itself does no harm.</p>
+<p><strong>Interviewer:</strong> Now strings are added over time, and I ask for the current prefix millions of times.</p>
+<p><strong>Candidate:</strong> Adding a string can only shorten the prefix. So I store the current prefix and compare it with each new string. An insert costs at most the length of the prefix, and a query is O(1).</p>
+<p><strong>Interviewer:</strong> And if strings can also be deleted?</p>
+<p><strong>Candidate:</strong> Then the prefix can grow back, and one stored value is not enough. I would keep a trie where each node counts the strings that pass through it. The answer is the path from the root while that count equals the total number of strings. Insert and delete cost the length of the string.</p>
+<p><strong>Interviewer:</strong> What if the data does not fit on one machine?</p>
+<p><strong>Candidate:</strong> The operation is associative: the prefix of all strings equals the prefix of the partial prefixes. Each machine computes the result for its part and sends one string. A final step combines them in the same way.</p>
+<p><strong>Interviewer:</strong> Last one: Unicode input, and upper and lower case should count as equal.</p>
+<p><strong>Candidate:</strong> I would first bring all strings to one Unicode form, such as NFC, and apply <code>casefold</code>. The scan stays the same. One detail to settle: case folding can change the length, for example the German ß becomes ss. So I need to know whether to return the original text or the folded text.</p>
+<p><strong>Interviewer:</strong> Good, that is all.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Longest Common Prefix: https://leetcode.com/problems/longest-common-prefix/
+
+n = number of strings, m = length of the shortest string.
+&quot;&quot;&quot;
+
+
+def longest_common_prefix_brute(strs):
+    &quot;&quot;&quot;Try prefixes of the first string, longest first.
+    O(n * k^2) time for a first string of length k.&quot;&quot;&quot;
+    if not strs:
+        return &quot;&quot;
+    first = strs[0]
+    for length in range(len(first), -1, -1):
+        prefix = first[:length]
+        if all(s.startswith(prefix) for s in strs):
+            return prefix
+    return &quot;&quot;
+
+
+def longest_common_prefix_sorted(strs):
+    &quot;&quot;&quot;Only the smallest and largest strings matter.
+    O(n * L) time for strings of length up to L, O(m) space.&quot;&quot;&quot;
+    if not strs:
+        return &quot;&quot;
+    # the ends of the sorted order, without sorting
+    low, high = min(strs), max(strs)
+    for i, ch in enumerate(low):
+        if ch != high[i]:
+            return low[:i]
+    return low
+
+
+def longest_common_prefix(strs):
+    &quot;&quot;&quot;Compare column by column and stop at the first difference.
+    O(n * m) time, O(n) space for the slice.&quot;&quot;&quot;
+    if not strs:
+        return &quot;&quot;
+    first = strs[0]
+    for i, ch in enumerate(first):
+        for s in strs[1:]:
+            if i == len(s) or s[i] != ch:
+                return first[:i]
+    return first
+</code></pre></details>
+<p><a href="../../#lc-14">Mark done or take notes</a></p>
+</section>
+<section id="lc-49">
+<h2>49. Group Anagrams <small>Medium</small></h2>
+<p>Given a list of words, put the words that are rearrangements of each other into one group. The order of groups and words does not matter. <a href="https://leetcode.com/problems/group-anagrams/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[&quot;listen&quot;, &quot;silent&quot;, &quot;cat&quot;, &quot;act&quot;, &quot;dog&quot;]</code> gives <code>[[&quot;listen&quot;, &quot;silent&quot;], [&quot;cat&quot;, &quot;act&quot;], [&quot;dog&quot;]]</code>.</p>
+<p>Limits: up to 10⁴ words, each with 0 to 100 lowercase letters.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only lowercase a to z?</td>
+<td>Then 26 counters describe a word.</td>
+</tr>
+<tr>
+<td>Can a word be empty?</td>
+<td>Yes. Its key must still be valid.</td>
+</tr>
+<tr>
+<td>Can the same word appear twice?</td>
+<td>Yes, and both copies stay in the output. A set as group would lose one.</td>
+</tr>
+<tr>
+<td>Does the output order matter?</td>
+<td>No. Otherwise we would need an extra sort.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Two words are anagrams exactly when they have the same letters with the same counts. Compute one <strong>key</strong> per word that depends only on those counts. Group the words by key in a hash map.</p>
+<p>Two keys work:</p>
+<ul>
+<li>the sorted letters: <code>&quot;listen&quot;</code> and <code>&quot;silent&quot;</code> both give <code>&quot;eilnst&quot;</code>,</li>
+<li>a tuple of 26 letter counts.</li>
+</ul>
+<h3>Approaches</h3>
+<p>Code: <code>group_anagrams.py</code>. Here n is the number of words and k the length of the longest one.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compare every pair of words</td>
+<td>O(n² × k)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>group_anagrams_sorted_key</code></td>
+<td>O(n × k log k)</td>
+<td>O(n × k)</td>
+</tr>
+<tr>
+<td><code>group_anagrams</code></td>
+<td>O(n × k)</td>
+<td>O(n × k) with the output</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Pairs:</strong> 10⁴ words give about 5 × 10⁷ pairs, each up to 100 steps. Too slow.</li>
+<li><strong>Sorted key:</strong> short, and it works for any alphabet.</li>
+<li><strong>Count key:</strong> optimal, because every character must be read at least once. It is limited to a to z.</li>
+</ul>
+<p>In Python the sorted key can be just as fast for short words, because <code>sorted</code> runs in C and the counting loop does not. The count key wins only for much longer words, about 1,000 letters in our timing.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>A list as dictionary key.</strong> <code>sorted(word)</code> and <code>[0] * 26</code> are lists, and lists are not hashable. Use <code>&quot;&quot;.join(...)</code> or <code>tuple(...)</code>.</li>
+<li><strong>Using <code>set(word)</code> as the key.</strong> It loses the counts, so <code>&quot;aab&quot;</code> and <code>&quot;abb&quot;</code> would end up together.</li>
+<li><strong>Joining counts without a separator.</strong> Counts 1, 11 and 11, 1 both become <code>&quot;111&quot;</code>. A tuple avoids this.</li>
+<li><strong>Returning <code>groups.values()</code>.</strong> In Python 3 this is a view, not a list.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>Can a product of primes be the key?</strong> Yes, with one prime per letter, because factorizations are unique. The product gets very large, and it overflows in languages with fixed-size integers.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given a list of words, group the ones that are anagrams of each other.</p>
+<p><strong>Candidate:</strong> So two words belong together if one is a rearrangement of the other, like <code>&quot;listen&quot;</code> and <code>&quot;silent&quot;</code>. Are the characters only lowercase letters?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Can words be empty, and can the same word appear twice?</p>
+<p><strong>Interviewer:</strong> Both are possible. Keep the duplicates.</p>
+<p><strong>Candidate:</strong> Does the order of the groups, or of the words inside a group, matter?</p>
+<p><strong>Interviewer:</strong> No.</p>
+<p><strong>Candidate:</strong> How large is the input?</p>
+<p><strong>Interviewer:</strong> Up to ten thousand words with up to one hundred characters each.</p>
+<p><strong>Candidate:</strong> So at most one million characters in total. The simplest solution takes each word that has no group yet, compares it with all remaining words, and marks the matches. One comparison counts letters and costs O(k). There are about fifty million pairs, so in total it can be billions of steps. That is too slow.</p>
+<p><strong>Interviewer:</strong> What would you do instead?</p>
+<p><strong>Candidate:</strong> Comparing pairs is the expensive part. I want a key for each word, such that two words are anagrams exactly when their keys are equal. Then one pass with a hash map does the grouping. The sorted letters are such a key: <code>&quot;listen&quot;</code> and <code>&quot;silent&quot;</code> both become <code>&quot;eilnst&quot;</code>. That costs O(n × k log k).</p>
+<p><strong>Interviewer:</strong> Can you avoid the sort?</p>
+<p><strong>Candidate:</strong> Yes. There are only 26 letters, so I can use the 26 letter counts as the key. Building it is O(k) per word, so the total is O(n × k). I cannot do better, because I have to read every character.</p>
+<p><strong>Interviewer:</strong> Please code that.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">from collections import defaultdict
+
+
+def group_anagrams(words):
+    groups = defaultdict(list)
+    for word in words:
+        counts = [0] * 26
+        for ch in word:
+            counts[ord(ch) - ord(&quot;a&quot;)] += 1
+        # a list is not hashable, a tuple is
+        groups[tuple(counts)].append(word)
+    return list(groups.values())
+</code></pre>
+<p><code>ord(ch) - ord(&quot;a&quot;)</code> maps the letters to 0 to 25. The dictionary key must be hashable, so I turn the list into a tuple. At the end I return a real list and not a view.</p>
+<p><strong>Interviewer:</strong> Walk me through an example.</p>
+<p><strong>Candidate:</strong> <code>[&quot;listen&quot;, &quot;silent&quot;, &quot;cat&quot;, &quot;act&quot;, &quot;dog&quot;]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>word</th>
+<th>letters with count 1</th>
+<th>groups after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>listen</td>
+<td>e, i, l, n, s, t</td>
+<td>[listen]</td>
+</tr>
+<tr>
+<td>silent</td>
+<td>the same six</td>
+<td>[listen, silent]</td>
+</tr>
+<tr>
+<td>cat</td>
+<td>a, c, t</td>
+<td>[listen, silent], [cat]</td>
+</tr>
+<tr>
+<td>act</td>
+<td>a, c, t</td>
+<td>[listen, silent], [cat, act]</td>
+</tr>
+<tr>
+<td>dog</td>
+<td>d, g, o</td>
+<td>[listen, silent], [cat, act], [dog]</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interviewer:</strong> What else would you test?</p>
+<p><strong>Candidate:</strong> One empty word: its key is 26 zeros, and I return one group with the empty word. Two equal words, <code>[&quot;a&quot;, &quot;a&quot;]</code>: one group with two entries. <code>[&quot;aab&quot;, &quot;abb&quot;]</code>: the same letters with different counts, so two groups. That one catches a solution that uses the set of letters as the key.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> O(n × k) time. Strictly it is k plus 26 per word, because the tuple has 26 entries. The space is O(n × k) for the output, plus 26 numbers per group for the keys.</p>
+<p><strong>Interviewer:</strong> Which version would you use in real Python code?</p>
+<p><strong>Candidate:</strong> I would measure both. The count key has the better bound. But <code>sorted</code> runs in C, and for short words it may be as fast. The sorted key is also shorter and works for any alphabet.</p>
+<p><strong>Interviewer:</strong> What if the words can contain any Unicode character?</p>
+<p><strong>Candidate:</strong> Then 26 slots are not enough. I would use the sorted letters, or count with a <code>Counter</code> and use <code>tuple(sorted(Counter(word).items()))</code> as the key. That costs O(k + d log d) for d distinct characters.</p>
+<p><strong>Interviewer:</strong> And billions of words on many machines?</p>
+<p><strong>Candidate:</strong> Each machine emits pairs of key and word. All pairs with the same key go to the same machine, which collects the group. The risk is skew: one very common key can overload a machine. I would split such a key into parts and join them later. If only group sizes are needed, each machine can count first and send only the counts.</p>
+<p><strong>Interviewer:</strong> Could a hash collision put two different words into one group?</p>
+<p><strong>Candidate:</strong> Not here. The dictionary compares the full keys after hashing, so a collision only costs time. If I replaced the key with a 64-bit hash to save memory, a collision could merge groups, and I would have to verify them.</p>
+<p><strong>Interviewer:</strong> Great, thanks.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Group Anagrams: https://leetcode.com/problems/group-anagrams/
+
+n = number of words, k = length of the longest word.
+&quot;&quot;&quot;
+from collections import defaultdict
+
+
+def group_anagrams_sorted_key(words):
+    &quot;&quot;&quot;Use the sorted letters as the key.
+    O(n * k log k) time, O(n * k) space.&quot;&quot;&quot;
+    groups = defaultdict(list)
+    for word in words:
+        groups[&quot;&quot;.join(sorted(word))].append(word)
+    return list(groups.values())
+
+
+def group_anagrams(words):
+    &quot;&quot;&quot;Use the 26 letter counts as the key.
+    O(n * k) time, O(n * k) space. Lowercase a-z only.&quot;&quot;&quot;
+    groups = defaultdict(list)
+    for word in words:
+        counts = [0] * 26
+        for ch in word:
+            counts[ord(ch) - ord(&quot;a&quot;)] += 1
+        # a list is not hashable, a tuple is
+        groups[tuple(counts)].append(word)
+    return list(groups.values())
+</code></pre></details>
+<p><a href="../../#lc-49">Mark done or take notes</a></p>
+</section>
+<section id="lc-128">
+<h2>128. Longest Consecutive Sequence <small>Medium</small></h2>
+<p>Given an unsorted list of integers, return the length of the longest run of values x, x + 1, x + 2, ... that all appear in the list. Their positions do not matter. The solution should run in O(n). <a href="https://leetcode.com/problems/longest-consecutive-sequence/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[10, 5, 12, 3, 55, 30, 4, 11, 2]</code> gives 4, for the run 2, 3, 4, 5.</p>
+<p>Limits: 0 to 10⁵ numbers, values between -10⁹ and 10⁹.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Do positions matter?</td>
+<td>No. This is about values, not about a subarray.</td>
+</tr>
+<tr>
+<td>Do duplicates count twice?</td>
+<td>No. <code>[1, 2, 2, 3]</code> gives 3.</td>
+</tr>
+<tr>
+<td>Can the list be empty?</td>
+<td>Yes, return 0.</td>
+</tr>
+<tr>
+<td>Is O(n) extra space fine?</td>
+<td>Needed for the hash set.</td>
+</tr>
+<tr>
+<td>Length only, or the run itself?</td>
+<td>Length. For the run, also store its start.</td>
+</tr>
+</tbody>
+</table>
+<p>The value range covers two billion numbers, so an array indexed by value is too large. That points to a hash set.</p>
+<h3>Key idea</h3>
+<p>Put all values in a set. A value x is the <strong>start of a run</strong> exactly when x - 1 is not in the set. Count upwards only from starts.</p>
+<p><strong>Why the nested loop is O(n).</strong> Split the distinct values into maximal runs. The inner loop runs only for the first value of a run, and it walks through that run once. Each value belongs to one run, so all inner loops together take at most n steps. The outer loop adds one lookup per value.</p>
+<h3>Approaches</h3>
+<p>Code: <code>longest_consecutive_sequence.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>longest_consecutive_brute</code></td>
+<td>Extend from every number, search the list each time</td>
+<td>O(n³)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>longest_consecutive_sort</code></td>
+<td>Sort, then scan neighbors</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>longest_consecutive</code></td>
+<td>Hash set, count only from starts</td>
+<td>O(n) average</td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<p>Other O(n) options:</p>
+<ul>
+<li><strong>Expand and delete.</strong> Take any value out of the set, remove its neighbors in both directions, and measure the run. Each value is removed once.</li>
+<li><strong>Union-find.</strong> Values are nodes, and x is linked to x + 1. The answer is the largest component. It is more code, but it shows the graph view.</li>
+<li><strong>Radix sort plus scan.</strong> The values fit in 32 bits, so a fixed number of passes is enough. This gives O(n) in the worst case and needs no hashing.</li>
+</ul>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Looping over the list instead of the set.</strong> With 50,000 copies of 1 followed by 2 to 50,000, every copy of 1 walks the whole run. That is about 2.5 × 10⁹ steps.</li>
+<li><strong>Leaving out the start check.</strong> Then every value walks the rest of its run, which is O(n²).</li>
+<li><strong>Resetting on duplicates in the sorted version.</strong> Equal neighbors must be skipped, otherwise <code>[1, 2, 2, 3]</code> gives 2.</li>
+<li><strong>Starting with <code>best = 1</code>.</strong> That is wrong for the empty list.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given an unsorted list of integers, return the length of the longest consecutive sequence. The algorithm should run in O(n) time.</p>
+<p><strong>Candidate:</strong> Let me restate it. I look for values x, x + 1, x + 2 and so on that are all in the list, and I return how many there are. In <code>[10, 5, 12, 3, 55, 30, 4, 11, 2]</code> the values 2, 3, 4, 5 are there, so the answer is 4. The positions do not matter?</p>
+<p><strong>Interviewer:</strong> Right, only the values.</p>
+<p><strong>Candidate:</strong> Can the list be empty?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Then I return 0. Do duplicates count twice?</p>
+<p><strong>Interviewer:</strong> What do you think?</p>
+<p><strong>Candidate:</strong> A run consists of different values, so a duplicate should not extend it. <code>[1, 2, 2, 3]</code> should give 3.</p>
+<p><strong>Interviewer:</strong> Correct.</p>
+<p><strong>Candidate:</strong> What are the limits, and may I use extra memory?</p>
+<p><strong>Interviewer:</strong> Up to 10⁵ numbers between minus one billion and one billion. Extra memory is fine. Do not change the input.</p>
+<p><strong>Candidate:</strong> With 10⁵ numbers, a quadratic solution takes about 10¹⁰ steps, which is too slow. The value range is about two billion, so I cannot mark values in an array.</p>
+<p>I start with a brute force. For each number x, I check whether x + 1 is in the list, then x + 2, and count. Each check scans the list, a run can have n values, and there are n starting points, so it is O(n³).</p>
+<p><strong>Interviewer:</strong> How would you improve it?</p>
+<p><strong>Candidate:</strong> One way is sorting. Then consecutive values are neighbors, and one scan finds the longest run. If the next value is one larger, the run grows. If it is equal, I skip it. Otherwise the run starts again. That is O(n log n).</p>
+<p><strong>Interviewer:</strong> We want O(n).</p>
+<p><strong>Candidate:</strong> Then I use a hash set, so a lookup is O(1) on average. But extending from every number is still quadratic. For 1 to n, I walk n steps from 1, n - 1 steps from 2, and so on.</p>
+<p>Only the walk from the first value of a run matters. And I can recognize that value: x starts a run exactly when x - 1 is not in the set. So I skip every other value.</p>
+<p><strong>Interviewer:</strong> You still have a loop inside a loop. Why is that O(n)?</p>
+<p><strong>Candidate:</strong> The inner loop runs only from the start of a run, and it goes through that run once. Each value is in exactly one run. So over the whole algorithm the inner loop takes at most n steps. The outer loop does one lookup per value. Together that is O(n).</p>
+<p><strong>Interviewer:</strong> Go ahead and code it.</p>
+<p><strong>Candidate:</strong> First I build the set. Then I need to be careful which collection I loop over. If I loop over the list and it holds many copies of a start value, each copy walks the whole run, and it is quadratic again. So I loop over the set.</p>
+<pre><code class="language-python">def longest_consecutive(nums):
+    values = set(nums)
+    best = 0
+    for num in values:
+        if num - 1 in values:  # not the start of a run
+            continue
+        end = num
+        while end + 1 in values:
+            end += 1
+        best = max(best, end - num + 1)
+    return best
+</code></pre>
+<p><strong>Interviewer:</strong> Walk through your example.</p>
+<p><strong>Candidate:</strong> <code>[10, 5, 12, 3, 55, 30, 4, 11, 2]</code>. A set has no fixed order, but the result does not depend on it. I use the input order.</p>
+<table>
+<thead>
+<tr>
+<th>num</th>
+<th>num - 1 in the set?</th>
+<th>run</th>
+<th>best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>9: no</td>
+<td>10, 11, 12: length 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4: yes</td>
+<td>skip</td>
+<td>3</td>
+</tr>
+<tr>
+<td>12</td>
+<td>11: yes</td>
+<td>skip</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2: yes</td>
+<td>skip</td>
+<td>3</td>
+</tr>
+<tr>
+<td>55</td>
+<td>54: no</td>
+<td>55: length 1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>30</td>
+<td>29: no</td>
+<td>30: length 1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3: yes</td>
+<td>skip</td>
+<td>3</td>
+</tr>
+<tr>
+<td>11</td>
+<td>10: yes</td>
+<td>skip</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1: no</td>
+<td>2, 3, 4, 5: length 4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interviewer:</strong> Edge cases?</p>
+<p><strong>Candidate:</strong> The empty list: the loop does not run and I return 0. <code>[7]</code> gives 1. <code>[1, 2, 2, 3]</code> gives 3, because the set removes the duplicate. <code>[-1, 0, 1]</code> gives 3, so negative values work.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> O(n) average time and O(n) space for the set.</p>
+<p><strong>Interviewer:</strong> Why &quot;average&quot;?</p>
+<p><strong>Candidate:</strong> Set lookups are O(1) on average. If many values collide, a lookup can take O(n), and the total could become quadratic. If I need a guarantee, I can sort in O(n log n). Radix sort would even give O(n), because the values are bounded integers.</p>
+<p><strong>Interviewer:</strong> I want the sequence itself, not only the length.</p>
+<p><strong>Candidate:</strong> I store the start together with the best length and build the range at the end: <code>range(start, start + best)</code>. The complexity stays the same. If two runs tie, I return either one, unless you prefer a rule.</p>
+<p><strong>Interviewer:</strong> What if there is no room for a set, but you may change the input?</p>
+<p><strong>Candidate:</strong> I sort in place and scan. For strict O(1) extra space I would use heapsort, because Python's built-in sort can need O(n) extra memory. The time becomes O(n log n).</p>
+<p><strong>Interviewer:</strong> Now the numbers arrive one at a time, and after each one I want the current answer.</p>
+<p><strong>Candidate:</strong> A new value x can only join the run that ends at x - 1 and the run that starts at x + 1. So I store the length of each run at its two ends.</p>
+<pre><code class="language-python">class LongestRun:
+    def __init__(self):
+        self.length = {}  # correct at both ends of every run
+        self.best = 0
+
+    def add(self, x):
+        if x not in self.length:
+            left = self.length.get(x - 1, 0)
+            right = self.length.get(x + 1, 0)
+            total = left + right + 1
+            self.length[x] = total
+            self.length[x - left] = total
+            self.length[x + right] = total
+            self.best = max(self.best, total)
+        return self.best
+</code></pre>
+<p>If I add 3, then 1, then 2: 3 and 1 are runs of length 1. Then 2 finds length 1 on both sides, so the total is 3, and I write 3 at the ends 1 and 3. Each insert is O(1) on average.</p>
+<p><strong>Interviewer:</strong> Values inside a run keep old lengths. Is that a problem?</p>
+<p><strong>Candidate:</strong> No. I only read x - 1 and x + 1 for a new x. If x - 1 were inside a run and not at its right end, then x would already be in that run and not new. The same holds for x + 1. So I only read ends, and those are correct.</p>
+<p><strong>Interviewer:</strong> Last question. Billions of numbers on many machines.</p>
+<p><strong>Candidate:</strong> I would partition by value range, because x and x + 1 must be close to each other. Hashing would scatter them. Each machine reports its longest inner run, the run that touches its lower border, the run that touches its upper border, and whether its range is completely full. One coordinator goes through the ranges in order and joins the border runs.</p>
+<p><strong>Interviewer:</strong> Very good.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Longest Consecutive Sequence:
+https://leetcode.com/problems/longest-consecutive-sequence/&quot;&quot;&quot;
+
+
+def longest_consecutive_brute(nums):
+    &quot;&quot;&quot;Extend a run from every number, scanning the list each time.
+    O(n^3) time, O(1) space.&quot;&quot;&quot;
+    best = 0
+    for num in nums:
+        length = 1
+        while num + length in nums:  # `in` on a list is O(n)
+            length += 1
+        best = max(best, length)
+    return best
+
+
+def longest_consecutive_sort(nums):
+    &quot;&quot;&quot;Sort, then scan. O(n log n) time, O(n) space for the copy.&quot;&quot;&quot;
+    if not nums:
+        return 0
+    nums = sorted(nums)
+    best = run = 1
+    for prev, cur in zip(nums, nums[1:]):
+        if cur == prev:  # a duplicate neither extends nor breaks the run
+            continue
+        run = run + 1 if cur == prev + 1 else 1
+        best = max(best, run)
+    return best
+
+
+def longest_consecutive(nums):
+    &quot;&quot;&quot;Count only from the start of each run. O(n) average time, O(n) space.&quot;&quot;&quot;
+    values = set(nums)
+    best = 0
+    for num in values:
+        if num - 1 in values:  # not the start of a run
+            continue
+        end = num
+        while end + 1 in values:
+            end += 1
+        best = max(best, end - num + 1)
+    return best
+</code></pre></details>
+<p><a href="../../#lc-128">Mark done or take notes</a></p>
+</section>
+<section id="lc-169">
+<h2>169. Majority Element <small>Easy</small></h2>
+<p>Given a list of n integers, return the value that appears more than n // 2 times. Such a value always exists. <a href="https://leetcode.com/problems/majority-element/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[4, 9, 9, 4, 9]</code> gives 9, because it appears 3 times and 3 &gt; 5 // 2.</p>
+<p>Limits: 1 to 5 × 10⁴ numbers, values between -10⁹ and 10⁹. A bonus question asks for O(n) time and O(1) space.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does a majority always exist?</td>
+<td>Yes. If not, voting needs a second pass to check its answer.</td>
+</tr>
+<tr>
+<td>Strictly more than half?</td>
+<td>Yes, so there is at most one answer. With &quot;at least half&quot;, <code>[1, 1, 2, 2]</code> would have two.</td>
+</tr>
+<tr>
+<td>May I change the input?</td>
+<td>Decides whether sorting in place is allowed.</td>
+</tr>
+<tr>
+<td>What is the value range?</td>
+<td>Too large for an array of counters, so count with a hash map.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Remove two <strong>different</strong> values from the list. The majority value stays the majority:</p>
+<ul>
+<li>If neither of them is the majority value, its count stays and the list gets shorter.</li>
+<li>If one of them is, its count drops from more than n / 2 to more than n / 2 - 1 = (n - 2) / 2, which is still more than half of the rest.</li>
+</ul>
+<p>Boyer-Moore voting does this in one pass. It keeps a candidate and a number of votes. An equal value adds a vote. A different value cancels one. At zero votes the next value becomes the candidate.</p>
+<h3>Approaches</h3>
+<p>Code: <code>majority_element.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>majority_element_brute</code></td>
+<td>Count each value with a full scan</td>
+<td>O(n²)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>majority_element_counts</code></td>
+<td>Count in a hash map, stop above n // 2</td>
+<td>O(n) average</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>majority_element_sort</code></td>
+<td>Return the middle of the sorted list</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>majority_element</code></td>
+<td>Boyer-Moore voting</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why the middle works after sorting.</strong> Equal values form one block. A block longer than half of the list always covers index n // 2.</p>
+<p><strong>Why voting works.</strong> Cut the list each time the votes reach zero.</p>
+<ol>
+<li>In each finished part, the candidate fills exactly half. So the true majority value m fills at most half.</li>
+<li>m has more than half of the whole list, so it also has more than half of what remains after the part is removed.</li>
+<li>By repetition, m is the majority of the last part.</li>
+<li>In the last part the candidate never changes and ends with more matches than mismatches. So it is the majority there, and it equals m.</li>
+</ol>
+<p>Two more ideas: pick a random element and count it, which needs fewer than 2 tries on average, or take a vote for each of the 32 bits.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Trusting the vote without a guarantee.</strong> For <code>[1, 2, 3]</code> voting returns 3. Count the candidate in a second pass.</li>
+<li><strong>Reading the final votes as a count.</strong> In the example the votes end at 1, but 9 appears 3 times.</li>
+<li><strong>Using voting for the most frequent value.</strong> In <code>[1, 1, 2, 3, 4]</code> the most frequent value is 1, but voting returns 4. It only works for more than half.</li>
+<li><strong>Calling <code>nums.count(x)</code> inside a loop.</strong> Each call is O(n).</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given a list of n integers, return the majority element: the one that appears more than n // 2 times.</p>
+<p><strong>Candidate:</strong> So I return the value, not its position. In <code>[4, 9, 9, 4, 9]</code> the 9 appears 3 times out of 5, and 3 is more than 2, so the answer is 9. Is a majority element guaranteed?</p>
+<p><strong>Interviewer:</strong> Yes, for now.</p>
+<p><strong>Candidate:</strong> Can the list be empty?</p>
+<p><strong>Interviewer:</strong> No. It has between 1 and 50,000 elements.</p>
+<p><strong>Candidate:</strong> What is the range of the values?</p>
+<p><strong>Interviewer:</strong> Minus one billion to one billion.</p>
+<p><strong>Candidate:</strong> May I change the input?</p>
+<p><strong>Interviewer:</strong> Please do not.</p>
+<p><strong>Candidate:</strong> Since the majority has strictly more than half, there can be only one. The simple solution takes each element and counts it with a full scan. That is O(n²) time, more than a billion steps in the worst case, and O(1) space. It is correct but too slow.</p>
+<p><strong>Interviewer:</strong> What is better?</p>
+<p><strong>Candidate:</strong> I count in a hash map and return as soon as one count is above n // 2. That is O(n) time on average and O(n) space. The range is too large for an array of counters.</p>
+<p><strong>Interviewer:</strong> Can you use less space?</p>
+<p><strong>Candidate:</strong> If I sort, the majority value forms one block longer than half of the list, so it covers the middle. I return the element at index n // 2. That is O(n log n), and since I may not change the input, the copy still costs O(n) space.</p>
+<p><strong>Interviewer:</strong> Can you get O(n) time and O(1) space?</p>
+<p><strong>Candidate:</strong> Let me think about what does not destroy a majority. If I remove two different values, the majority stays. If neither is the majority value, it only gets stronger. If one is, its count was more than n / 2 and is now more than n / 2 minus 1, which is half of the n minus 2 that remain.</p>
+<p>So I can cancel pairs of different values, and what survives must be the majority. In one pass, I keep a candidate and a number of votes. An equal value adds a vote. A different value cancels one. When the votes are zero, everything so far has cancelled out, and the next value becomes the candidate. This is known as Boyer-Moore voting.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def majority_element(nums):
+    candidate, votes = None, 0
+    for num in nums:
+        if votes == 0:
+            candidate = num
+        votes += 1 if num == candidate else -1
+    return candidate
+</code></pre>
+<p>At the first element the votes are zero, so <code>None</code> is replaced at once.</p>
+<p><strong>Interviewer:</strong> Show me a run.</p>
+<p><strong>Candidate:</strong> <code>[4, 9, 9, 4, 9]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>num</th>
+<th>votes before</th>
+<th>action</th>
+<th>candidate</th>
+<th>votes after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>0</td>
+<td>new candidate</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1</td>
+<td>cancels a vote</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0</td>
+<td>new candidate</td>
+<td>9</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>cancels a vote</td>
+<td>9</td>
+<td>0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0</td>
+<td>new candidate</td>
+<td>9</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>It returns 9.</p>
+<p><strong>Interviewer:</strong> Is the final number of votes the count of the majority?</p>
+<p><strong>Candidate:</strong> No. It is only what is left after cancelling. Here it is 1, but 9 appears three times.</p>
+<p><strong>Interviewer:</strong> You argued about removing pairs. Why is this particular order correct?</p>
+<p><strong>Candidate:</strong> I cut the list wherever the votes reach zero. In each finished part, the candidate makes up exactly half. So the true majority makes up at most half of that part. If I drop the part, the majority still has more than half of the rest. By repeating this, it is the majority of the last part. In the last part the candidate does not change and has more matches than mismatches, so it is the majority of that part. There can be only one, so the candidate is the answer.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> One pass, so O(n) time, and two variables, so O(1) space.</p>
+<p><strong>Interviewer:</strong> What would you test?</p>
+<p><strong>Candidate:</strong> One element, <code>[4]</code>. All elements equal. A majority at the end, <code>[1, 2, 3, 9, 9, 9, 9]</code>, where the candidate changes several times and ends at 9. A majority that wins by one, like <code>[1, 2, 1, 2, 1]</code>. Negative values, which are fine because I only compare for equality.</p>
+<p><strong>Interviewer:</strong> Now there may be no majority.</p>
+<p><strong>Candidate:</strong> Voting always returns something. For <code>[1, 2, 3]</code> it returns 3. So I add a second pass that counts the candidate:</p>
+<pre><code class="language-python">def majority_or_none(nums):
+    candidate = majority_element(nums)
+    return candidate if nums.count(candidate) &gt; len(nums) // 2 else None
+</code></pre>
+<p>It is still O(n) time and O(1) space.</p>
+<p><strong>Interviewer:</strong> What about all values that appear more than n / 3 times?</p>
+<p><strong>Candidate:</strong> There can be at most two, because three of them would need more than n places. So I keep two candidates with two counters. A value that matches neither, while both counters are above zero, cancels one vote from each. That removes three different values at once. At the end I verify both.</p>
+<pre><code class="language-python">def more_than_a_third(nums):
+    first = second = None
+    votes1 = votes2 = 0
+    for num in nums:
+        if num == first:
+            votes1 += 1
+        elif num == second:
+            votes2 += 1
+        elif votes1 == 0:
+            first, votes1 = num, 1
+        elif votes2 == 0:
+            second, votes2 = num, 1
+        else:
+            votes1 -= 1
+            votes2 -= 1
+    return [c for c in (first, second)
+            if c is not None and nums.count(c) &gt; len(nums) // 3]
+</code></pre>
+<p>I compare with both candidates before I look for a free slot. Otherwise one value could fill both slots. For more than n / k, the same idea needs k - 1 counters. That is the Misra-Gries algorithm.</p>
+<p><strong>Interviewer:</strong> Last question. The data is split across many machines.</p>
+<p><strong>Candidate:</strong> Each machine runs the voting on its part and sends its candidate and votes. To merge two results: if the candidates are equal, I add the votes. If not, the smaller number cancels against the larger one, and the larger candidate stays with the difference. That is the same cancelling argument. If a majority is not guaranteed, a second round counts the final candidate on every machine.</p>
+<p><strong>Interviewer:</strong> Excellent, thank you.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Majority Element: https://leetcode.com/problems/majority-element/
+
+Every function assumes that a majority element (more than n // 2 copies)
+exists.
+&quot;&quot;&quot;
+
+
+def majority_element_brute(nums):
+    &quot;&quot;&quot;Count each value with a full scan. O(n^2) time, O(1) space.&quot;&quot;&quot;
+    for candidate in nums:
+        if sum(1 for num in nums if num == candidate) &gt; len(nums) // 2:
+            return candidate
+    raise ValueError(&quot;no majority element&quot;)
+
+
+def majority_element_counts(nums):
+    &quot;&quot;&quot;Count with a hash map. O(n) time, O(n) space.&quot;&quot;&quot;
+    counts = {}
+    for num in nums:
+        counts[num] = counts.get(num, 0) + 1
+        if counts[num] &gt; len(nums) // 2:
+            return num
+    raise ValueError(&quot;no majority element&quot;)
+
+
+def majority_element_sort(nums):
+    &quot;&quot;&quot;The majority value must cover the middle position.
+    O(n log n) time, O(n) space for the copy.&quot;&quot;&quot;
+    return sorted(nums)[len(nums) // 2]
+
+
+def majority_element(nums):
+    &quot;&quot;&quot;Boyer-Moore voting: different values cancel in pairs.
+    O(n) time, O(1) space.&quot;&quot;&quot;
+    candidate, votes = None, 0
+    for num in nums:
+        if votes == 0:
+            candidate = num
+        votes += 1 if num == candidate else -1
+    return candidate
+</code></pre></details>
+<p><a href="../../#lc-169">Mark done or take notes</a></p>
+</section>
+<section id="lc-217">
+<h2>217. Contains Duplicate <small>Easy</small></h2>
+<p>Check whether any value appears more than once. <a href="https://leetcode.com/problems/contains-duplicate/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-217">Mark done or take notes</a></p>
+</section>
+<section id="lc-242">
+<h2>242. Valid Anagram <small>Easy</small></h2>
+<p>Given two strings <code>s</code> and <code>t</code>, decide whether <code>t</code> uses exactly the letters of <code>s</code>, each the same number of times. <a href="https://leetcode.com/problems/valid-anagram/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>&quot;listen&quot;</code> and <code>&quot;silent&quot;</code> give <code>True</code>. <code>&quot;aab&quot;</code> and <code>&quot;abb&quot;</code> give <code>False</code>.</p>
+<p>Limits: up to 5 × 10⁴ lowercase letters per string. A bonus question asks about Unicode input.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which characters can appear?</td>
+<td>With only a to z, 26 counters are enough.</td>
+</tr>
+<tr>
+<td>Can the lengths differ?</td>
+<td>Yes. Then the answer is <code>False</code> at once.</td>
+</tr>
+<tr>
+<td>Do case, spaces and punctuation count?</td>
+<td>Decides whether the text must be cleaned first.</td>
+</tr>
+<tr>
+<td>Is a string an anagram of itself?</td>
+<td>Yes here. Some word games say no.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Order does not matter, only counts do. Count each letter up for <code>s</code> and down for <code>t</code>. If a counter drops below zero, <code>t</code> has too many of that letter.</p>
+<p><strong>Why no final check for zeros is needed.</strong> Both strings have the same length, so all counters add up to 0 at the end. If none of them is negative, all must be 0. This argument needs the length check at the start.</p>
+<h3>Approaches</h3>
+<p>Code: <code>valid_anagram.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>is_anagram_brute</code></td>
+<td>Find and remove each letter of <code>s</code> in a copy of <code>t</code></td>
+<td>O(n²)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>is_anagram_sort</code></td>
+<td>Compare the sorted letters</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>is_anagram_counter</code></td>
+<td>Compare two hash maps of counts</td>
+<td>O(n)</td>
+<td>O(k) for k distinct characters</td>
+</tr>
+<tr>
+<td><code>is_anagram</code></td>
+<td>One array with 26 counters</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p>The brute force needs up to 2.5 × 10⁹ steps for 50,000 letters. The counter array is the best choice for a to z, and <code>Counter</code> for any other alphabet.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Comparing <code>set(s) == set(t)</code>.</strong> It ignores the counts, so <code>&quot;aab&quot;</code> and <code>&quot;abb&quot;</code> look equal.</li>
+<li><strong>Dropping the length check in <code>is_anagram</code>.</strong> Then <code>&quot;ab&quot;</code> and <code>&quot;a&quot;</code> would return <code>True</code>, because no counter goes negative.</li>
+<li><strong>Claiming O(1) space for sorting.</strong> Python strings are immutable, and <code>sorted</code> builds new lists.</li>
+<li><strong>Checking the length before Unicode normalization.</strong> The same text can have different lengths before it.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>Strings too large for memory?</strong> Read them in chunks and update the counters. The memory depends only on the alphabet.</li>
+<li><strong>Find all anagrams of a pattern inside a text?</strong> Slide a window with the length of the pattern and update the counters by one letter in and one letter out.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given two strings, return true if the second is an anagram of the first.</p>
+<p><strong>Candidate:</strong> So the second string must use exactly the same characters with the same counts, in any order. <code>&quot;listen&quot;</code> and <code>&quot;silent&quot;</code> is true. <code>&quot;aab&quot;</code> and <code>&quot;abb&quot;</code> is false, because the counts differ.</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Which characters can appear? Only lowercase letters, or also spaces and Unicode?</p>
+<p><strong>Interviewer:</strong> Only lowercase a to z.</p>
+<p><strong>Candidate:</strong> Can the lengths differ?</p>
+<p><strong>Interviewer:</strong> They can.</p>
+<p><strong>Candidate:</strong> Then I can return false right away in that case. Is a string an anagram of itself?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> And how long can they be?</p>
+<p><strong>Interviewer:</strong> Up to 50,000 characters.</p>
+<p><strong>Candidate:</strong> The direct solution takes each character of <code>s</code>, looks for it in a copy of <code>t</code>, and removes it. If one is missing, the answer is false. Searching and removing are O(n) each, so the total is O(n²). For 50,000 characters that is up to 2.5 billion steps, which is too slow.</p>
+<p><strong>Interviewer:</strong> What is next?</p>
+<p><strong>Candidate:</strong> Two anagrams are equal after sorting. So I can compare the sorted letters. That is O(n log n) time and O(n) space, because <code>sorted</code> creates new lists.</p>
+<p><strong>Interviewer:</strong> Can you do it in linear time?</p>
+<p><strong>Candidate:</strong> Yes. I only need the number of times each letter appears. With 26 letters, a small array of counters is enough. I count up for <code>s</code> and down for <code>t</code>. That is O(n) time and O(1) extra space.</p>
+<p><strong>Interviewer:</strong> Code that one.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def is_anagram(s, t):
+    if len(s) != len(t):
+        return False
+    counts = [0] * 26
+    for ch in s:
+        counts[ord(ch) - ord(&quot;a&quot;)] += 1
+    for ch in t:
+        i = ord(ch) - ord(&quot;a&quot;)
+        counts[i] -= 1
+        if counts[i] &lt; 0:
+            return False
+    return True
+</code></pre>
+<p><code>ord(ch) - ord(&quot;a&quot;)</code> gives a position from 0 to 25. If a counter falls below zero, <code>t</code> has more of that letter than <code>s</code>, and I can stop.</p>
+<p><strong>Interviewer:</strong> You never check that all counters are zero at the end. Is that a bug?</p>
+<p><strong>Candidate:</strong> No. The strings have the same length, so I add and subtract the same number of times, and the counters sum to zero. If none is negative and the sum is zero, each one is zero. This depends on the length check. Without it, <code>&quot;ab&quot;</code> and <code>&quot;a&quot;</code> would return true.</p>
+<p><strong>Interviewer:</strong> Run through two examples.</p>
+<p><strong>Candidate:</strong> First <code>&quot;aab&quot;</code> and <code>&quot;abb&quot;</code>. After counting <code>s</code>: a is 2, b is 1.</p>
+<table>
+<thead>
+<tr>
+<th>letter of t</th>
+<th>counters after</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>a = 1, b = 1</td>
+<td>continue</td>
+</tr>
+<tr>
+<td>b</td>
+<td>a = 1, b = 0</td>
+<td>continue</td>
+</tr>
+<tr>
+<td>b</td>
+<td>a = 1, b = -1</td>
+<td>negative, return <code>False</code></td>
+</tr>
+</tbody>
+</table>
+<p>Then <code>&quot;listen&quot;</code> and <code>&quot;silent&quot;</code>. Counting <code>s</code> gives one each of l, i, s, t, e, n. The letters s, i, l, e, n, t each bring one counter down to 0. None goes below, so I return <code>True</code>.</p>
+<p><strong>Interviewer:</strong> What other cases would you test?</p>
+<p><strong>Candidate:</strong> Different lengths, which use the early exit. One equal letter, <code>&quot;a&quot;</code> and <code>&quot;a&quot;</code>. Two empty strings, which return true. And the <code>&quot;aab&quot;</code> case is important, because comparing sets would get it wrong.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> O(n) time for two passes. O(1) extra space, because the array always has 26 slots.</p>
+<p><strong>Interviewer:</strong> What if the input can be any Unicode text?</p>
+<p><strong>Candidate:</strong> Then I replace the array with a hash map, for example <code>Counter(s) == Counter(t)</code>. The time stays O(n), and the space is O(k) for k distinct characters.</p>
+<p>There are also questions of correctness. The letter é can be stored as one code point, or as e plus a combining accent. They look the same but count differently. So I would normalize both strings first and compare lengths only after that:</p>
+<pre><code class="language-python">import unicodedata
+from collections import Counter
+
+
+def is_anagram_unicode(s, t):
+    s = unicodedata.normalize(&quot;NFC&quot;, s)
+    t = unicodedata.normalize(&quot;NFC&quot;, t)
+    return Counter(s) == Counter(t)
+</code></pre>
+<p>Some visible characters, such as family emoji, consist of several code points. If users should see them as one unit, I would split the text into grapheme clusters. For comparison without case I would use <code>casefold</code>. I would ask which of these the product needs.</p>
+<p><strong>Interviewer:</strong> Now one string must be checked against millions of candidates.</p>
+<p><strong>Candidate:</strong> I compute a key for the string once, either the tuple of 26 counts or the sorted letters, and compare it with the key of each candidate. If the candidates are known in advance, I group them in a hash map by key. Then finding all anagrams of a string is one lookup.</p>
+<p><strong>Interviewer:</strong> That is all I wanted to see.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Valid Anagram: https://leetcode.com/problems/valid-anagram/&quot;&quot;&quot;
+from collections import Counter
+
+
+def is_anagram_brute(s, t):
+    &quot;&quot;&quot;Remove each character of s from a list copy of t.
+    O(n^2) time, O(n) space.&quot;&quot;&quot;
+    if len(s) != len(t):
+        return False
+    remaining = list(t)
+    for ch in s:
+        if ch not in remaining:
+            return False
+        remaining.remove(ch)
+    return True
+
+
+def is_anagram_sort(s, t):
+    &quot;&quot;&quot;Compare the sorted letters. O(n log n) time, O(n) space.&quot;&quot;&quot;
+    return sorted(s) == sorted(t)
+
+
+def is_anagram_counter(s, t):
+    &quot;&quot;&quot;Compare hash map counts. O(n) time. Works for any characters.&quot;&quot;&quot;
+    return Counter(s) == Counter(t)
+
+
+def is_anagram(s, t):
+    &quot;&quot;&quot;Count up for s and down for t.
+    O(n) time, O(1) space. Lowercase a-z only.&quot;&quot;&quot;
+    if len(s) != len(t):
+        return False
+    counts = [0] * 26
+    for ch in s:
+        counts[ord(ch) - ord(&quot;a&quot;)] += 1
+    for ch in t:
+        i = ord(ch) - ord(&quot;a&quot;)
+        counts[i] -= 1
+        if counts[i] &lt; 0:
+            return False
+    return True
+</code></pre></details>
+<p><a href="../../#lc-242">Mark done or take notes</a></p>
+</section>
+<section id="lc-268">
+<h2>268. Missing Number <small>Easy</small></h2>
+<p>A list holds n different integers from the range 0 to n. That range has n + 1 values, so exactly one is missing. Return it. <a href="https://leetcode.com/problems/missing-number/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[4, 2, 0, 1]</code> has n = 4, and the missing value from 0 to 4 is 3.</p>
+<p>Limits: 1 to 10⁴ numbers. A bonus question asks for O(n) time and O(1) extra space.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Are all values different and in 0 to n?</td>
+<td>The sum and XOR solutions depend on it.</td>
+</tr>
+<tr>
+<td>Is exactly one value missing?</td>
+<td>With two missing, one equation is not enough.</td>
+</tr>
+<tr>
+<td>Is the list sorted?</td>
+<td>If it is, binary search finds the answer in O(log n).</td>
+</tr>
+<tr>
+<td>May I change the input?</td>
+<td>Allows sorting in place.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>We know which numbers should be there. Compare &quot;all of 0 to n&quot; with &quot;what is there&quot; through one total that does not depend on order.</p>
+<ul>
+<li><strong>Sum:</strong> the full range adds up to <span class="tex" data-block="0">n(n+1)/2</span>. Subtract the actual sum, and the missing value remains.</li>
+<li><strong>XOR:</strong> <code>x ^ x = 0</code> and <code>x ^ 0 = x</code>, in any order. XOR all of 0 to n with all list values. Every present value appears twice and cancels.</li>
+</ul>
+<h3>Approaches</h3>
+<p>Code: <code>missing_number.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>missing_number_brute</code></td>
+<td>Search the list for each candidate</td>
+<td>O(n²)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>missing_number_sort</code></td>
+<td>Sort, find the first index that differs from its value</td>
+<td>O(n log n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>missing_number_set</code></td>
+<td>Look up each candidate in a set</td>
+<td>O(n) average</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>missing_number_xor</code></td>
+<td>XOR all indices, n, and all values</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>missing_number</code></td>
+<td>Expected sum minus actual sum</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p>The sum can overflow in languages with fixed-size integers when n is large. XOR never needs more bits than n itself. In Python, integers do not overflow, so both are safe.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Forgetting that n itself can be missing.</strong> For <code>[0, 1, 2]</code> the answer is 3. In <code>missing_number_sort</code> this is the <code>return len(nums)</code> after the loop. In <code>missing_number_xor</code> it is the start value <code>len(nums)</code>.</li>
+<li><strong>Using <code>range(len(nums))</code> for the candidates.</strong> The range has n + 1 values, so it must be <code>range(len(nums) + 1)</code>.</li>
+<li><strong>Using <code>/</code> instead of <code>//</code>.</strong> <code>/</code> returns a float, and floats lose precision for large sums.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>What if the numbers arrive as a stream?</strong> Sum and XOR need one pass and one variable. Only n must be known at the end.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You get a list with n different numbers from the range 0 to n. One number from that range is missing. Find it.</p>
+<p><strong>Candidate:</strong> So the range has n + 1 values and the list has n of them. For <code>[4, 2, 0, 1]</code>, n is 4, the range is 0 to 4, and 3 is missing.</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> All values are different and inside the range, and exactly one is missing?</p>
+<p><strong>Interviewer:</strong> Correct on all three.</p>
+<p><strong>Candidate:</strong> Is the list sorted?</p>
+<p><strong>Interviewer:</strong> No.</p>
+<p><strong>Candidate:</strong> How large is n, and is extra memory allowed?</p>
+<p><strong>Interviewer:</strong> Up to ten thousand. Start with anything, then try to use constant extra memory.</p>
+<p><strong>Candidate:</strong> The brute force goes through the candidates 0 to n and searches the list for each one. The first candidate that is not found is the answer. Each search is O(n), so it is O(n²) time and O(1) space.</p>
+<p><strong>Interviewer:</strong> How do you make it faster?</p>
+<p><strong>Candidate:</strong> I can sort the list. Without a gap, each value equals its index, so the first index that differs is the missing number. If all match, n is missing. That is O(n log n).</p>
+<p>Or I put the values into a set and check the candidates there. That is O(n) time on average, but O(n) space.</p>
+<p><strong>Interviewer:</strong> And with constant space?</p>
+<p><strong>Candidate:</strong> I do not need to know which numbers are present, only the difference to the full range. The sum of 0 to n is n times n + 1, divided by 2. If I subtract the sum of the list, exactly the missing number remains. That is one pass and one variable.</p>
+<p><strong>Interviewer:</strong> Write it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def missing_number(nums):
+    n = len(nums)
+    return n * (n + 1) // 2 - sum(nums)
+</code></pre>
+<p>I use integer division. The product of two neighboring numbers is always even, so nothing is lost.</p>
+<p><strong>Interviewer:</strong> Run it on your example.</p>
+<p><strong>Candidate:</strong> For <code>[4, 2, 0, 1]</code>, n is 4. The expected sum is 4 × 5 / 2 = 10. The actual sum is 4 + 2 + 0 + 1 = 7. The difference is 3.</p>
+<p>For <code>[0, 1, 2]</code>, n is 3, the expected sum is 6, the actual sum is 3, so 3 is missing. That is the case where the largest value is gone. For <code>[1]</code>, n is 1, the expected sum is 1, the actual sum is 1, so 0 is missing.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> O(n) time and O(1) extra space. I cannot be faster on an unsorted list, because an element that I do not read could be the one that decides the answer.</p>
+<p><strong>Interviewer:</strong> Could the sum cause trouble in another language?</p>
+<p><strong>Candidate:</strong> Yes. With 32-bit integers the product overflows once n is larger than about 46,000. I could use a wider type, or subtract as I go so the running value stays small. Another way is XOR, which never uses more bits than n has:</p>
+<pre><code class="language-python">def missing_number_xor(nums):
+    result = len(nums)
+    for i, num in enumerate(nums):
+        result ^= i ^ num
+    return result
+</code></pre>
+<p>XOR of a number with itself is 0, and the order does not matter. The indices give 0 to n - 1, and I start with n, so the full range is covered. Every number that is in the list appears twice and cancels. Only the missing one appears once.</p>
+<p><strong>Interviewer:</strong> Trace that version too.</p>
+<p><strong>Candidate:</strong> Again <code>[4, 2, 0, 1]</code>, starting with 4.</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th>num</th>
+<th>result after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>4 ^ 0 ^ 4 = 0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>0 ^ 1 ^ 2 = 3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>3 ^ 2 ^ 0 = 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1 ^ 3 ^ 1 = 3</td>
+</tr>
+</tbody>
+</table>
+<p>It returns 3.</p>
+<p><strong>Interviewer:</strong> What if the list is already sorted?</p>
+<p><strong>Candidate:</strong> Then I can use binary search. Before the gap every value equals its index. After the gap every value is one larger. I look for the first index where they differ.</p>
+<pre><code class="language-python">def missing_number_sorted_input(nums):
+    low, high = 0, len(nums)
+    while low &lt; high:
+        mid = (low + high) // 2
+        if nums[mid] == mid:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+</code></pre>
+<p>For <code>[0, 1, 2, 4]</code>: mid is 2 and matches, so low becomes 3. Then mid is 3, the value is 4, so high becomes 3. I return 3. This takes O(log n). If nothing differs, low ends at n, which is the missing value.</p>
+<p><strong>Interviewer:</strong> Now two numbers are missing from the range.</p>
+<p><strong>Candidate:</strong> The sum difference gives me a + b. The two are different, so the smaller one is at most half of a + b, and the larger one is above that half. I compare the expected and actual sum of only the values up to the half. That gives the smaller one.</p>
+<pre><code class="language-python">def missing_two(nums):
+    n = len(nums) + 1  # two values of 0..n are missing
+    both = n * (n + 1) // 2 - sum(nums)
+    half = both // 2
+    small = half * (half + 1) // 2 - sum(num for num in nums if num &lt;= half)
+    return small, both - small
+</code></pre>
+<p>For <code>[0, 3, 1]</code>, n is 4 and the expected sum is 10. The actual sum is 4, so a + b is 6 and the half is 3. The values 0 to 3 should add up to 6, and the present ones add up to 4. So the smaller one is 2 and the other is 4. It is still O(n) time and O(1) space.</p>
+<p><strong>Interviewer:</strong> And if some values can appear twice?</p>
+<p><strong>Candidate:</strong> Then the sum and the XOR are no longer reliable, because a duplicate changes them. I would use a set with O(n) space. If I may change the list, I can use it as its own table of marks.</p>
+<p><strong>Interviewer:</strong> Good answer. We are done.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Missing Number: https://leetcode.com/problems/missing-number/&quot;&quot;&quot;
+
+
+def missing_number_brute(nums):
+    &quot;&quot;&quot;Look for each candidate in the list. O(n^2) time, O(1) space.&quot;&quot;&quot;
+    for candidate in range(len(nums) + 1):
+        if candidate not in nums:
+            return candidate
+
+
+def missing_number_sort(nums):
+    &quot;&quot;&quot;After sorting, the first index that differs from its value is missing.
+    O(n log n) time.&quot;&quot;&quot;
+    for i, num in enumerate(sorted(nums)):
+        if i != num:
+            return i
+    return len(nums)
+
+
+def missing_number_set(nums):
+    &quot;&quot;&quot;Same search with O(1) lookups. O(n) time, O(n) space.&quot;&quot;&quot;
+    seen = set(nums)
+    for candidate in range(len(nums) + 1):
+        if candidate not in seen:
+            return candidate
+
+
+def missing_number_xor(nums):
+    &quot;&quot;&quot;Equal numbers cancel under XOR, so only the missing one is left.
+    O(n) time, O(1) space.&quot;&quot;&quot;
+    result = len(nums)
+    for i, num in enumerate(nums):
+        result ^= i ^ num
+    return result
+
+
+def missing_number(nums):
+    &quot;&quot;&quot;Expected sum of 0..n minus the actual sum. O(n) time, O(1) space.&quot;&quot;&quot;
+    n = len(nums)
+    return n * (n + 1) // 2 - sum(nums)
+</code></pre></details>
+<p><a href="../../#lc-268">Mark done or take notes</a></p>
+</section>
+<section id="lc-347">
+<h2>347. Top K Frequent Elements <small>Medium</small></h2>
+<p>Return the k values that appear most often. <a href="https://leetcode.com/problems/top-k-frequent-elements/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-347">Mark done or take notes</a></p>
+</section>
+<section id="lc-349">
+<h2>349. Intersection of Two Arrays <small>Easy</small></h2>
+<p>Return the distinct values that appear in both arrays. <a href="https://leetcode.com/problems/intersection-of-two-arrays/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-349">Mark done or take notes</a></p>
+</section>
+<section id="lc-1929">
+<h2>1929. Concatenation of Array <small>Easy</small></h2>
+<p>Return an array followed by a second copy of itself. <a href="https://leetcode.com/problems/concatenation-of-array/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-1929">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

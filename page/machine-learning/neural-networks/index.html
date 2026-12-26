@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural networks: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="7 machine learning interview questions on Neural networks, with answers and mock interviews: Which activation functions do you know? Why is ReLU preferred over sigmoid in hidden layers?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/neural-networks/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Neural networks: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="7 machine learning interview questions on Neural networks, with answers and mock interviews: Which activation functions do you know? Why is ReLU preferred over sigmoid in hidden layers?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/neural-networks/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Neural networks: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-activation-functions">Which activation functions do you know?</a></li><li><a href="#ml-relu-vs-sigmoid">Why is ReLU preferred over sigmoid in hidden layers?</a></li><li><a href="#ml-vanishing-gradient">What is the vanishing gradient problem?</a></li><li><a href="#ml-batch-norm">What is batch normalization, and why does it help?</a></li><li><a href="#ml-dropout">What is dropout?</a></li><li><a href="#ml-residual-networks">Why were residual networks important?</a></li><li><a href="#ml-gan">What are the parts of a GAN, and how is it trained?</a></li></ul>
+<section id="ml-activation-functions">
+<h2>Which activation functions do you know?</h2>
+<details><summary>Answer</summary>
+<p>An activation function adds non-linearity after each layer. Without it, any stack of linear layers equals one linear layer.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Formula</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sigmoid</td>
+<td><span class="tex" data-block="0">1 / (1 + e^{-x})</span></td>
+<td>Output for yes or no, gates</td>
+</tr>
+<tr>
+<td>Tanh</td>
+<td><span class="tex" data-block="0">\tanh(x)</span>, range -1 to 1</td>
+<td>Recurrent networks</td>
+</tr>
+<tr>
+<td>ReLU</td>
+<td><span class="tex" data-block="0">\max(0, x)</span></td>
+<td>Default for hidden layers</td>
+</tr>
+<tr>
+<td>Leaky ReLU</td>
+<td><span class="tex" data-block="0">x</span> if <span class="tex" data-block="0">x &gt; 0</span>, else <span class="tex" data-block="0">0.01x</span></td>
+<td>When ReLU units die</td>
+</tr>
+<tr>
+<td>GELU</td>
+<td><span class="tex" data-block="0">x \, \Phi(x)</span>, where <span class="tex" data-block="0">\Phi</span> is the normal CDF</td>
+<td>Transformers</td>
+</tr>
+<tr>
+<td>Softmax</td>
+<td><span class="tex" data-block="0">e^{x_i} / \sum_j e^{x_j}</span></td>
+<td>Output for one of many classes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> For the input -2, ReLU gives 0, leaky ReLU gives -0.02, and sigmoid gives 0.12.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Softmax or sigmoid on the output?&quot;</em> Softmax when exactly one class is right. One sigmoid per class when several labels can be right at once.</li>
+<li><em>&quot;What do you use for regression?&quot;</em> No activation on the output layer, so it can take any value.</li>
+</ul>
+</details>
+<p><a href="../../#ml-activation-functions">Mark done or take notes</a></p>
+</section>
+<section id="ml-relu-vs-sigmoid">
+<h2>Why is ReLU preferred over sigmoid in hidden layers?</h2>
+<details><summary>Answer</summary>
+<p>ReLU has a slope of 1 for every positive input, so gradients pass through many layers without shrinking. The slope of a sigmoid is at most 0.25 and close to 0 for large positive or negative inputs. ReLU is also cheaper to compute, and it outputs exact zeros, which makes activations sparse.</p>
+<p><strong>Example:</strong> At an input of 10, the slope of ReLU is 1. The slope of the sigmoid is about 0.000045, so almost no learning signal gets through.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is a dead ReLU?&quot;</em> A unit whose input is negative for every example. Its output and gradient are always 0, so it stops learning. A lower learning rate, careful initialization or leaky ReLU helps.</li>
+<li><em>&quot;Where is sigmoid still right?&quot;</em> On the output for a yes or no probability, and in the gates of an LSTM.</li>
+</ul>
+</details>
+<p><a href="../../#ml-relu-vs-sigmoid">Mark done or take notes</a></p>
+</section>
+<section id="ml-vanishing-gradient">
+<h2>What is the vanishing gradient problem?</h2>
+<details><summary>Answer</summary>
+<p>Backpropagation multiplies one factor per layer. If most factors are smaller than 1, the product shrinks toward 0, so the early layers barely learn. In a recurrent network the same happens over time steps, so it forgets the distant past. If the factors are larger than 1, gradients explode instead.</p>
+<p><strong>Example:</strong> The best possible slope of a sigmoid is 0.25. Through 10 sigmoid layers, the slopes alone scale the gradient by at most <span class="tex" data-block="0">0.25^{10}</span>, about 0.00000095.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You add layers to a network and it trains worse. What might be happening?</p>
+<p><strong>Candidate:</strong> The gradients may be vanishing. Each layer multiplies the gradient by a factor, and if those are below 1, almost nothing reaches the first layers.</p>
+<p><strong>Interviewer:</strong> How would you check?</p>
+<p><strong>Candidate:</strong> I log the gradient norm of each layer. If the first layers are thousands of times smaller than the last ones, that is the cause.</p>
+<p><strong>Interviewer:</strong> How do you fix it?</p>
+<p><strong>Candidate:</strong> I use ReLU or GELU instead of sigmoid, an initialization that matches it, normalization layers, and residual connections. For sequences I use an LSTM or a transformer instead of a plain RNN.</p>
+<p><strong>Interviewer:</strong> And if the gradients explode?</p>
+<p><strong>Candidate:</strong> I clip the gradient norm and lower the learning rate.</p>
+</details>
+<p><a href="../../#ml-vanishing-gradient">Mark done or take notes</a></p>
+</section>
+<section id="ml-batch-norm">
+<h2>What is batch normalization, and why does it help?</h2>
+<details><summary>Answer</summary>
+<p>Batch normalization standardizes each channel with the mean and variance of the current mini-batch. It then applies a learned scale and shift. Networks with it train faster, accept higher learning rates and depend less on initialization.</p>
+<p><span class="tex" data-block="1">\hat{x} = \frac{x - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}} \qquad y = \gamma \hat{x} + \beta</span></p>
+<p>Why it works is still discussed. The <a href="https://arxiv.org/abs/1502.03167">original paper</a> says it keeps the distribution of each layer's inputs stable. <a href="https://arxiv.org/abs/1805.11604">Later work</a> argues that it mainly makes the loss surface smoother.</p>
+<p><strong>Example:</strong> A channel has values 2, 4, 6, 8 in a batch. The mean is 5 and the variance is 5, so the normalized values are about -1.34, -0.45, 0.45 and 1.34.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What changes at test time?&quot;</em> It uses running averages of mean and variance from training, so one prediction does not depend on the other items in the batch. Forgetting to switch to evaluation mode is a common bug.</li>
+<li><em>&quot;When does it work badly?&quot;</em> With very small batches, because the statistics are noisy. Group norm or layer norm do not depend on the batch.</li>
+<li><em>&quot;What do transformers use?&quot;</em> Layer norm or a variant, which normalizes over the features of each token.</li>
+</ul>
+</details>
+<p><a href="../../#ml-batch-norm">Mark done or take notes</a></p>
+</section>
+<section id="ml-dropout">
+<h2>What is dropout?</h2>
+<details><summary>Answer</summary>
+<p>Dropout sets a random share <span class="tex" data-block="0">p</span> of the activations to zero at each training step. The network cannot rely on any single unit, so it learns more robust features and overfits less. It can be seen as training many smaller networks that share weights. At test time nothing is dropped.</p>
+<p><strong>Example:</strong> With <span class="tex" data-block="0">p = 0.5</span>, activations <code>[2, 4, 6, 8]</code> might become <code>[4, 0, 0, 16]</code>. The kept values are divided by <span class="tex" data-block="0">1 - p</span>, so the expected sum stays the same.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why divide by 1 - p?&quot;</em> So that the next layer sees the same average input in training and at test time. This version is called inverted dropout.</li>
+<li><em>&quot;What value do you use?&quot;</em> Often 0.1 to 0.5. More for large dense layers, less for convolutions. Tune it on validation.</li>
+<li><em>&quot;Training loss is higher than validation loss. Is that a bug?&quot;</em> Not always. Dropout is on during training and off during validation, so this can happen.</li>
+</ul>
+</details>
+<p><a href="../../#ml-dropout">Mark done or take notes</a></p>
+</section>
+<section id="ml-residual-networks">
+<h2>Why were residual networks important?</h2>
+<details><summary>Answer</summary>
+<p>A residual block adds its input to its output: <span class="tex" data-block="0">y = x + F(x)</span>. The layers only have to learn the change <span class="tex" data-block="0">F(x)</span>. If no change is needed, they can push <span class="tex" data-block="0">F</span> toward zero, which is easy. The shortcut also gives gradients a direct path back to early layers. This made networks with more than 100 layers trainable.</p>
+<p><strong>Example:</strong> The <a href="https://arxiv.org/abs/1512.03385">ResNet paper</a> shows that a plain 56-layer network had higher training error than a plain 20-layer one. So the problem was optimization and not overfitting. With shortcuts, the deeper networks did better.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How does the shortcut help gradients?&quot;</em> The derivative of <span class="tex" data-block="0">x + F(x)</span> is <span class="tex" data-block="0">1 + F&#x27;(x)</span>. The 1 keeps the signal alive even when <span class="tex" data-block="0">F&#x27;(x)</span> is small.</li>
+<li><em>&quot;What if the shapes of x and F(x) differ?&quot;</em> Use a 1x1 convolution, with a stride if needed, on the shortcut.</li>
+<li><em>&quot;Where else are they used?&quot;</em> In every transformer block, around the attention and feed-forward parts.</li>
+</ul>
+</details>
+<p><a href="../../#ml-residual-networks">Mark done or take notes</a></p>
+</section>
+<section id="ml-gan">
+<h2>What are the parts of a GAN, and how is it trained?</h2>
+<details><summary>Answer</summary>
+<p>A generative adversarial network (<a href="https://arxiv.org/abs/1406.2661">paper</a>) has two networks. The generator turns random noise into fake samples. The discriminator sees real and fake samples and predicts which is which. They train in turns: the discriminator learns to spot fakes, and the generator learns to fool it.</p>
+<p><strong>Example:</strong> For faces, the generator maps a vector of 100 random numbers to an image. At first the images are noise. As the discriminator improves, the generator must produce more realistic faces.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is mode collapse?&quot;</em> The generator finds a few outputs that fool the discriminator and produces only those, so variety is lost.</li>
+<li><em>&quot;Why is training unstable?&quot;</em> The two networks chase a moving target. If the discriminator gets too strong, the generator receives little useful gradient. The Wasserstein loss and gradient penalties help.</li>
+<li><em>&quot;How do diffusion models compare?&quot;</em> They train with a simple denoising loss, which is more stable and covers more variety. They need many steps to make one sample, while a GAN needs one.</li>
+</ul>
+</details>
+<p><a href="../../#ml-gan">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

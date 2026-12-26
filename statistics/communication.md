@@ -1,6 +1,6 @@
 # Communicating results
 
-## How do you explain a statistical result to people without a technical background?
+## How do you explain a statistical result to non-technical people?
 <!-- id: stat-communication | related: stat-confidence-interval, stat-p-value, stat-ab-testing -->
 
 Lead with the decision, then the size of the effect in units people use, then how sure you are. Leave the method for last or for an appendix. Fit the detail to the audience: a director needs the impact and the risk, an engineer needs the definitions and edge cases.

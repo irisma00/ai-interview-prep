@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding window: coding interview questions | AI interview prep</title>
+<meta name="description" content="5 coding interview questions on Sliding window, with answers and mock interviews: 3. Longest Substring Without Repeating Characters. 424. Longest Repeating Character Replacement.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/sliding-window/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sliding window: coding interview questions | AI interview prep">
+<meta property="og:description" content="5 coding interview questions on Sliding window, with answers and mock interviews: 3. Longest Substring Without Repeating Characters. 424. Longest Repeating Character Replacement.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/sliding-window/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Sliding window: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-3">3. Longest Substring Without Repeating Characters</a></li><li><a href="#lc-424">424. Longest Repeating Character Replacement</a></li><li><a href="#lc-713">713. Subarray Product Less Than K</a></li><li><a href="#lc-904">904. Fruit Into Baskets</a></li><li><a href="#lc-1658">1658. Minimum Operations to Reduce X to Zero</a></li></ul>
+<section id="lc-3">
+<h2>3. Longest Substring Without Repeating Characters <small>Medium</small></h2>
+<p>Given a string, return the length of the longest contiguous part in which no character appears twice. <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>&quot;window&quot;</code> gives 5, for <code>&quot;windo&quot;</code> or <code>&quot;indow&quot;</code>.</p>
+<p>Limits: 0 to 10⁵ characters: letters, digits, symbols and spaces.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can the string be empty?</td>
+<td>Yes, return 0.</td>
+</tr>
+<tr>
+<td>Contiguous part?</td>
+<td>Yes. Skipping characters is not allowed.</td>
+</tr>
+<tr>
+<td>Are <code>a</code> and <code>A</code> different?</td>
+<td>Yes.</td>
+</tr>
+<tr>
+<td>Which characters can appear?</td>
+<td>With ASCII only, an array of 128 positions can replace the hash map.</td>
+</tr>
+<tr>
+<td>Length or the text itself?</td>
+<td>Length. For the text, also store where the best window starts.</td>
+</tr>
+</tbody>
+</table>
+<p>10⁵ characters rule out O(n²), so aim for O(n).</p>
+<h3>Key idea</h3>
+<p>Keep a window <code>[left, right]</code> without repeats. Move <code>right</code> one step at a time. If the new character is already in the window, move <code>left</code> just past its last copy.</p>
+<p><code>left</code> never has to move back. If a window that starts at <code>left</code> has a repeat, then a window that starts earlier and ends at the same place has it too.</p>
+<h3>Approaches</h3>
+<p>Code: <code>longest_substring.py</code>. Here k is the size of the alphabet.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>length_of_longest_substring_brute</code></td>
+<td>Extend from every start until a repeat</td>
+<td>O(n²)</td>
+<td>O(n), for the slice</td>
+</tr>
+<tr>
+<td><code>length_of_longest_substring</code></td>
+<td>Sliding window with the last position of each character</td>
+<td>O(n)</td>
+<td>O(min(n, k))</td>
+</tr>
+</tbody>
+</table>
+<p>A simpler window keeps a set and moves <code>left</code> one step at a time until the repeat is gone. It is also O(n), because <code>left</code> moves at most n times in total. The map version jumps directly.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Jumping to the old copy, not past it.</strong> With <code>left = last_seen[ch]</code> the old copy is still inside. It must be <code>last_seen[ch] + 1</code>.</li>
+<li><strong>Reacting to copies outside the window.</strong> In <code>&quot;abba&quot;</code>, the last <code>a</code> was seen at position 0, but <code>left</code> is already 2. Without the test <code>&gt;= left</code>, <code>left</code> would jump back to 1. The window would be <code>&quot;bba&quot;</code> with length 3. The correct answer is 2.</li>
+<li><strong>Reading <code>left</code> after the loop to rebuild the text.</strong> By then it has moved on. Store the start when the best length changes.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>When does a sliding window work in general?</strong> For contiguous parts, when making a valid window smaller keeps it valid. Then <code>left</code> only moves forward.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> I give you a string. How long is its longest contiguous part in which no character appears twice?</p>
+<p><strong>Candidate:</strong> Can the string be empty?</p>
+<p><strong>Interviewer:</strong> Yes. Return 0 in that case.</p>
+<p><strong>Candidate:</strong> Is <code>a</code> different from <code>A</code>?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> And a substring is contiguous. So for <code>&quot;window&quot;</code> the answer is 5, for <code>&quot;windo&quot;</code> or <code>&quot;indow&quot;</code>?</p>
+<p><strong>Interviewer:</strong> Right.</p>
+<p><strong>Candidate:</strong> Which characters can appear, and how long is the string?</p>
+<p><strong>Interviewer:</strong> Letters, digits, symbols and spaces. Up to 100,000 characters.</p>
+<p><strong>Candidate:</strong> With 100,000 characters, O(n²) could mean 10¹⁰ steps, so I want O(n). Do you need only the length?</p>
+<p><strong>Interviewer:</strong> Only the length.</p>
+<p><strong>Candidate:</strong> I start with a brute force. For each start position, I extend to the right and put characters in a set. At the first repeat I stop and note the length. In the worst case that is O(n²).</p>
+<p><strong>Interviewer:</strong> Show it on <code>&quot;window&quot;</code>.</p>
+<p><strong>Candidate:</strong> From position 0 I collect w, i, n, d, o and stop at the second w: length 5. From position 1 I collect i, n, d, o, w and reach the end: length 5 again. All later starts are shorter. The answer is 5.</p>
+<p><strong>Interviewer:</strong> Where is the waste?</p>
+<p><strong>Candidate:</strong> After the first round I already know that <code>&quot;indo&quot;</code> has no repeats, but I check it again from position 1. I can keep one window and slide it. The right end moves one step at a time. When the new character is already in the window, I move the left end just past the old copy. The left end never has to go back.</p>
+<p>To find the old copy quickly, I store the last position of each character in a map.</p>
+<p><strong>Interviewer:</strong> So whenever you have seen the character before, you jump?</p>
+<p><strong>Candidate:</strong> Only if the old copy is still inside the window. Take <code>&quot;abba&quot;</code>. At the second b, the left end moves to position 2. Then comes a, which I last saw at position 0. That copy is already outside. If I jumped to position 1, the left end would move back, and the window <code>&quot;bba&quot;</code> would contain two b's. So I compare the old position with the left end first.</p>
+<p><strong>Interviewer:</strong> Good. Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def length_of_longest_substring(s):
+    last_seen = {}
+    left = best = 0
+    for right, ch in enumerate(s):
+        # ignore copies that already left the window
+        if last_seen.get(ch, -1) &gt;= left:
+            left = last_seen[ch] + 1
+        last_seen[ch] = right
+        best = max(best, right - left + 1)
+    return best
+</code></pre>
+<p>For a character that I have never seen, <code>get</code> returns -1, which is always smaller than <code>left</code>.</p>
+<p><strong>Interviewer:</strong> Trace <code>&quot;window&quot;</code> and <code>&quot;abba&quot;</code>.</p>
+<p><strong>Candidate:</strong> First <code>&quot;window&quot;</code>.</p>
+<table>
+<thead>
+<tr>
+<th>right</th>
+<th>character</th>
+<th>last seen</th>
+<th>left</th>
+<th>window</th>
+<th>best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>w</td>
+<td>never</td>
+<td>0</td>
+<td><code>&quot;w&quot;</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>i</td>
+<td>never</td>
+<td>0</td>
+<td><code>&quot;wi&quot;</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>n</td>
+<td>never</td>
+<td>0</td>
+<td><code>&quot;win&quot;</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>d</td>
+<td>never</td>
+<td>0</td>
+<td><code>&quot;wind&quot;</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>o</td>
+<td>never</td>
+<td>0</td>
+<td><code>&quot;windo&quot;</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>w</td>
+<td>0, inside</td>
+<td>1</td>
+<td><code>&quot;indow&quot;</code></td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Then <code>&quot;abba&quot;</code>.</p>
+<table>
+<thead>
+<tr>
+<th>right</th>
+<th>character</th>
+<th>last seen</th>
+<th>left</th>
+<th>window</th>
+<th>best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>a</td>
+<td>never</td>
+<td>0</td>
+<td><code>&quot;a&quot;</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>b</td>
+<td>never</td>
+<td>0</td>
+<td><code>&quot;ab&quot;</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>b</td>
+<td>1, inside</td>
+<td>2</td>
+<td><code>&quot;b&quot;</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>a</td>
+<td>0, outside</td>
+<td>2</td>
+<td><code>&quot;ba&quot;</code></td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>The results are 5 and 2.</p>
+<p><strong>Interviewer:</strong> Other cases?</p>
+<p><strong>Candidate:</strong> The empty string: the loop does not run, so 0. <code>&quot;zzzz&quot;</code>: the left end follows the right end, so 1. All different characters: the window never shrinks, so the answer is n. Spaces and symbols are ordinary characters, so <code>&quot;a b!a&quot;</code> gives 4.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> O(n) time, because each character is handled once with O(1) average work. The map holds at most one entry per distinct character, so the space is O(min(n, k)) for an alphabet of size k. For ASCII I could use an array of 128 positions. That has the same bound and avoids hashing.</p>
+<p><strong>Interviewer:</strong> What if I want the substring, not the length?</p>
+<p><strong>Candidate:</strong> I also store where the best window starts.</p>
+<pre><code class="language-python">def longest_unique_substring(s):
+    last_seen = {}
+    left = best = best_start = 0
+    for right, ch in enumerate(s):
+        if last_seen.get(ch, -1) &gt;= left:
+            left = last_seen[ch] + 1
+        last_seen[ch] = right
+        if right - left + 1 &gt; best:
+            best = right - left + 1
+            best_start = left
+    return s[best_start:best_start + best]
+</code></pre>
+<p>I must store it at the moment when the best length changes. After the loop, <code>left</code> may belong to another window. With the strict comparison I return the first of several equal results, so <code>&quot;windo&quot;</code>.</p>
+<p><strong>Interviewer:</strong> And if the characters arrive as a stream?</p>
+<p><strong>Candidate:</strong> The length version works as it is. It reads each character once and never looks back into the string. It needs only the last position of each character. After each character I can report the best length so far.</p>
+<p><strong>Interviewer:</strong> How would you change it to allow at most two distinct characters in the window?</p>
+<p><strong>Candidate:</strong> I would keep a count for each character in the window. After adding the new one, while the map has more than two characters, I lower the count of the character at the left end, delete it at zero, and move the left end. It is the same pattern with a different rule for a valid window, and still O(n). For at most k distinct characters, only the 2 changes to k.</p>
+<p><strong>Interviewer:</strong> Well done.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Longest Substring Without Repeating Characters:
+https://leetcode.com/problems/longest-substring-without-repeating-characters/
+
+n = length of the string, k = size of the alphabet.
+&quot;&quot;&quot;
+
+
+def length_of_longest_substring_brute(s):
+    &quot;&quot;&quot;Extend from every start until a repeat.
+    O(n^2) time and O(n) space, because s[start:] copies.
+
+    The scan alone is O(n * k), since a run without repeats has at most k
+    characters.
+    &quot;&quot;&quot;
+    best = 0
+    for start in range(len(s)):
+        seen = set()
+        for ch in s[start:]:
+            if ch in seen:
+                break
+            seen.add(ch)
+        best = max(best, len(seen))
+    return best
+
+
+def length_of_longest_substring(s):
+    &quot;&quot;&quot;Sliding window that jumps past the last copy of a repeat.
+    O(n) time, O(min(n, k)) space.&quot;&quot;&quot;
+    last_seen = {}
+    left = best = 0
+    for right, ch in enumerate(s):
+        # ignore copies that already left the window
+        if last_seen.get(ch, -1) &gt;= left:
+            left = last_seen[ch] + 1
+        last_seen[ch] = right
+        best = max(best, right - left + 1)
+    return best
+</code></pre></details>
+<p><a href="../../#lc-3">Mark done or take notes</a></p>
+</section>
+<section id="lc-424">
+<h2>424. Longest Repeating Character Replacement <small>Medium</small></h2>
+<p>Change at most k letters to get the longest run of one letter. <a href="https://leetcode.com/problems/longest-repeating-character-replacement/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-424">Mark done or take notes</a></p>
+</section>
+<section id="lc-713">
+<h2>713. Subarray Product Less Than K <small>Medium</small></h2>
+<p>Count the contiguous parts of a positive array whose product is below k. <a href="https://leetcode.com/problems/subarray-product-less-than-k/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-713">Mark done or take notes</a></p>
+</section>
+<section id="lc-904">
+<h2>904. Fruit Into Baskets <small>Medium</small></h2>
+<p>Find the longest contiguous part of an array with at most two different values. <a href="https://leetcode.com/problems/fruit-into-baskets/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-904">Mark done or take notes</a></p>
+</section>
+<section id="lc-1658">
+<h2>1658. Minimum Operations to Reduce X to Zero <small>Medium</small></h2>
+<p>Remove values from either end until they sum to x, with as few removals as possible. <a href="https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-1658">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

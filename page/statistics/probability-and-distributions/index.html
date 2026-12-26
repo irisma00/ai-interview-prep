@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability and distributions: statistics interview questions | AI interview prep</title>
+<meta name="description" content="10 statistics interview questions on Probability and distributions, with answers and mock interviews: How do you compute the probability of combined events?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/probability-and-distributions/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Probability and distributions: statistics interview questions | AI interview prep">
+<meta property="og:description" content="10 statistics interview questions on Probability and distributions, with answers and mock interviews: How do you compute the probability of combined events?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/probability-and-distributions/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Probability and distributions: statistics interview questions</h1>
+<ul class="toc"><li><a href="#stat-combining-probabilities">How do you compute the probability of combined events?</a></li><li><a href="#stat-joint-marginal-conditional">How do joint, marginal and conditional probabilities relate to each other?</a></li><li><a href="#stat-bayes">How do you use Bayes&#x27; theorem?</a></li><li><a href="#stat-expected-value">How do you compute an expected value?</a></li><li><a href="#stat-probability-distribution">What is a probability distribution?</a></li><li><a href="#stat-distributions">Which distributions come up most, and what does each one model?</a></li><li><a href="#stat-normal">What is special about the normal distribution?</a></li><li><a href="#stat-binomial">When do you use a binomial distribution?</a></li><li><a href="#stat-poisson">When do you use a Poisson distribution?</a></li><li><a href="#stat-random-numbers">How does a computer make random numbers?</a></li></ul>
+<section id="stat-combining-probabilities">
+<h2>How do you compute the probability of combined events?</h2>
+<details><summary>Answer</summary>
+<ul>
+<li><strong>Both happen:</strong> multiply, P(A and B) = P(A) × P(B | A). If the events are independent, the second factor is just P(B).</li>
+<li><strong>Either happens:</strong> add, then subtract the part counted twice, P(A or B) = P(A) + P(B) - P(A and B).</li>
+<li><strong>At least one of many:</strong> find the chance that none happens and subtract it from 1.</li>
+</ul>
+<p><strong>Example:</strong> On a given day it rains with probability 0.3, and independently your train is late with probability 0.4. Both: 0.3 × 0.4 = 0.12. Either: 0.3 + 0.4 - 0.12 = 0.58. If you run 3 disks and each fails within a year with probability 0.04, independently, the chance of losing at least one is 1 - 0.96³ = 0.115.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You ship 20 devices. Each one is faulty with probability 3%. How likely is it that some customer gets a faulty one?</p>
+<p><strong>Candidate:</strong> I go through the complement. All 20 work with probability 0.97 to the power 20, about 0.544. So at least one is faulty with probability of about 0.456. I am assuming the faults are independent.</p>
+<p><strong>Interviewer:</strong> Isn't it simply 20 times 3%, so 60%?</p>
+<p><strong>Candidate:</strong> That sum is the expected number of faulty devices, 0.6, not a probability. It counts shipments with two faults twice. For 40 devices it would give 1.2, which no probability can be.</p>
+<p><strong>Interviewer:</strong> Now say the devices come from the same batch.</p>
+<p><strong>Candidate:</strong> Then independence is doubtful, since one bad part could affect all of them. I need conditional probabilities. A small case: a drawer has 10 socks, 4 of them red. Drawing two red ones is 4/10 times 3/9, about 0.133, because the first draw leaves fewer red socks.</p>
+<p><strong>Interviewer:</strong> Two events can never happen together. Does that make them independent?</p>
+<p><strong>Candidate:</strong> The opposite, as long as both are possible. Their joint probability is 0, while independence would require the product of two positive numbers. Seeing one rules out the other.</p>
+</details>
+<p><a href="../../#stat-combining-probabilities">Mark done or take notes</a></p>
+</section>
+<section id="stat-joint-marginal-conditional">
+<h2>How do joint, marginal and conditional probabilities relate to each other?</h2>
+<details><summary>Answer</summary>
+<ul>
+<li><strong>Joint</strong>, P(A, B): both happen.</li>
+<li><strong>Marginal</strong>, P(A): A happens, whatever B does. Sum the joint over all values of B.</li>
+<li><strong>Conditional</strong>, P(A | B): A happens, given that B did. It is P(A, B) / P(B).</li>
+</ul>
+<p><strong>Example:</strong> 100 visitors:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bought</th>
+<th>Did not buy</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phone</td>
+<td>6</td>
+<td>54</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Laptop</td>
+<td>8</td>
+<td>32</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>14</td>
+<td>86</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p>The joint P(phone, bought) is 0.06. The marginal P(bought) is 0.14. The conditional P(bought | phone) is 6 / 60 = 0.10, and P(phone | bought) is 6 / 14 = 0.43.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Are device and buying independent here?&quot;</em> No. P(bought | phone) is 0.10, but P(bought) is 0.14. Independence needs them to be equal.</li>
+<li><em>&quot;What is the chain rule?&quot;</em> P(A, B, C) = P(A) × P(B | A) × P(C | A, B). Language models score a sentence this way, one token at a time.</li>
+</ul>
+</details>
+<p><a href="../../#stat-joint-marginal-conditional">Mark done or take notes</a></p>
+</section>
+<section id="stat-bayes">
+<h2>How do you use Bayes&#x27; theorem?</h2>
+<details><summary>Answer</summary>
+<p>A conditional probability P(A | B) looks only at the cases where B happened and asks in what share of them A happened too. Bayes' theorem links the two directions, P(A | B) and P(B | A). That matters because data often gives you one direction, such as how often a detector fires on a real defect, while the decision needs the other: how likely a defect is once the detector fires.</p>
+<p><span class="tex" data-block="1">P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}</span></p>
+<p>P(A) is the prior, the belief before the evidence. P(A | B) is the posterior, the belief after it.</p>
+<p><strong>Example:</strong> In a factory, 2% of metal parts are cracked. A scanner flags 90% of the cracked parts and 8% of the sound ones. In a batch of 5,000:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Flagged</th>
+<th>Not flagged</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cracked</td>
+<td>90</td>
+<td>10</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Sound</td>
+<td>392</td>
+<td>4,508</td>
+<td>4,900</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>482</td>
+<td>4,518</td>
+<td>5,000</td>
+</tr>
+</tbody>
+</table>
+<p>P(cracked | flagged) = 90 / 482 = 0.187. Fewer than one flagged part in five is really cracked.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How would you verify the 19% in code?&quot;</em> Draw parts at random with a 2% crack rate, flag each one with probability 0.90 or 0.08, and divide the cracked flagged parts by all flagged parts.</li>
+<li><em>&quot;What if you do not know the prior?&quot;</em> Try a range. At a crack rate of 10%, the same flag would mean 56%.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> 2% of our parts are cracked. The scanner catches 90% of them and wrongly flags 8% of the good ones. It flags a part. Do we throw it away?</p>
+<p><strong>Candidate:</strong> Not yet. Take 5,000 parts. 100 are cracked and 90 of those get flagged. 4,900 are fine, but 8% of them, 392, get flagged as well. That makes 482 flags with 90 real cracks, about 19%. Most of the parts we threw away would be good.</p>
+<p><strong>Interviewer:</strong> The scanner is right 90% of the time on cracks. How can the answer be 19%?</p>
+<p><strong>Candidate:</strong> The 90% is about cracked parts, and there are few of them. A small error rate on a huge group of sound parts yields more flags than a high hit rate on a tiny group. A classifier with recall of 0.90 and precision of 0.19 is the same story.</p>
+<p><strong>Interviewer:</strong> We scan flagged parts again. It flags the part a second time.</p>
+<p><strong>Candidate:</strong> I update from 19%, not from 2%. The odds were 90 to 392. Another flag multiplies them by 0.90 over 0.08, which gives about 2.6 to 1, or 72%. That holds only if the two scans make independent errors.</p>
+<p><strong>Interviewer:</strong> Do they?</p>
+<p><strong>Candidate:</strong> Probably not with the same scanner. A harmless scratch that looked like a crack will look like one again. I would use a different method for the second check, such as ultrasound.</p>
+</details>
+<p><a href="../../#stat-bayes">Mark done or take notes</a></p>
+</section>
+<section id="stat-expected-value">
+<h2>How do you compute an expected value?</h2>
+<details><summary>Answer</summary>
+<p>The expected value is a weighted average of the outcomes, with the probabilities as weights. If you repeat the random process many times, the average result settles near it. A useful property is that expectations add up without any condition: E[X + Y] = E[X] + E[Y], also for dependent X and Y.</p>
+<p><span class="tex" data-block="1">E[X] = \sum_x x \, P(X = x)</span></p>
+<p><strong>Example:</strong> A printer jams 0 times a day with probability 0.6, once with probability 0.3 and twice with probability 0.1. The expected number of jams is 0 × 0.6 + 1 × 0.3 + 2 × 0.1 = 0.5 per day, so about 10 in 20 working days.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How would you check the coat answer?&quot;</em> Shuffle the numbers 0 to 9 many times, count how many land in their own position, and average the counts. Give a standard error with the average.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A store offers a warranty for 30 dollars. A repair costs 200 dollars and one device in ten needs one. Do you buy it?</p>
+<p><strong>Candidate:</strong> The warranty saves me 0.1 times 200, so 20 dollars on average, and costs 30. On average I lose 10 dollars, so I would skip it.</p>
+<p><strong>Interviewer:</strong> Then why does anyone buy it?</p>
+<p><strong>Candidate:</strong> The average ignores risk. Someone who cannot cover a sudden 200 dollar bill may accept a small average loss to avoid it. The expected value is one input to the decision, not the whole decision.</p>
+<p><strong>Interviewer:</strong> You say 20 dollars on average, but no repair costs 20 dollars.</p>
+<p><strong>Candidate:</strong> Right. A single device costs 0 or 200. The 20 describes the mean over many devices, and it does not have to be a possible outcome.</p>
+<p><strong>Interviewer:</strong> Each call to a busy office gets through with probability 0.2. How many calls do you expect to make?</p>
+<p><strong>Candidate:</strong> Five, if the calls are independent. The first call always happens, and with probability 0.8 I am back at the start. So E equals 1 plus 0.8 E, and E is 5. In general it is 1 over p.</p>
+<p><strong>Interviewer:</strong> Ten people pick up coats at random. How many get their own?</p>
+<p><strong>Candidate:</strong> One, on average. Each person has a 1 in 10 chance, and ten such chances sum to 1. The picks affect each other, but adding expectations is still allowed. Variances are different: there I would need the covariances too.</p>
+</details>
+<p><a href="../../#stat-expected-value">Mark done or take notes</a></p>
+</section>
+<section id="stat-probability-distribution">
+<h2>What is a probability distribution?</h2>
+<details><summary>Answer</summary>
+<p>A probability distribution says which values a random variable can take and how likely they are. A discrete variable has a probability mass function (PMF), which gives a probability for each value, and they sum to 1. A continuous variable has a probability density function (PDF). A single point has probability 0, and the chance of landing in a range is the area under the density over that range. The total area is 1.</p>
+<p><strong>Example:</strong> The number of heads in two fair flips is 0, 1 or 2 with probabilities 0.25, 0.5 and 0.25. A height has a density: the chance of exactly 170 cm is 0, but the chance of 169 to 171 cm is not.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Can a density be larger than 1?&quot;</em> Yes. A uniform variable on 0 to 0.5 has density 2 everywhere. Only the area must equal 1.</li>
+<li><em>&quot;What is a CDF?&quot;</em> The cumulative distribution function gives P(X ≤ x). It exists for both kinds and rises from 0 to 1.</li>
+</ul>
+</details>
+<p><a href="../../#stat-probability-distribution">Mark done or take notes</a></p>
+</section>
+<section id="stat-distributions">
+<h2>Which distributions come up most, and what does each one model?</h2>
+<details><summary>Answer</summary>
+<p>Pick the distribution from the way the data arises. These six come up most:</p>
+<table>
+<thead>
+<tr>
+<th>If the quantity is</th>
+<th>Use</th>
+<th>Mean</th>
+<th>Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The outcome of one try, 0 or 1</td>
+<td>Bernoulli(p)</td>
+<td>p</td>
+<td>p(1 - p)</td>
+</tr>
+<tr>
+<td>How many of n separate tries succeed</td>
+<td>Binomial(n, p)</td>
+<td>np</td>
+<td>np(1 - p)</td>
+</tr>
+<tr>
+<td>How often something happens per hour, page or km</td>
+<td>Poisson(λ)</td>
+<td>λ</td>
+<td>λ</td>
+</tr>
+<tr>
+<td>The gap between two such events</td>
+<td>Exponential(λ)</td>
+<td>1 / λ</td>
+<td>1 / λ²</td>
+</tr>
+<tr>
+<td>A number between a and b with no favored region</td>
+<td>Uniform(a, b)</td>
+<td>(a + b) / 2</td>
+<td>(b - a)² / 12</td>
+</tr>
+<tr>
+<td>The combined effect of many small causes</td>
+<td>Normal(μ, σ)</td>
+<td>μ</td>
+<td>σ²</td>
+</tr>
+</tbody>
+</table>
+<p>The first three count things, so they are discrete. The last three, in this form, are continuous.</p>
+<p><strong>Example:</strong> For a help desk: whether one ticket is urgent is Bernoulli, how many of 50 tickets are urgent is binomial, how many tickets arrive in an hour is Poisson, and the wait until the next ticket is exponential.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Requests hit a server at random. Which distributions would you use?</p>
+<p><strong>Candidate:</strong> Poisson for the number of requests per minute, and exponential for the time between requests. They describe the same process. If the rate is 4 per minute, the average gap is a quarter of a minute.</p>
+<p><strong>Interviewer:</strong> What does the Poisson assume?</p>
+<p><strong>Candidate:</strong> Events are independent and the rate is constant. Real traffic breaks both: it has daily peaks and bursts. A quick check is that a Poisson has variance equal to its mean. If the variance is much larger, the model does not fit.</p>
+<p><strong>Interviewer:</strong> What would you use then?</p>
+<p><strong>Candidate:</strong> A negative binomial, which has an extra parameter for the spread. Or I would let the rate depend on the hour.</p>
+<p><strong>Interviewer:</strong> How is the binomial linked to the others?</p>
+<p><strong>Candidate:</strong> It is a sum of independent Bernoulli trials. When n is large and p is not close to 0 or 1, its shape approaches the normal curve. When n is large and p is tiny, a Poisson with λ equal to n times p is a good stand-in.</p>
+</details>
+<p><a href="../../#stat-distributions">Mark done or take notes</a></p>
+</section>
+<section id="stat-normal">
+<h2>What is special about the normal distribution?</h2>
+<details><summary>Answer</summary>
+<p>The normal distribution is the symmetric bell curve, set by its mean μ and standard deviation σ. The share of values near the mean is always the same: 68% lie within one σ, 95% within about two σ, and all but 0.3% within three σ. It appears often because sums and averages of many small independent effects are close to normal.</p>
+<p><strong>Example:</strong> Heights have mean 170 cm and standard deviation 10 cm. A height of 190 cm has z-score (190 - 170) / 10 = 2. About 95% of people are between 150 and 190 cm, and about 2.3% are taller than 190 cm.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you check whether data is normal?&quot;</em> Look at a Q-Q plot: normal data follows a straight line. A test such as Shapiro-Wilk also works, but with a large sample it flags tiny differences that do not matter.</li>
+<li><em>&quot;What is not normal in practice?&quot;</em> Incomes, session lengths and file sizes. They have heavy right tails, so the 68-95-99.7 rule fails.</li>
+</ul>
+</details>
+<p><a href="../../#stat-normal">Mark done or take notes</a></p>
+</section>
+<section id="stat-binomial">
+<h2>When do you use a binomial distribution?</h2>
+<details><summary>Answer</summary>
+<p>Use it to count successes in a fixed number of trials, when each trial is independent and has the same success probability p.</p>
+<p><span class="tex" data-block="1">P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}</span></p>
+<p>The binomial coefficient counts the orders in which k successes can appear. The mean is np and the variance is np(1 - p).</p>
+<p><strong>Example:</strong> 10 users each click with probability 0.2. The chance of exactly 2 clicks is 45 × 0.2² × 0.8⁸ = 0.302. The chance of at least one click is 1 - 0.8¹⁰ = 0.893.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What if you draw without replacement?&quot;</em> The trials are no longer independent, and the count is hypergeometric. If the population is much larger than the sample, the binomial is still a good approximation.</li>
+<li><em>&quot;What if you count trials until the first success?&quot;</em> That is geometric, with mean 1 / p.</li>
+</ul>
+</details>
+<p><a href="../../#stat-binomial">Mark done or take notes</a></p>
+</section>
+<section id="stat-poisson">
+<h2>When do you use a Poisson distribution?</h2>
+<details><summary>Answer</summary>
+<p>Use it to count events in a fixed window of time or space, when events are independent and happen at a constant average rate λ. Its mean and variance are both λ.</p>
+<p><span class="tex" data-block="1">P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}</span></p>
+<p><strong>Example:</strong> A site has 4 errors per hour on average. The chance of an hour with no errors is e⁻⁴ = 0.018. The chance of 8 or more is about 0.051, so an hour with 8 errors is unusual but not proof of a problem.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How does it relate to the binomial?&quot;</em> It is the limit for many trials with a small p. For n = 1000 and p = 0.004, the binomial chance of zero events is 0.0182 and the Poisson gives 0.0183.</li>
+<li><em>&quot;How do you change the window?&quot;</em> Scale the rate. 4 per hour is 2 per half hour.</li>
+</ul>
+</details>
+<p><a href="../../#stat-poisson">Mark done or take notes</a></p>
+</section>
+<section id="stat-random-numbers">
+<h2>How does a computer make random numbers?</h2>
+<details><summary>Answer</summary>
+<p>Most code uses a pseudo-random number generator. It is a fixed formula that keeps an internal state, updates it on every call and returns a number computed from it. The output passes statistical tests for randomness, but it is fully determined by the starting value, the seed. The same seed gives the same sequence, which makes experiments repeatable.</p>
+<p><strong>Example:</strong> A linear congruential generator is the simplest kind. With the rule <code>x = (5 * x + 3) % 16</code> and seed 7, the output is 6, 1, 8, 11, 10, 5, 12, 15, 14, 9, 0, 3, 2, 13, 4, 7, and then it repeats. Real generators have a far longer cycle: Python's <code>random</code> module uses the Mersenne Twister, with period 2¹⁹⁹³⁷ - 1.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you get a normal or exponential value from a uniform one?&quot;</em> Inverse transform sampling: feed a uniform value u in [0, 1) through the inverse CDF. For the exponential that is -ln(1 - u) / λ. For the normal, the Box-Muller method turns two uniforms into two normals.</li>
+<li><em>&quot;Can you use this for passwords or tokens?&quot;</em> No. The Mersenne Twister can be predicted after enough outputs. Use a cryptographic source, such as Python's <code>secrets</code> module.</li>
+<li><em>&quot;Is one seed enough to trust a result?&quot;</em> It makes a run repeatable, not reliable. Run several seeds and report the spread.</li>
+</ul>
+</details>
+<p><a href="../../#stat-random-numbers">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math: coding interview questions | AI interview prep</title>
+<meta name="description" content="4 coding interview questions on Math, with answers and mock interviews: 7. Reverse Integer. 9. Palindrome Number. 2235. Add Two Integers. 3871. Count Commas in Range II.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/math/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Math: coding interview questions | AI interview prep">
+<meta property="og:description" content="4 coding interview questions on Math, with answers and mock interviews: 7. Reverse Integer. 9. Palindrome Number. 2235. Add Two Integers. 3871. Count Commas in Range II.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/math/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Math: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-7">7. Reverse Integer</a></li><li><a href="#lc-9">9. Palindrome Number</a></li><li><a href="#lc-2235">2235. Add Two Integers</a></li><li><a href="#lc-3871">3871. Count Commas in Range II</a></li></ul>
+<section id="lc-7">
+<h2>7. Reverse Integer <small>Medium</small></h2>
+<p>Reverse the digits of a signed 32-bit integer and keep the sign. Return 0 if the result does not fit in 32 bits, that is, outside -2³¹ to 2³¹ - 1. Assume that 64-bit integers are not available. <a href="https://leetcode.com/problems/reverse-integer/">Full problem on LeetCode</a>.</p>
+<p>Examples:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Output</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4815</td>
+<td>5184</td>
+<td></td>
+</tr>
+<tr>
+<td>-72</td>
+<td>-27</td>
+<td>the sign stays</td>
+</tr>
+<tr>
+<td>900</td>
+<td>9</td>
+<td>leading zeros disappear</td>
+</tr>
+<tr>
+<td>1463847412</td>
+<td>2147483641</td>
+<td>just fits</td>
+</tr>
+<tr>
+<td>1999999999</td>
+<td>0</td>
+<td>9999999991 is too large</td>
+</tr>
+</tbody>
+</table>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does &quot;no 64-bit&quot; mean I cannot compute first and check later?</td>
+<td>Yes. The check must come before the step that could overflow.</td>
+</tr>
+<tr>
+<td>Return 0 on overflow, or the nearest limit?</td>
+<td>0.</td>
+</tr>
+<tr>
+<td>Is a string conversion allowed?</td>
+<td>It works as a baseline. The arithmetic version is expected.</td>
+</tr>
+<tr>
+<td>Which language?</td>
+<td><code>%</code> on negative numbers differs, and Python integers never overflow.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Take digits from the end of <code>x</code> and append them to the result:</p>
+<ul>
+<li>take: <code>digit = x % 10</code>, <code>x = x // 10</code></li>
+<li>append: <code>result = result * 10 + digit</code></li>
+</ul>
+<p>Before appending, check that the new value will fit. The test <code>result * 10 + digit &gt; limit</code> could itself overflow, so rearrange it:</p>
+<p><span class="tex" data-block="1">result &gt; \lfloor (limit - digit) / 10 \rfloor</span></p>
+<p>All values in this form stay small.</p>
+<h3>Approaches</h3>
+<p>Code: <code>reverse_integer.py</code>. Here d is the number of digits, at most 10.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reverse_string</code></td>
+<td>Reverse the text, then check the range</td>
+<td>O(d)</td>
+<td>O(d)</td>
+</tr>
+<tr>
+<td><code>reverse</code></td>
+<td>Move digits one by one, check before each step</td>
+<td>O(d)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p><code>reverse_string</code> builds a value that may be larger than 32 bits, so it breaks the rule of the problem. It is useful for tests.</p>
+<p>The invariant of <code>reverse</code>: <code>result</code> holds the reversed digits taken so far, and it always fits.</p>
+<p>The range is not symmetric. The limit for the absolute value is 2³¹ - 1 for positive numbers and 2³¹ for negative ones.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Checking after the multiplication.</strong> In C++ signed overflow is undefined behavior. In Java the value wraps around without an error. In both cases the check comes too late.</li>
+<li><strong><code>%</code> on negative numbers.</strong> In Python <code>-72 % 10</code> is 8 and <code>-72 // 10</code> is -8. In C++ and Java <code>-72 % 10</code> is -2. The Python code removes the sign first.</li>
+<li><strong><code>abs</code> of the smallest number.</strong> In a 32-bit type, <code>abs(-2147483648)</code> overflows. In C++ or Java, keep the sign and work with negative digits.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>Where else does this check appear?</strong> In parsing a string to an integer, where each new digit can also pass the limit.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given a signed 32-bit integer, return it with its digits reversed. If the result does not fit in 32 bits, return 0. You cannot use 64-bit integers.</p>
+<p><strong>Candidate:</strong> The sign stays, so -72 becomes -27?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> And 900 becomes 9, because leading zeros disappear?</p>
+<p><strong>Interviewer:</strong> Correct.</p>
+<p><strong>Candidate:</strong> &quot;No 64-bit&quot; means that I cannot build the full result in a larger type and compare it afterwards. I have to detect the overflow before it happens.</p>
+<p><strong>Interviewer:</strong> Exactly.</p>
+<p><strong>Candidate:</strong> Is Python fine? Its integers have no size limit, so I would treat the limit as a rule: the result never goes past the 32-bit range.</p>
+<p><strong>Interviewer:</strong> That is fine.</p>
+<p><strong>Candidate:</strong> The simplest version turns the number into text, reverses it, turns it back, and checks the range. That is O(d) time and space for d digits. But it creates a number that may be too large, so it breaks the rule. I could compare the text with the text of the limit, but I prefer arithmetic.</p>
+<p><strong>Interviewer:</strong> Go on.</p>
+<p><strong>Candidate:</strong> I take the last digit with modulo 10 and remove it with integer division. Then I append it: result times 10 plus the digit. I repeat until no digits are left.</p>
+<p>The important part is the check. I must not compute result times 10 plus digit if it could pass the limit. So I rearrange. The new value is too large exactly when result is greater than limit minus digit, divided by 10, rounded down. Rounding down is correct because result is an integer.</p>
+<p><strong>Interviewer:</strong> What is the limit?</p>
+<p><strong>Candidate:</strong> For positive numbers 2³¹ - 1. For negative numbers the absolute value may be one larger, 2³¹, because the range is not symmetric.</p>
+<p><strong>Interviewer:</strong> Write the code.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">INT_MIN, INT_MAX = -2**31, 2**31 - 1
+
+
+def reverse(x):
+    sign = -1 if x &lt; 0 else 1
+    limit = INT_MAX if sign == 1 else -INT_MIN
+    x = abs(x)  # in Python, % on a negative number would give the wrong digit
+    result = 0
+    while x:
+        x, digit = divmod(x, 10)
+        # result * 10 + digit would pass the limit
+        if result &gt; (limit - digit) // 10:
+            return 0
+        result = result * 10 + digit
+    return sign * result
+</code></pre>
+<p><strong>Interviewer:</strong> Why do you remove the sign?</p>
+<p><strong>Candidate:</strong> In Python, modulo follows floor division. So -72 % 10 is 8, not -2. With the absolute value the digits are right, and I put the sign back at the end.</p>
+<p><strong>Interviewer:</strong> Trace a normal case and an overflow.</p>
+<p><strong>Candidate:</strong> For 4815:</p>
+<table>
+<thead>
+<tr>
+<th>digit</th>
+<th>x after</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>481</td>
+<td>5</td>
+</tr>
+<tr>
+<td>1</td>
+<td>48</td>
+<td>51</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>518</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0</td>
+<td>5184</td>
+</tr>
+</tbody>
+</table>
+<p>For 900 the first two digits are 0, so the result stays 0, and then it becomes 9.</p>
+<p>For 1999999999, after nine digits the result is 999999999. The next digit is 1. The bound is 2147483646 // 10 = 214748364. The result is larger, so I return 0 before the multiplication.</p>
+<p>And a case that just fits: 1463847412. After nine digits the result is 214748364, and the next digit is 1. The bound is again 214748364. The result is not larger, so I append and get 2147483641.</p>
+<p><strong>Interviewer:</strong> What about the smallest input, -2147483648?</p>
+<p><strong>Candidate:</strong> The digits are 8, 4, 6 and so on. After nine digits the result is 846384741, which is above the bound, so I return 0. In Python <code>abs</code> is no problem here. In C++ or Java it would be: +2147483648 does not fit in 32 bits.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> One step per digit, so O(log x), and at most 10 steps for 32 bits. The space is O(1).</p>
+<p><strong>Interviewer:</strong> How would you write it in C++?</p>
+<p><strong>Candidate:</strong> There, modulo and division round toward zero, so -72 % 10 is -2. The digits of a negative number come out negative, and I do not need the sign or <code>abs</code>.</p>
+<pre><code class="language-cpp">int reverse(int x) {
+    int result = 0;
+    while (x != 0) {
+        int digit = x % 10;
+        x /= 10;
+        if (result &gt; INT_MAX / 10 || (result == INT_MAX / 10 &amp;&amp; digit &gt; 7)) return 0;
+        if (result &lt; INT_MIN / 10 || (result == INT_MIN / 10 &amp;&amp; digit &lt; -8)) return 0;
+        result = result * 10 + digit;
+    }
+    return result;
+}
+</code></pre>
+<p><code>INT_MAX</code> ends in 7 and <code>INT_MIN</code> ends in 8, which gives the two digit checks.</p>
+<p><strong>Interviewer:</strong> Are those digit checks ever needed?</p>
+<p><strong>Candidate:</strong> No, not for this input. If the result is 214748364 before the last step, then x had ten digits, and the last digit I append is its first digit. A 32-bit number with ten digits starts with 1 or 2. That is never above 7. I would keep the check, because it makes the condition complete, and it stays correct if the input type gets wider.</p>
+<p><strong>Interviewer:</strong> Some people compute the new value first and then check whether undoing it gives the old value.</p>
+<p><strong>Candidate:</strong> That works in Java: I compute the new value and check that <code>(next - digit) / 10</code> equals the old one. It is safe there, because overflow wraps around in a defined way. In C++, signed overflow is undefined behavior. The compiler may assume that it never happens and remove the check. So I prefer to check before the step.</p>
+<p><strong>Interviewer:</strong> Last one. How would you check whether a number is a palindrome, without a string?</p>
+<p><strong>Candidate:</strong> With the same digit steps, but I reverse only the second half. Negative numbers are not palindromes, and neither are numbers that end in 0, except 0 itself. I move digits from x to the reversed half until the reversed half is at least as large as x. Then I compare the two halves. For an odd number of digits I drop the middle digit first. Since I reverse only half, there is no overflow.</p>
+<p><strong>Interviewer:</strong> Great, thank you.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Reverse Integer: https://leetcode.com/problems/reverse-integer/
+
+Return 0 when the reversed value does not fit in a signed 32-bit integer.
+&quot;&quot;&quot;
+
+INT_MIN, INT_MAX = -2**31, 2**31 - 1
+
+
+def reverse_string(x):
+    &quot;&quot;&quot;Reverse the text.
+    O(d) time and space for d digits. Uses a value that may pass 32 bits.&quot;&quot;&quot;
+    sign = -1 if x &lt; 0 else 1
+    result = sign * int(str(abs(x))[::-1])
+    return result if INT_MIN &lt;= result &lt;= INT_MAX else 0
+
+
+def reverse(x):
+    &quot;&quot;&quot;Move digits one by one and check the limit before each step.
+    O(d) time, O(1) space.&quot;&quot;&quot;
+    sign = -1 if x &lt; 0 else 1
+    limit = INT_MAX if sign == 1 else -INT_MIN
+    x = abs(x)  # in Python, % on a negative number would give the wrong digit
+    result = 0
+    while x:
+        x, digit = divmod(x, 10)
+        # result * 10 + digit would pass the limit
+        if result &gt; (limit - digit) // 10:
+            return 0
+        result = result * 10 + digit
+    return sign * result
+</code></pre></details>
+<p><a href="../../#lc-7">Mark done or take notes</a></p>
+</section>
+<section id="lc-9">
+<h2>9. Palindrome Number <small>Easy</small></h2>
+<p>Decide whether an integer reads the same from left to right and from right to left. A minus sign counts, so negative numbers never do. A bonus question asks for a solution without a string. <a href="https://leetcode.com/problems/palindrome-number/">Full problem on LeetCode</a>.</p>
+<p>Example: 1331 and 12321 are palindromes. -7 and 40 are not.</p>
+<p>Limits: signed 32-bit integers.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can negative numbers be palindromes?</td>
+<td>No, because of the sign.</td>
+</tr>
+<tr>
+<td>Are 0 and single digits palindromes?</td>
+<td>Yes.</td>
+</tr>
+<tr>
+<td>May I convert to a string?</td>
+<td>Simple baseline. The bonus question forbids it.</td>
+</tr>
+<tr>
+<td>Is a larger integer type available?</td>
+<td>Reversing all digits can overflow 32 bits. Reversing half of them cannot.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Move digits from the end of <code>x</code> to a second number until the second number is at least as large as <code>x</code>. Now half of the digits have been reversed.</p>
+<ul>
+<li>Even number of digits: both halves must be equal.</li>
+<li>Odd number of digits: the reversed half has one more digit, the middle one. <code>reversed_half // 10</code> drops it.</li>
+</ul>
+<h3>Approaches</h3>
+<p>Code: <code>palindrome_number.py</code>. Here d is the number of digits, which is about log₁₀(x).</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Time</th>
+<th>Extra space</th>
+<th>Overflow in 32 bits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>is_palindrome_string</code>: compare the text with its reverse</td>
+<td>O(d)</td>
+<td>O(d)</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Reverse all digits, compare with the original</td>
+<td>O(d)</td>
+<td>O(1)</td>
+<td>possible</td>
+</tr>
+<tr>
+<td><code>is_palindrome</code>: reverse the second half</td>
+<td>O(d)</td>
+<td>O(1)</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Reversing all digits of 2147483647 would give 7463847412, which is above the 32-bit limit. The reversed half has at most 6 digits, so it always fits.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Missing check for a last digit 0.</strong> For 40 the loop ends with <code>x = 0</code> and <code>reversed_half = 4</code>. Then <code>4 // 10 == 0</code> would wrongly return <code>True</code>. A number that ends in 0 would have to start with 0, so only 0 itself is a palindrome.</li>
+<li><strong>Rejecting 0 by mistake.</strong> The check must leave out <code>x = 0</code>.</li>
+<li><strong>Comparing with the changed <code>x</code>.</strong> If all digits are reversed, keep a copy of the original, because the loop reduces <code>x</code> to 0.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>How does this idea work for a linked list?</strong> Find the middle, reverse the second half, and compare both halves.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given an integer, return true if it is a palindrome.</p>
+<p><strong>Candidate:</strong> Is it a signed 32-bit integer?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> The minus sign appears only on the left, so negative numbers are not palindromes?</p>
+<p><strong>Interviewer:</strong> Correct.</p>
+<p><strong>Candidate:</strong> Then 0 and all single digits are palindromes. A number that ends in 0, such as 40, is not, because no number starts with 0. The only exception is 0 itself. May I convert the number to a string?</p>
+<p><strong>Interviewer:</strong> Tell me about that solution, then try it without a string.</p>
+<p><strong>Candidate:</strong> With a string I compare the text with its reverse. For d digits that is O(d) time and O(d) space. A 32-bit number has at most 10 digits. The minus sign is handled automatically, because <code>&quot;-7&quot;</code> reversed is <code>&quot;7-&quot;</code>.</p>
+<p>Without a string, I can reverse the number. I take the last digit with modulo 10, append it to a second number, and divide x by 10. At the end I compare the second number with the original.</p>
+<p><strong>Interviewer:</strong> Any problem with that?</p>
+<p><strong>Candidate:</strong> Yes, overflow in languages with 32-bit integers. The largest value, 2147483647, reversed is about 7.4 billion, which does not fit. I could use a larger type, but there is a better way: I reverse only the second half.</p>
+<p>I move digits from x to the second number until the second number is at least as large as x. Then I have reached the middle. With an even number of digits the two halves must be equal. With an odd number the reversed half also contains the middle digit, so I drop it with an integer division by 10.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def is_palindrome(x):
+    # a last digit 0 would need a first digit 0
+    if x &lt; 0 or (x % 10 == 0 and x != 0):
+        return False
+    reversed_half = 0
+    while x &gt; reversed_half:
+        x, digit = divmod(x, 10)
+        reversed_half = reversed_half * 10 + digit
+    # // 10 drops the middle digit
+    return x == reversed_half or x == reversed_half // 10
+</code></pre>
+<p><strong>Interviewer:</strong> Trace a few numbers.</p>
+<p><strong>Candidate:</strong> First 1331, with an even number of digits.</p>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>x</th>
+<th>reversed_half</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>1331</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>133</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>13</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<p>The loop stops because x is not larger any more. Both are 13, so it is true.</p>
+<p>Then 12321, with an odd number of digits.</p>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>x</th>
+<th>reversed_half</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>12321</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1232</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>123</td>
+<td>12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>12</td>
+<td>123</td>
+</tr>
+</tbody>
+</table>
+<p>123 // 10 is 12, which equals x, so it is true. The middle digit 3 does not matter.</p>
+<p>For 245: after one step x is 24 and the half is 5. After two steps x is 2 and the half is 54. 2 is neither 54 nor 5, so it is false.</p>
+<p><strong>Interviewer:</strong> What does the first check do for 40?</p>
+<p><strong>Candidate:</strong> It returns false. Without it, the first step gives x = 4 and the half 0. The second step gives x = 0 and the half 4. Then 4 // 10 is 0, which equals x, and I would wrongly return true.</p>
+<p><strong>Interviewer:</strong> And for 0?</p>
+<p><strong>Candidate:</strong> 0 % 10 is 0, but the check leaves out x = 0. The loop does not run, because 0 is not larger than 0. Then 0 equals 0, so it is true.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> The loop handles about half of the digits, so the time is O(log x). For 10 digits it takes 5 or 6 steps. The space is O(1). The reversed half has at most 6 digits, so it cannot overflow.</p>
+<p><strong>Interviewer:</strong> Why a logarithm?</p>
+<p><strong>Candidate:</strong> Each step divides x by 10. The number of times I can do that before reaching 0 is the number of digits, which is the logarithm to base 10, rounded down, plus 1. It is the same reason why binary search is logarithmic, with 10 in place of 2.</p>
+<p><strong>Interviewer:</strong> How would you check for a palindrome in binary?</p>
+<p><strong>Candidate:</strong> I use the same algorithm with base 2.</p>
+<pre><code class="language-python">def is_binary_palindrome(x):
+    if x &lt; 0 or (x &amp; 1 == 0 and x != 0):
+        return False
+    reversed_half = 0
+    while x &gt; reversed_half:
+        reversed_half = (reversed_half &lt;&lt; 1) | (x &amp; 1)
+        x &gt;&gt;= 1
+    return x == reversed_half or x == reversed_half &gt;&gt; 1
+</code></pre>
+<p>For 5, which is 101 in binary, the first step gives x = 2 and the half 1. The second gives x = 1 and the half 2. 2 shifted right by one is 1, which equals x, so it is true. Even numbers other than 0 end in 0 and fail at once.</p>
+<p><strong>Interviewer:</strong> What if the number has a million digits?</p>
+<p><strong>Candidate:</strong> Then it is not a machine integer any more. It would come as a string or a list of digits. I would compare the first and last digit and move both pointers inward. That is O(n) time and O(1) extra space.</p>
+<p><strong>Interviewer:</strong> Good. Let us move on.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Palindrome Number: https://leetcode.com/problems/palindrome-number/&quot;&quot;&quot;
+
+
+def is_palindrome_string(x):
+    &quot;&quot;&quot;Compare the text with its reverse. O(d) time and space for d digits.&quot;&quot;&quot;
+    text = str(x)
+    return text == text[::-1]
+
+
+def is_palindrome(x):
+    &quot;&quot;&quot;Reverse only the second half of the digits.
+    O(d) time, O(1) space, no overflow risk.&quot;&quot;&quot;
+    # a last digit 0 would need a first digit 0
+    if x &lt; 0 or (x % 10 == 0 and x != 0):
+        return False
+    reversed_half = 0
+    while x &gt; reversed_half:
+        x, digit = divmod(x, 10)
+        reversed_half = reversed_half * 10 + digit
+    # // 10 drops the middle digit
+    return x == reversed_half or x == reversed_half // 10
+</code></pre></details>
+<p><a href="../../#lc-9">Mark done or take notes</a></p>
+</section>
+<section id="lc-2235">
+<h2>2235. Add Two Integers <small>Easy</small></h2>
+<p>Return the sum of two integers. <a href="https://leetcode.com/problems/add-two-integers/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-2235">Mark done or take notes</a></p>
+</section>
+<section id="lc-3871">
+<h2>3871. Count Commas in Range II <small>Medium</small></h2>
+<p>Write every integer from 1 to n with a comma between each group of three digits. Count all the commas. <a href="https://leetcode.com/problems/count-commas-in-range-ii/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-3871">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

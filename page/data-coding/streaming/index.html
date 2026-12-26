@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streams: data coding interview questions | AI interview prep</title>
+<meta name="description" content="4 data coding interview questions on Streams, with answers and mock interviews: How do you keep the middle value up to date while numbers arrive?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/streaming/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Streams: data coding interview questions | AI interview prep">
+<meta property="og:description" content="4 data coding interview questions on Streams, with answers and mock interviews: How do you keep the middle value up to date while numbers arrive?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/streaming/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Streams: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-running-median">How do you keep the middle value up to date while numbers arrive?</a></li><li><a href="#dc-running-variance">How do you track mean and variance while values stream in?</a></li><li><a href="#dc-exponential-average">How do you smooth a series so that recent values count more?</a></li><li><a href="#dc-reservoir-sampling">How do you pick k random items from a stream of unknown length?</a></li></ul>
+<section id="dc-running-median">
+<h2>How do you keep the middle value up to date while numbers arrive?</h2>
+<p>Build an object with <code>add(value)</code> and <code>current()</code>. The second method returns the median of everything added so far.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import heapq
+
+
+class StreamMedian:
+    def __init__(self):
+        # smaller half, negated so that the largest is on top
+        self.lower = []
+        # larger half, holds the extra value of an odd count
+        self.upper = []
+
+    def add(self, value):
+        if self.lower and value &lt; -self.lower[0]:
+            heapq.heappush(self.lower, -value)
+        else:
+            heapq.heappush(self.upper, value)
+        if len(self.lower) &gt; len(self.upper):
+            heapq.heappush(self.upper, -heapq.heappop(self.lower))
+        elif len(self.upper) &gt; len(self.lower) + 1:
+            heapq.heappush(self.lower, -heapq.heappop(self.upper))
+
+    def current(self):
+        if not self.upper:
+            raise ValueError(&quot;no values&quot;)
+        if len(self.upper) &gt; len(self.lower):
+            return self.upper[0]
+        return (self.upper[0] - self.lower[0]) / 2      # lower is negated
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; readings = StreamMedian()
+&gt;&gt;&gt; for value in [14, 3, 20, 9, 1]:
+...     readings.add(value)
+...     print(value, readings.current())
+14 14
+3 8.5
+20 14
+9 11.5
+1 9
+</code></pre>
+<p><strong>How it works:</strong> Only the values around the center matter, so keep the data in two heaps that meet there. The top of <code>lower</code> is the largest small value, and the top of <code>upper</code> is the smallest large value. A new value goes to the side where it belongs. If the sides then differ by too much, one top crosses over. With an odd count, <code>upper</code> has the extra value and its top is the median. <code>add</code> costs O(log n) and <code>current</code> costs O(1).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li><code>current()</code> before the first <code>add</code>: raise an error.</li>
+<li>Python's <code>heapq</code> puts the smallest item on top. <code>lower</code> needs the largest, so it stores each value with a changed sign. Forgetting to change it back is the usual mistake.</li>
+<li>Repeated values can be in both heaps. That is fine.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What is the simplest correct answer?</em> A sorted list with <code>bisect.insort</code>. Each insert moves up to n items, which is quick enough for a few thousand values.</li>
+<li><em>And the median of the last hour only?</em> Values must then also leave. Keep the window in a sorted structure, or mark expired heap items and drop them when they come to the top.</li>
+<li><em>What if n values do not fit in memory?</em> Accept an approximation: a histogram with fixed bins, or a quantile sketch such as t-digest.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Response times arrive one by one. After each one I want the median so far.</p>
+<p><strong>Candidate:</strong> Do you keep all of them, or only a recent window?</p>
+<p><strong>Interviewer:</strong> All of them.</p>
+<p><strong>Candidate:</strong> The simple version is a sorted list with insertion, O(n) per value. To be faster I use two heaps: small values on one side, large values on the other. The median is at the border between them.</p>
+<p><strong>Interviewer:</strong> Show me the state after 14, 3 and 20.</p>
+<p><strong>Candidate:</strong> 14 goes into <code>upper</code>. Then 3 also goes there, because <code>lower</code> is still empty. Now <code>upper</code> has two more values than <code>lower</code>, so its smallest, 3, moves over. The median is halfway between 3 and 14: 8.5. Then 20 goes into <code>upper</code>, which has 14 and 20. With three values, the top of <code>upper</code> is the median: 14.</p>
+<p><strong>Interviewer:</strong> Which facts must stay true after each call?</p>
+<p><strong>Candidate:</strong> Two. No value in <code>lower</code> is larger than a value in <code>upper</code>. And <code>upper</code> has the same size as <code>lower</code> or exactly one more. If both hold, <code>current</code> is right.</p>
+<p><strong>Interviewer:</strong> How would you test it?</p>
+<p><strong>Candidate:</strong> I feed random lists with repeats, and after each value I compare with the median of the sorted prefix.</p>
+</details>
+<p><a href="../../#dc-running-median">Mark done or take notes</a></p>
+</section>
+<section id="dc-running-variance">
+<h2>How do you track mean and variance while values stream in?</h2>
+<p>Build an object that takes one value at a time and can report mean and variance at any moment, without storing the values. Two such objects can be merged.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">class RunningStats:
+    def __init__(self, count=0, mean=0.0, squares=0.0):
+        self.count = count
+        self.mean = mean
+        self.squares = squares      # sum of squared gaps from the mean
+
+    def add(self, value):
+        gap = value - self.mean
+        self.count += 1
+        self.mean += gap / self.count
+        self.squares += gap * (value - self.mean)
+
+    def variance(self, ddof=1):
+        if self.count &lt;= ddof:
+            raise ValueError(&quot;too few values&quot;)
+        return self.squares / (self.count - ddof)
+
+    def merge(self, other):
+        count = self.count + other.count
+        if count == 0:
+            return RunningStats()
+        gap = other.mean - self.mean
+        mean = self.mean + gap * other.count / count
+        between = gap * gap * self.count * other.count / count
+        squares = self.squares + other.squares + between
+        return RunningStats(count, mean, squares)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; stats = RunningStats()
+&gt;&gt;&gt; for value in [12, 15, 11, 18]:
+...     stats.add(value)
+&gt;&gt;&gt; round(stats.mean, 6), round(stats.variance(), 6)
+(14.0, 10.0)
+</code></pre>
+<p><strong>How it works:</strong> This is Welford's method. <code>gap</code> is the distance from the new value to the old mean. The mean moves toward the value by <code>gap / count</code>. The sum of squared gaps then grows by the old gap times the new gap. Each step is O(1) in time and memory.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Both factors matter. <code>gap * gap</code> adds too much, and the squared new gap adds too little.</li>
+<li>The shortcut &quot;mean of the squares minus square of the mean&quot; also needs one pass, but it fails for large values with a small spread. The variance here is 7.5, and the shortcut finds none:</li>
+</ul>
+<pre><code class="language-pycon">&gt;&gt;&gt; large = [1e9 + v for v in [12, 15, 11, 18]]
+&gt;&gt;&gt; sum(v * v for v in large) / 4 - (sum(large) / 4) ** 2
+0.0
+</code></pre>
+<ul>
+<li>An empty object has no mean. Here <code>mean</code> stays 0.0, so check <code>count</code> before you show it.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Why does <code>merge</code> need the term <code>between</code>?</em> Each part measured its gaps from its own mean. If the two means differ, the values are more spread out together than apart.</li>
+<li><em>How do you remove an old value?</em> Run the update backwards. Rounding errors stay behind, so rebuild the numbers from time to time.</li>
+<li><em>Which layer in a neural network keeps such numbers?</em> Batch normalization. It uses an exponential average, since the activations change during training.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A sensor sends a value each second. I want the standard deviation so far, at any time.</p>
+<p><strong>Candidate:</strong> I cannot keep all values, so I keep three numbers: the count, the mean and the sum of squared gaps from the mean.</p>
+<p><strong>Interviewer:</strong> The mean moves with each value. Then all your old gaps are wrong.</p>
+<p><strong>Candidate:</strong> The update accounts for that. I take the gap to the old mean, move the mean, and add the old gap times the new gap.</p>
+<p><strong>Interviewer:</strong> Show it with 12, 15, 11, 18.</p>
+<p><strong>Candidate:</strong> After 12 the mean is 12 and the sum is 0. For 15 the gap is 3, the mean becomes 13.5, and I add 3 times 1.5, so 4.5. For 11 the gap is -2.5, the mean becomes 12.667, and I add 4.167. For 18 the gap is 5.333, the mean becomes 14, and I add 21.333. The sum is 30, so the variance is 30 / 3 = 10, and the standard deviation is its root, about 3.16.</p>
+<p><strong>Interviewer:</strong> Check that.</p>
+<p><strong>Candidate:</strong> The gaps from 14 are -2, 1, -3 and 4. The squares are 4, 1, 9 and 16, together 30.</p>
+<p><strong>Interviewer:</strong> Now there are 50 sensors on 50 machines, and I want one number for all.</p>
+<p><strong>Candidate:</strong> Each machine sends its three numbers. I merge them in pairs: add the counts, take the weighted mean, and add the two sums plus a term for the distance between the means. The order of merging does not matter, apart from rounding.</p>
+</details>
+<p><a href="../../#dc-running-variance">Mark done or take notes</a></p>
+</section>
+<section id="dc-exponential-average">
+<h2>How do you smooth a series so that recent values count more?</h2>
+<p>Write the exponential moving average. <code>weight</code> is the share of the newest value.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def smooth(values, weight):
+    if not 0 &lt; weight &lt;= 1:
+        raise ValueError(&quot;weight must be above 0 and at most 1&quot;)
+    result = []
+    for value in values:
+        level = result[-1] if result else value
+        result.append(level + weight * (value - level))
+    return result
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; smooth([20, 24, 16, 30], 0.25)
+[20.0, 21.0, 19.75, 22.3125]
+</code></pre>
+<p><strong>How it works:</strong> The level moves a fixed share of the way toward each new value. A value that is s steps old has the weight <code>weight * (1 - weight)^s</code>, so its influence fades but never ends. Unlike a moving window, this needs one stored number for any amount of smoothing. O(n) time.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The first value has no level before it. Starting at the first value is simple, but that value then keeps a large influence for a while.</li>
+<li>Starting at 0 pulls the early results toward 0. Dividing by the total weight given so far repairs this:</li>
+</ul>
+<pre><code class="language-python">def smooth_from_zero(values, weight):
+    if not 0 &lt; weight &lt;= 1:
+        raise ValueError(&quot;weight must be above 0 and at most 1&quot;)
+    level, missing, result = 0.0, 1.0, []
+    for value in values:
+        level += weight * (value - level)
+        missing *= 1 - weight           # weight still on the start value 0
+        result.append(level / (1 - missing))
+    return result
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; [round(v, 2) for v in smooth_from_zero([20, 24, 16, 30], 0.25)]
+[20.0, 22.29, 19.57, 23.38]
+</code></pre>
+<ul>
+<li>One <code>nan</code> in the input makes every later result <code>nan</code>. Skip gaps before the update.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>After how many steps has a value lost half of its influence?</em> After log(0.5) / log(1 - weight) steps. For 0.25 that is about 2.4 steps.</li>
+<li><em>The readings come at uneven times. What changes?</em> The weight depends on the gap: <code>1 - exp(-gap / tau)</code>, where <code>tau</code> sets how fast the past fades. A long pause then gives the new value more weight.</li>
+<li><em>Where is this used in training?</em> Momentum and Adam average gradients this way. Adam starts at 0 and applies the correction above.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Our dashboard shows a jumpy latency number. Smooth it.</p>
+<p><strong>Candidate:</strong> Does the smoothed line have to react within a known time, for example a minute?</p>
+<p><strong>Interviewer:</strong> It should show a real change after a few readings.</p>
+<p><strong>Candidate:</strong> Then I use an exponential moving average. The new level is the old level plus a share of the distance to the new value. With a share of 0.25, about 76% of a lasting jump is visible after five readings.</p>
+<p><strong>Interviewer:</strong> How did you get 76%?</p>
+<p><strong>Candidate:</strong> Each reading closes a quarter of the remaining distance. After five, 0.75 to the fifth power is left, about 0.24.</p>
+<p><strong>Interviewer:</strong> Why not the average of the last ten readings?</p>
+<p><strong>Candidate:</strong> That works too, but it stores ten numbers per series, and an outlier causes two jumps: one when it enters and one when it leaves. Here it causes one jump that fades.</p>
+<p><strong>Interviewer:</strong> Can you use the smoothed value for an alert?</p>
+<p><strong>Candidate:</strong> For a slow drift, yes. For a sudden failure it reacts late, so I would keep a second rule on the raw value. And I would not smooth percentiles that are already computed per minute, because an average of percentiles is not a percentile of the whole.</p>
+</details>
+<p><a href="../../#dc-exponential-average">Mark done or take notes</a></p>
+</section>
+<section id="dc-reservoir-sampling">
+<h2>How do you pick k random items from a stream of unknown length?</h2>
+<p>Read a stream once and return k items, so that each item has the same chance to be chosen. Only k items may be in memory.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def reservoir_sample(stream, k, rng):
+    kept = []
+    for seen, item in enumerate(stream, start=1):
+        if seen &lt;= k:
+            kept.append(item)
+        else:
+            spot = rng.randrange(seen)
+            if spot &lt; k:
+                kept[spot] = item
+    return kept
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; import random
+&gt;&gt;&gt; reservoir_sample(range(1, 1001), 4, random.Random(2))
+[152, 753, 297, 13]
+</code></pre>
+<p><strong>How it works:</strong> Keep the first k items. After that, item number <code>seen</code> enters with probability k / seen and replaces a random kept item. Say an item is in the sample. At step s it is thrown out with probability (k / s) * (1 / k) = 1 / s, so it stays with probability (s - 1) / s. Over all later steps these factors cancel, and k / n is left for every item. O(n) time, O(k) memory.</p>
+<p>A count over many runs confirms it. Two of five letters means 0.4 for each:</p>
+<pre><code class="language-pycon">&gt;&gt;&gt; from collections import Counter
+&gt;&gt;&gt; rng = random.Random(0)
+&gt;&gt;&gt; tally = Counter()
+&gt;&gt;&gt; for _ in range(20_000):
+...     tally.update(reservoir_sample(&quot;abcde&quot;, 2, rng))
+&gt;&gt;&gt; [round(tally[letter] / 20_000, 2) for letter in &quot;abcde&quot;]
+[0.4, 0.39, 0.41, 0.4, 0.4]
+</code></pre>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A stream with fewer than k items returns all of them. Check the length if the caller needs exactly k.</li>
+<li><code>rng.randrange(seen)</code> must include the current item. With <code>seen - 1</code> as the limit, late items enter too often.</li>
+<li>The order of the result is not random: an early item that survives stays at its place. Shuffle the result if the order matters.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>The stream is a file with a billion lines. Can you call the generator less often?</em> Yes. Draw how many lines to skip until the next replacement. This needs about k * log(n / k) replacements (Algorithm L).</li>
+<li><em>Two machines each hold a sample of their own stream. How do you combine them?</em> Not by picking evenly from both. Fill each place from stream one with a probability that matches its share of the items not yet drawn.</li>
+<li><em>How do you sample 1% rather than k items?</em> Keep each item with probability 0.01. To keep all events of a user together, hash the user id and keep 1 of 100 hash values.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Log lines pass by. At the end I want 100 random ones.</p>
+<p><strong>Candidate:</strong> Do we know how many lines there will be?</p>
+<p><strong>Interviewer:</strong> No, and they do not fit in memory.</p>
+<p><strong>Candidate:</strong> Then I keep the first 100. Line number 101 gets in with probability 100/101 and pushes out a random kept line. Line s gets in with probability 100/s.</p>
+<p><strong>Interviewer:</strong> The early lines had an easier start. Is that fair?</p>
+<p><strong>Candidate:</strong> Yes, because they have to survive more rounds. Take two lines and k = 1. The first is kept, the second replaces it with probability 1/2. Both end with 1/2. A third enters with 1/3, and each earlier one is left with 1/2 times 2/3, also 1/3.</p>
+<p><strong>Interviewer:</strong> How would you test it?</p>
+<p><strong>Candidate:</strong> With a tiny stream and many runs. For 2 of 5 letters each letter should appear in about 40% of the runs. After 20,000 runs the standard error is about 0.0035, so 0.39 to 0.41 is fine. A letter at 0.45 would be a bug.</p>
+<p><strong>Interviewer:</strong> I also want errors to be chosen more often than normal lines.</p>
+<p><strong>Candidate:</strong> The simplest way is two reservoirs, one per type, each with its own size. I store how many lines of each type passed, so that any later estimate can be weighted back.</p>
+</details>
+<p><a href="../../#dc-reservoir-sampling">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

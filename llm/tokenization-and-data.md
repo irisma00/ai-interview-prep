@@ -47,7 +47,7 @@ What this gives:
 - *"Does the tokenizer matter for cost?"* Yes. Services usually charge per token, and the context limit is in tokens. A language that was rare in the tokenizer's training data is split into more pieces, so the same message costs more.
 - *"Can you swap the tokenizer of a trained model?"* Not freely. Each ID is tied to a learned embedding. A few new tokens can be added, but their embeddings need training.
 
-## Which steps does a tokenizer run on input text, and why does each one matter?
+## Which steps does a tokenizer run, and why?
 <!-- id: llm-tokenization-steps | related: llm-tokenization -->
 
 _No answer yet._

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descriptive statistics: data coding interview questions | AI interview prep</title>
+<meta name="description" content="6 data coding interview questions on Descriptive statistics, with answers and mock interviews: How do you find the middle value of a list without a full sort?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/descriptive-stats/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Descriptive statistics: data coding interview questions | AI interview prep">
+<meta property="og:description" content="6 data coding interview questions on Descriptive statistics, with answers and mock interviews: How do you find the middle value of a list without a full sort?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/descriptive-stats/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Descriptive statistics: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-median">How do you find the middle value of a list without a full sort?</a></li><li><a href="#dc-percentile">Which value sits a given share of the way through the data?</a></li><li><a href="#dc-mean">How do you average numbers that you can read only once?</a></li><li><a href="#dc-variance">How do you measure the spread of a sample in code?</a></li><li><a href="#dc-mode">Which value occurs most often, and what if several do?</a></li><li><a href="#dc-histogram">How do you sort numbers into histogram bins?</a></li></ul>
+<section id="dc-median">
+<h2>How do you find the middle value of a list without a full sort?</h2>
+<p>Write <code>median(values)</code> for numbers in any order. Leave the caller's list as it was.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def median(values):
+    if not values:
+        raise ValueError(&quot;no values&quot;)
+    ordered = sorted(values)
+    left, right = (len(ordered) - 1) // 2, len(ordered) // 2
+    return (ordered[left] + ordered[right]) / 2
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; median([34, 8, 21])
+21.0
+&gt;&gt;&gt; median([34, 8, 21, 60])
+27.5
+</code></pre>
+<p><strong>How it works:</strong> In sorted order, the two positions <code>(n - 1) // 2</code> and <code>n // 2</code> surround the center. For 3 values they are both 1, so the same number is averaged with itself. For 4 values they are 1 and 2. One formula covers both cases, and the result is always a float. The sort dominates the cost: O(n log n) time, plus O(n) memory for the sorted copy.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>No values: there is no center, so raise a <code>ValueError</code>.</li>
+<li><code>values.sort()</code> would reorder the list for everybody who holds it. <code>sorted</code> builds a new one.</li>
+<li>Labels such as &quot;small, medium, large&quot; can be sorted but not averaged. Return the left middle value for them.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Is there a method with linear time?</em> Quickselect. Split the values around a random pivot and keep only the side with the wanted position. Average time is O(n). A long run of bad pivots costs O(n^2), which is very rare.</li>
+</ul>
+<pre><code class="language-python">import random
+
+
+def kth_smallest(values, k):
+    &quot;&quot;&quot;Return the value at position k of the sorted list, counting from 0.&quot;&quot;&quot;
+    if not 0 &lt;= k &lt; len(values):
+        raise ValueError(&quot;k is out of range&quot;)
+    pool = list(values)
+    while True:
+        pivot = random.choice(pool)
+        below = [v for v in pool if v &lt; pivot]
+        up_to_pivot = len(below) + pool.count(pivot)
+        if k &lt; len(below):
+            pool = below
+        elif k &lt; up_to_pivot:
+            return pivot
+        else:
+            pool = [v for v in pool if v &gt; pivot]
+            k -= up_to_pivot
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; kth_smallest([34, 8, 21, 60], 1)
+21
+</code></pre>
+<ul>
+<li><em>How do you do it without <code>sorted</code>?</em> Write the sort yourself and leave the rest as it is. Merge sort costs O(n log n) for any input order. On a tie it takes from the left half, so equal items keep their order:</li>
+</ul>
+<pre><code class="language-python">def merge_sort(values):
+    if len(values) &lt; 2:
+        return values[:]
+    half = len(values) // 2
+    left, right = merge_sort(values[:half]), merge_sort(values[half:])
+    merged = []
+    i = j = 0
+    while len(merged) &lt; len(values):
+        if j == len(right) or (i &lt; len(left) and left[i] &lt;= right[j]):
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+    return merged
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; merge_sort([9, 2, 7, 2, 5])
+[2, 2, 5, 7, 9]
+</code></pre>
+<ul>
+<li><em>Which statistic do you report for house prices?</em> The median. One palace moves the mean by a lot and the median by one position at most.</li>
+<li><em>Can you combine the medians of two files?</em> No. You need the values, or at least a histogram of each file.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> I need the median of some sensor readings.</p>
+<p><strong>Candidate:</strong> Are they in order? And with an even number of readings, should I average the middle pair?</p>
+<p><strong>Interviewer:</strong> Any order. Averaging is fine.</p>
+<p><strong>Candidate:</strong> I sort a copy and read positions <code>(n - 1) // 2</code> and <code>n // 2</code>. With an odd count they are the same position, so I need no branch. I raise an error for no readings.</p>
+<p><strong>Interviewer:</strong> Walk through 34, 8, 21, 60.</p>
+<p><strong>Candidate:</strong> In order: 8, 21, 34, 60. n is 4, so the positions are 1 and 2. They hold 21 and 34, and half of 55 is 27.5.</p>
+<p><strong>Interviewer:</strong> There are 50 million readings, and sorting takes too long.</p>
+<p><strong>Candidate:</strong> Then I use quickselect. I choose a random pivot and count how many values are below it. That tells me which side holds my position, and I throw the other side away. On average the remaining list shrinks by a constant factor, so the total is O(n).</p>
+<p><strong>Interviewer:</strong> And your two middle positions?</p>
+<p><strong>Candidate:</strong> Two calls are the simple way. Or one call for the lower position, and then one scan for the smallest value above it, with care for repeats.</p>
+</details>
+<p><a href="../../#dc-median">Mark done or take notes</a></p>
+</section>
+<section id="dc-percentile">
+<h2>Which value sits a given share of the way through the data?</h2>
+<p>Write <code>percentile(values, q)</code> for q between 0 and 100, with interpolation.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def percentile(values, q):
+    if not values or not 0 &lt;= q &lt;= 100:
+        raise ValueError(&quot;need values, and q from 0 to 100&quot;)
+    ordered = sorted(values)
+    whole, part = divmod((len(ordered) - 1) * q / 100, 1)
+    i = int(whole)
+    if part == 0:
+        return ordered[i]
+    return ordered[i] * (1 - part) + ordered[i + 1] * part
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; percentile([15, 40, 20, 60, 35], 30)
+23.0
+&gt;&gt;&gt; percentile([15, 40, 20, 60, 35], 50)
+35
+</code></pre>
+<p><strong>How it works:</strong> Lay the sorted values on a ruler at 0, 1, up to n - 1. The answer sits at q percent of that length. Here the ruler has length 4, and 30% of it is 1.2: past the value 20 at position 1, one fifth of the way to 35. That is 0.8 * 20 + 0.2 * 35 = 23. The sort costs O(n log n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>q = 100 lands exactly on the last value. Reading <code>ordered[i + 1]</code> there would run off the end, so whole positions return early.</li>
+<li>Libraries know many definitions. This one is the default (<code>linear</code>) of <code>numpy.percentile</code>. Spreadsheets and databases may answer differently on short lists.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Why do service teams quote the 99th percentile?</em> Because an average can look fine while 1 request in 100 is painfully slow.</li>
+<li><em>Three servers have a p99 of 200, 300 and 700 ms. What is the p99 overall?</em> You cannot tell from these numbers. It needs the pooled requests or mergeable histograms.</li>
+<li><em>How many values do you need for a p99?</em> With 50 requests, the p99 depends almost only on the slowest one. Hundreds at the very least, better thousands.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Give me a function for the 30th percentile.</p>
+<p><strong>Candidate:</strong> I would take the percent as an argument. If the position falls between two values, do you want a mix of both or an observed value?</p>
+<p><strong>Interviewer:</strong> A mix.</p>
+<p><strong>Candidate:</strong> I sort, then compute the position as <code>(n - 1) * q / 100</code>. The whole part tells me the left neighbor and the fraction tells me how much weight the right neighbor gets.</p>
+<p><strong>Interviewer:</strong> Use 15, 40, 20, 60, 35.</p>
+<p><strong>Candidate:</strong> Sorted: 15, 20, 35, 40, 60. The position is 4 times 0.3, so 1.2. That is 80% of 20 plus 20% of 35: 16 plus 7, so 23.</p>
+<p><strong>Interviewer:</strong> My spreadsheet says something else.</p>
+<p><strong>Candidate:</strong> It may use another definition, for example positions based on n + 1. Neither is wrong. I would agree on one and write it in the documentation. With many values the difference is tiny.</p>
+<p><strong>Interviewer:</strong> What would you test?</p>
+<p><strong>Candidate:</strong> 0 gives the minimum, 100 the maximum, 50 the median, and one value gives that value for every q. Then random lists against NumPy.</p>
+</details>
+<p><a href="../../#dc-percentile">Mark done or take notes</a></p>
+</section>
+<section id="dc-mean">
+<h2>How do you average numbers that you can read only once?</h2>
+<p>Write one function for a list, and one for values that you can read only once.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+
+
+def mean(values):
+    count = len(values)
+    if count == 0:
+        raise ValueError(&quot;no values to average&quot;)
+    return math.fsum(values) / count
+
+
+def mean_of_stream(stream):
+    count, average = 0, 0.0
+    for value in stream:
+        count += 1
+        average += (value - average) / count
+    if count == 0:
+        raise ValueError(&quot;no values to average&quot;)
+    return average
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; mean([18, 25, 11])
+18.0
+&gt;&gt;&gt; mean_of_stream(float(line) for line in [&quot;18&quot;, &quot;25&quot;, &quot;11&quot;])
+18.0
+</code></pre>
+<p><strong>How it works:</strong> The list version is total over count. <code>math.fsum</code> keeps track of the rounding error of each addition, while a plain loop lets those errors add up. The stream version moves the average toward each new value by a share of 1 / count of the distance, so it never stores the data. Both are O(n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>No values: 0 / 0 has no answer. Returning 0 would hide the problem, so raise an error.</li>
+<li><code>None</code> or <code>nan</code> in the data: decide first whether to skip or to fail. One <code>nan</code> turns the whole result into <code>nan</code>.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Two servers each report a mean. How do you merge them?</em> Weight each mean by its count: <code>(n1 * m1 + n2 * m2) / (n1 + n2)</code>.</li>
+<li><em>How do you give recent values more weight?</em> Use a constant step: <code>average += 0.1 * (value - average)</code>. See <a href="../../data-coding/streaming/#dc-exponential-average">the exponential moving average</a>.</li>
+<li><em>When is the mean the wrong summary?</em> When a few extreme values dominate, as with incomes. Show the median next to it.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Average a list of numbers.</p>
+<p><strong>Candidate:</strong> What should happen for an empty list?</p>
+<p><strong>Interviewer:</strong> What do you suggest?</p>
+<p><strong>Candidate:</strong> A <code>ValueError</code>. A silent 0 would look like a measurement. For the rest I divide the total by the count.</p>
+<p><strong>Interviewer:</strong> Now the values come from a socket. You see each one once, and there is no end.</p>
+<p><strong>Candidate:</strong> I keep a count and the current average. For each new value I add 1 to the count, and then I add <code>(value - average) / count</code> to the average. After 18 the average is 18. Then 25 is 7 higher, and half of 7 makes it 21.5. Then 11 is 10.5 lower, and a third of that brings it to 18.</p>
+<p><strong>Interviewer:</strong> Why not keep a total?</p>
+<p><strong>Candidate:</strong> That works too, and it is easier to read. With floats, a total that grows for months gets so large that small values lose digits when they are added. The average stays in the range of the data.</p>
+<p><strong>Interviewer:</strong> The behavior changed last week, but the average hardly moves.</p>
+<p><strong>Candidate:</strong> Each new value has weight 1 / count, which is almost nothing by now. I would use a window or a constant step, so old values fade.</p>
+</details>
+<p><a href="../../#dc-mean">Mark done or take notes</a></p>
+</section>
+<section id="dc-variance">
+<h2>How do you measure the spread of a sample in code?</h2>
+<p>Support both conventions: divide by n for a full population, by n - 1 for a sample.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+
+
+def variance(values, ddof=1):
+    &quot;&quot;&quot;Divide by n - ddof: ddof=1 for a sample, ddof=0 for a full
+    population.&quot;&quot;&quot;
+    if len(values) &lt;= ddof:
+        raise ValueError(&quot;too few values&quot;)
+    center = mean(values)
+    return math.fsum((v - center) ** 2 for v in values) / (len(values) - ddof)
+
+
+def std(values, ddof=1):
+    return math.sqrt(variance(values, ddof))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; visits = [3, 7, 7, 19]
+&gt;&gt;&gt; variance(visits, ddof=0), std(visits, ddof=0)
+(36.0, 6.0)
+&gt;&gt;&gt; variance(visits), round(std(visits), 3)
+(48.0, 6.928)
+</code></pre>
+<p><strong>How it works:</strong> Take the gap between each value and the mean, square it, and average the squares. The root brings the result back to the unit of the data: visits, not squared visits. Here the mean is 9 and the gaps are -6, -2, -2 and 10. The squares add up to 144. Divided by 4 that is 36, divided by 3 it is 48.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A single value cannot show any spread within a sample. With <code>ddof=1</code> the function raises an error.</li>
+<li>NumPy uses <code>ddof=0</code> unless told otherwise. pandas and <code>statistics.stdev</code> use n - 1. The same data then gives 6.0 in one tool and 6.928 in the other.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What does n - 1 repair?</em> A bias: the gaps to the sample mean are too small on average. The reason is in <a href="../../statistics/descriptive/#stat-variance">variance and standard deviation</a>.</li>
+<li><em>When does the choice matter?</em> For small samples. With 5 values the sample version is 25% larger, with 50 values 2%.</li>
+<li><em>How do you write it without <code>sum</code> and <code>math</code>?</em> Two plain loops, the first for the mean and the second for the squared gaps. For the root, see <a href="../../machine-learning/coding-tasks/#ml-code-square-root">a square root with basic arithmetic</a>.</li>
+</ul>
+<pre><code class="language-python">def variance_with_loops(values, ddof=1):
+    n = len(values)
+    if n &lt;= ddof:
+        raise ValueError(&quot;too few values&quot;)
+    center = squares = 0.0
+    for value in values:
+        center += value / n
+    for value in values:
+        squares += (value - center) ** 2
+    return squares / (n - ddof)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; variance_with_loops(visits, ddof=0), variance_with_loops(visits)
+(36.0, 48.0)
+</code></pre>
+<ul>
+<li><em>What about <code>mean(x**2) - mean(x)**2</code>?</em> On paper it is the same. With floats and a large mean, both parts agree in most digits, and the subtraction leaves mostly rounding noise.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> How would you measure the spread of daily visits?</p>
+<p><strong>Candidate:</strong> With the standard deviation. Are these four days all I care about, or a sample of many days?</p>
+<p><strong>Interviewer:</strong> A sample.</p>
+<p><strong>Candidate:</strong> Then I divide by n - 1. I compute the mean, sum the squared gaps, divide, and take the root.</p>
+<p><strong>Interviewer:</strong> Do it for 3, 7, 7, 19.</p>
+<p><strong>Candidate:</strong> The mean is 36 / 4, so 9. Squared gaps: 36, 4, 4 and 100, in total 144. 144 / 3 is 48, and the root of 48 is about 6.93.</p>
+<p><strong>Interviewer:</strong> NumPy tells me 6.</p>
+<p><strong>Candidate:</strong> That is the population version: 144 / 4 is 36, with root 6. <code>np.std(x, ddof=1)</code> gives 6.93.</p>
+<p><strong>Interviewer:</strong> Most days are close to 7. Is 6.93 a useful number?</p>
+<p><strong>Candidate:</strong> It is driven by one day: 19 contributes 100 of the 144. I would report the median and the quartiles as well, and ask what happened on that day.</p>
+</details>
+<p><a href="../../#dc-variance">Mark done or take notes</a></p>
+</section>
+<section id="dc-mode">
+<h2>Which value occurs most often, and what if several do?</h2>
+<p>Return a list with every value that occurs most often.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">from collections import Counter
+
+
+def modes(values):
+    tally = Counter(values)
+    best = max(tally.values(), default=0)
+    return [value for value, times in tally.items() if times == best]
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; modes([&quot;bus&quot;, &quot;car&quot;, &quot;bike&quot;, &quot;car&quot;, &quot;bus&quot;])
+['bus', 'car']
+&gt;&gt;&gt; modes([]), modes([8, 5])
+([], [8, 5])
+</code></pre>
+<p><strong>How it works:</strong> <code>Counter</code> maps each value to its number of occurrences. The largest count decides who is in the result. Time and memory are O(n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li><code>max</code> of nothing raises an error, so <code>default=0</code> handles the empty list.</li>
+<li>If no value repeats, all of them come back. A caller may prefer to treat that as &quot;no mode&quot;.</li>
+<li>1, 1.0 and <code>True</code> are the same dictionary key in Python and are counted together.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em><code>statistics.mode</code> exists. Why not use it?</em> It returns only the first of the tied values. <code>statistics.multimode</code> returns all.</li>
+<li><em>How do you do it in one loop, without <code>Counter</code> and <code>max</code>?</em> Update the winners while you count. A higher count starts a new list, an equal count joins it. The winners then appear in the order in which they reached the top count:</li>
+</ul>
+<pre><code class="language-python">def modes_one_loop(values):
+    seen, best, winners = {}, 0, []
+    for value in values:
+        seen[value] = seen.get(value, 0) + 1
+        if seen[value] &gt; best:
+            best, winners = seen[value], [value]
+        elif seen[value] == best:
+            winners.append(value)
+    return winners
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; modes_one_loop([1, 6, 6, 4, 1])
+[6, 1]
+</code></pre>
+<ul>
+<li><em>One value fills more than half of the list. Can you find it with O(1) memory?</em> Yes, with Boyer-Moore voting. See <a href="../../coding/arrays-and-hashing/#lc-169">Majority Element</a>.</li>
+<li><em>What is the mode of body heights in millimeters?</em> Raw counts say little, because few values repeat. Round or bin the data first, and note that the answer depends on the bin width.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Which means of transport is the most common in this survey?</p>
+<p><strong>Candidate:</strong> Could two of them be equally common?</p>
+<p><strong>Interviewer:</strong> Yes. What then?</p>
+<p><strong>Candidate:</strong> I would return a list with all winners. A single winner would depend on the row order, and nobody would see that there was a tie.</p>
+<p><strong>Interviewer:</strong> Fine. How?</p>
+<p><strong>Candidate:</strong> I count with <code>Counter</code>, take the largest count and keep the values that have it. For bus, car, bike, car, bus the counts are 2, 2 and 1, so the result is bus and car.</p>
+<p><strong>Interviewer:</strong> The answers were typed by hand.</p>
+<p><strong>Candidate:</strong> Then &quot;Bus&quot; and &quot;bus &quot; are different keys. I would strip spaces and lowercase first, and look at the rare values for spelling mistakes.</p>
+<p><strong>Interviewer:</strong> Does it scale to a billion rows?</p>
+<p><strong>Candidate:</strong> The memory depends on the number of different answers, not on the rows. For a survey with few options that is tiny, and parts of the file can be counted in parallel and added.</p>
+</details>
+<p><a href="../../#dc-mode">Mark done or take notes</a></p>
+</section>
+<section id="dc-histogram">
+<h2>How do you sort numbers into histogram bins?</h2>
+<p>Split the range of the data into equal bins. Return the edges and the count per bin.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def histogram(values, bins):
+    if not values or bins &lt; 1:
+        raise ValueError(&quot;need values and at least one bin&quot;)
+    low, high = min(values), max(values)
+    if low == high:
+        raise ValueError(&quot;all values are equal, so the bins have no width&quot;)
+    counts = [0] * bins
+    for value in values:
+        spot = int((value - low) * bins // (high - low))
+        # the maximum is in the last bin
+        counts[min(spot, bins - 1)] += 1
+    edges = [low + (high - low) * i / bins for i in range(bins + 1)]
+    return edges, counts
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; parcels = [2, 3, 3, 5, 6, 8, 9, 14]
+&gt;&gt;&gt; histogram(parcels, 4)
+([2.0, 5.0, 8.0, 11.0, 14.0], [3, 2, 2, 1])
+</code></pre>
+<p><strong>How it works:</strong> Equal bins need no search. The share of the way from the minimum to the maximum, times the number of bins, is the bin number after rounding down. Multiplying before dividing keeps whole numbers exact. That is O(1) per value and O(n + bins) in total. Each bin holds its left edge but not its right one, so 5 is in the second bin.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The maximum gets the number <code>bins</code>, one past the end. <code>min</code> moves it into the last bin, which therefore holds both of its edges.</li>
+<li>If all values are equal, the width is 0 and the division fails. NumPy widens the range by 0.5 on both sides. This version raises an error.</li>
+<li>With floats, a value that lies exactly on an inner edge can land one bin off because of rounding. With whole numbers this code is exact, so count money in cents, not in fractions of a euro.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How many bins do you choose?</em> A common rule is a width of 2 * IQR / n^(1/3), from Freedman and Diaconis. It ignores extreme values, unlike a fixed count over the full range.</li>
+<li><em>How do you handle edges of different width?</em> Keep the edges in a sorted list and find the bin with <code>bisect_right</code>, O(log bins) per value. Then draw count divided by width, or wide bins look too important.</li>
+<li><em>Can two histograms be merged?</em> Yes, if the edges are the same: add the counts. This is why monitoring systems fix the edges in advance.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> I have parcel weights and want counts for four equal bins.</p>
+<p><strong>Candidate:</strong> Over the range of the data, or between limits you give me?</p>
+<p><strong>Interviewer:</strong> The range of the data.</p>
+<p><strong>Candidate:</strong> For 2 to 14 each bin is 3 wide. I do not search for the bin of each value. I take its distance from the minimum as a share of the range, multiply by four and drop the fraction.</p>
+<p><strong>Interviewer:</strong> Where does 14 go?</p>
+<p><strong>Candidate:</strong> The formula gives 4, and the bins are 0 to 3. That is the one value I treat separately: I cap the number at 3. So the last bin is closed on both sides. NumPy does the same.</p>
+<p><strong>Interviewer:</strong> What would you test?</p>
+<p><strong>Candidate:</strong> The counts add up to the number of values. The maximum is counted. And random floats give the same counts as NumPy. For whole numbers I count with exact fractions, because NumPy computes its edges as floats and can put a value on an edge into the neighboring bin.</p>
+<p><strong>Interviewer:</strong> One parcel weighs 900. What happens to the picture?</p>
+<p><strong>Candidate:</strong> The bins become more than 200 wide and all other parcels fall into the first. I would clip the range at a high percentile, show the rest as &quot;above&quot;, or use bins on a log scale.</p>
+</details>
+<p><a href="../../#dc-histogram">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtracking: coding interview questions | AI interview prep</title>
+<meta name="description" content="1 coding interview question on Backtracking, with answers and mock interviews: 17. Letter Combinations of a Phone Number.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/backtracking/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Backtracking: coding interview questions | AI interview prep">
+<meta property="og:description" content="1 coding interview question on Backtracking, with answers and mock interviews: 17. Letter Combinations of a Phone Number.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/backtracking/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Backtracking: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-17">17. Letter Combinations of a Phone Number</a></li></ul>
+<section id="lc-17">
+<h2>17. Letter Combinations of a Phone Number <small>Medium</small></h2>
+<p>On a phone keypad each digit from 2 to 9 stands for 3 or 4 letters. Given a string of up to 4 such digits, return every string of letters it can stand for, in any order. <a href="https://leetcode.com/problems/letter-combinations-of-a-phone-number/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>&quot;38&quot;</code> stands for one of <code>def</code> and then one of <code>tuv</code>. There are 9 results: <code>dt, du, dv, et, eu, ev, ft, fu, fv</code>.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What should an empty string return?</td>
+<td>An empty list, not a list with one empty string.</td>
+</tr>
+<tr>
+<td>Can there be 0, 1 or other characters?</td>
+<td>Not here. They have no letters, so a rule would be needed: skip or raise an error.</td>
+</tr>
+<tr>
+<td>Is it the standard keypad?</td>
+<td>Yes. 7 and 9 have four letters.</td>
+</tr>
+<tr>
+<td>Does the order matter?</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>How long can the input be?</td>
+<td>4 digits, so at most 4^4 = 256 results. For long inputs a full list is impossible.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Each digit is an independent choice. Picture a tree: level i chooses the letter for digit i, and each path from the root to a leaf is one result. Backtracking walks this tree and keeps only the current path.</p>
+<p>The number of results is the product of the letter counts, between 3^n and 4^n.</p>
+<h3>Approaches</h3>
+<p>n is the number of digits.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Function</th>
+<th>Time</th>
+<th>Space besides the output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build all 26^n strings, keep the matching ones</td>
+<td>not in the file</td>
+<td>O(n * 26^n)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>Extend all prefixes by one digit at a time</td>
+<td><code>letter_combinations_iterative</code></td>
+<td>O(n * 4^n)</td>
+<td>O(n * 4^n), the previous level</td>
+</tr>
+<tr>
+<td>Backtracking</td>
+<td><code>letter_combinations</code></td>
+<td>O(n * 4^n)</td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why O(n * 4^n) is the best possible.</strong> In the worst case there are 4^n results of length n, and all of them must be written.</p>
+<p><strong>Where the time goes.</strong> The tree has 1 + 4 + ... + 4^n nodes, which is less than 1.34 * 4^n. Each leaf joins n letters. So the leaves dominate.</p>
+<p><strong>Why it is correct.</strong> Each level picks one letter of the right digit, so every result is valid. Every letter is tried at every level, so none is missing. Two different paths differ in some letter, so there are no duplicates.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Returning <code>[&quot;&quot;]</code> for an empty input. Both functions check for it first.</li>
+<li>Storing <code>path</code> itself in the result. It is one list that keeps changing, and at the end every entry is the same empty list. Store <code>&quot;&quot;.join(path)</code>.</li>
+<li>Forgetting <code>path.pop()</code> after the recursive call.</li>
+<li>Stopping at <code>i == len(digits) - 1</code>, which drops the last letter.</li>
+<li>Looking up <code>PHONE[i]</code> instead of <code>PHONE[digits[i]]</code>.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given a string of digits from 2 to 9, return all letter strings it could stand for on a phone keypad.</p>
+<p><strong>Candidate:</strong> So each digit gives one of its letters, and I keep the order of the digits. For &quot;38&quot; I pick one of <code>def</code> and one of <code>tuv</code>, which gives 9 strings. Is that right?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Is it the standard keypad, where 7 is <code>pqrs</code> and 9 is <code>wxyz</code>?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> What should I return for an empty string? I would say an empty list.</p>
+<p><strong>Interviewer:</strong> That is fine.</p>
+<p><strong>Candidate:</strong> Can the input contain 0 or 1? They have no letters.</p>
+<p><strong>Interviewer:</strong> Assume the input is valid.</p>
+<p><strong>Candidate:</strong> Does the order of the results matter, and how long is the input?</p>
+<p><strong>Interviewer:</strong> Any order. At most 4 digits.</p>
+<p><strong>Candidate:</strong> Then there are at most 4^4 = 256 results. In general, the number of results is the product of the letter counts, at most 4^n. Every result has n letters, so just writing them takes O(n * 4^n) in the worst case. I cannot beat that, so I aim for it.</p>
+<p><strong>Interviewer:</strong> What is the simplest solution?</p>
+<p><strong>Candidate:</strong> Build every string of n lowercase letters and keep those that match the digits. For 4 digits that is 26^4 = 456,976 strings for at most 256 results. For 10 digits it is about 10^14, which is hopeless. The fix is to never build a wrong string: at position i, try only the letters of digit i.</p>
+<p><strong>Interviewer:</strong> How would you do that?</p>
+<p><strong>Candidate:</strong> There are two ways. I can keep a list of prefixes and extend all of them with each new digit:</p>
+<pre><code class="language-python">def letter_combinations_iterative(digits):
+    if not digits:
+        return []
+    combos = [&quot;&quot;]
+    for digit in digits:
+        combos = [prefix + ch for prefix in combos for ch in PHONE[digit]]
+    return combos
+</code></pre>
+<p>Or I can use backtracking, which goes down one path at a time. Both take O(n * 4^n) time. The first one keeps a whole level of prefixes in memory. Backtracking needs only O(n) besides the output, and it is easy to cut branches if more rules come later. I prefer backtracking.</p>
+<p><strong>Interviewer:</strong> Code that one.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def letter_combinations(digits):
+    if not digits:
+        return []
+    result, path = [], []
+
+    def backtrack(i):
+        if i == len(digits):
+            result.append(&quot;&quot;.join(path))
+            return
+        for ch in PHONE[digits[i]]:
+            path.append(ch)
+            backtrack(i + 1)
+            path.pop()
+
+    backtrack(0)
+    return result
+</code></pre>
+<p><code>PHONE</code> maps each digit to its letters. The three steps in the loop are choose, explore, undo.</p>
+<p><strong>Interviewer:</strong> Why do you join the path, and not append <code>path</code> itself?</p>
+<p><strong>Candidate:</strong> <code>path</code> is a single list that I keep changing. If I stored it, every entry of the result would be the same list, and it is empty at the end. <code>join</code> makes a new string at that moment.</p>
+<p><strong>Interviewer:</strong> Walk me through &quot;38&quot;.</p>
+<p><strong>Candidate:</strong></p>
+<ul>
+<li><code>backtrack(0)</code>: digit 3 has <code>def</code>. Choose <code>d</code>, the path is <code>[d]</code>.</li>
+<li><code>backtrack(1)</code>: digit 8 has <code>tuv</code>. Choose <code>t</code>, the path is <code>[d, t]</code>.</li>
+<li><code>backtrack(2)</code>: 2 equals the length, so store &quot;dt&quot; and return.</li>
+<li>Remove <code>t</code>, choose <code>u</code>, store &quot;du&quot;. Remove <code>u</code>, choose <code>v</code>, store &quot;dv&quot;. Remove <code>v</code>.</li>
+<li>The loop over <code>tuv</code> ends. Back at level 0, remove <code>d</code> and choose <code>e</code>.</li>
+<li>This gives &quot;et&quot;, &quot;eu&quot;, &quot;ev&quot;, and then &quot;ft&quot;, &quot;fu&quot;, &quot;fv&quot; for <code>f</code>.</li>
+</ul>
+<p>That is 9 results, which matches 3 * 3.</p>
+<p><strong>Interviewer:</strong> What would you test?</p>
+<p><strong>Candidate:</strong> An empty string gives an empty list. &quot;7&quot; gives 4 results. &quot;79&quot; gives 16. &quot;9999&quot; gives 256, the largest case. I would also compare the results with <code>itertools.product</code>.</p>
+<p><strong>Interviewer:</strong> What is the complexity?</p>
+<p><strong>Candidate:</strong> The tree has 1 + 4 + 16 and so on up to 4^n nodes, so O(4^n) nodes. Each leaf does an O(n) join. That is O(n * 4^n) time, which matches the size of the output. The path and the call stack take O(n) space, plus the output.</p>
+<p><strong>Interviewer:</strong> Now the input can have 20 digits.</p>
+<p><strong>Candidate:</strong> That can be 4^20 results, about 10^12. No program can return that as a list. What does the caller need? If they go through the results one at a time, I turn the function into a generator, with <code>yield</code> in place of <code>append</code>. It yields each string, and memory stays O(n). If they need the count, I multiply the letter counts.</p>
+<p><strong>Interviewer:</strong> They want the k-th result in alphabetical order.</p>
+<p><strong>Candidate:</strong> I can compute it directly. The result is like a number where each position has its own base, 3 or 4. I start with the last digit and use <code>divmod</code>.</p>
+<pre><code class="language-python">def kth_combination(digits, k):
+    letters = []
+    for digit in reversed(digits):  # the last position changes fastest
+        options = PHONE[digit]
+        k, index = divmod(k, len(options))
+        letters.append(options[index])
+    return &quot;&quot;.join(reversed(letters))
+</code></pre>
+<p>For &quot;38&quot; and k = 4, counted from 0: digit 8 gives <code>divmod(4, 3) = (1, 1)</code>, so <code>u</code>. Digit 3 gives <code>divmod(1, 3) = (0, 1)</code>, so <code>e</code>. The result is &quot;eu&quot;. In the list dt, du, dv, et, eu, that is position 4. It takes O(n) time. I would also check that k is in range.</p>
+<p><strong>Interviewer:</strong> Is recursion a problem for long inputs?</p>
+<p><strong>Candidate:</strong> The depth is n, so 20 is fine. Python's default limit is 1000. For anything near that I would use a stack of prefixes, where the length of a prefix tells which digit comes next. The version that extends a list of prefixes has no recursion either.</p>
+<p><strong>Interviewer:</strong> Last one. You have a dictionary and want only the results that are real words.</p>
+<p><strong>Candidate:</strong> It depends on the use. If the word must match all digits and there are many requests, I turn it around. I translate each word to digits once, for example &quot;cat&quot; to &quot;228&quot;, and store the words in a hash map under that key. A request is then one lookup.</p>
+<pre><code class="language-python">def build_word_index(words):
+    digit_of = {letter: digit for digit, letters in PHONE.items()
+                for letter in letters}
+    index = {}
+    for word in words:
+        index.setdefault(&quot;&quot;.join(digit_of[ch] for ch in word), []).append(word)
+    return index
+</code></pre>
+<p>For suggestions while someone types, I put the words in a trie. The same backtracking also carries the current trie node and follows a letter only if the node has that child. Branches without words are cut at once.</p>
+<p><strong>Interviewer:</strong> What changes in your code?</p>
+<p><strong>Candidate:</strong> <code>backtrack</code> gets the trie node as a second argument. Inside the loop I skip letters that are not children of the node. At the end I store the path only if the node marks the end of a word.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Letter Combinations of a Phone Number:
+https://leetcode.com/problems/letter-combinations-of-a-phone-number/
+
+n = number of digits. There are at most 4^n results, each of length n.
+&quot;&quot;&quot;
+
+PHONE = {
+    &quot;2&quot;: &quot;abc&quot;, &quot;3&quot;: &quot;def&quot;, &quot;4&quot;: &quot;ghi&quot;, &quot;5&quot;: &quot;jkl&quot;,
+    &quot;6&quot;: &quot;mno&quot;, &quot;7&quot;: &quot;pqrs&quot;, &quot;8&quot;: &quot;tuv&quot;, &quot;9&quot;: &quot;wxyz&quot;,
+}
+
+
+def letter_combinations_iterative(digits):
+    &quot;&quot;&quot;Extend every prefix by one digit at a time.
+    O(n * 4^n) time and space.&quot;&quot;&quot;
+    if not digits:
+        return []
+    combos = [&quot;&quot;]
+    for digit in digits:
+        combos = [prefix + ch for prefix in combos for ch in PHONE[digit]]
+    return combos
+
+
+def letter_combinations(digits):
+    &quot;&quot;&quot;Backtracking: choose, explore, undo.
+    O(n * 4^n) time, O(n) space besides the output.&quot;&quot;&quot;
+    if not digits:
+        return []
+    result, path = [], []
+
+    def backtrack(i):
+        if i == len(digits):
+            result.append(&quot;&quot;.join(path))
+            return
+        for ch in PHONE[digits[i]]:
+            path.append(ch)
+            backtrack(i + 1)
+            path.pop()
+
+    backtrack(0)
+    return result
+</code></pre></details>
+<p><a href="../../#lc-17">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

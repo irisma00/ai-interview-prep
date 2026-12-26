@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokenization and data: LLM interview questions | AI interview prep</title>
+<meta name="description" content="5 LLM interview questions on Tokenization and data, with answers and mock interviews: Why do LLMs use subword tokens, and how does byte pair encoding work? Which steps does a tokenizer run, and why?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm/tokenization-and-data/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tokenization and data: LLM interview questions | AI interview prep">
+<meta property="og:description" content="5 LLM interview questions on Tokenization and data, with answers and mock interviews: Why do LLMs use subword tokens, and how does byte pair encoding work? Which steps does a tokenizer run, and why?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm/tokenization-and-data/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Tokenization and data: LLM interview questions</h1>
+<ul class="toc"><li><a href="#llm-tokenization">Why do LLMs use subword tokens, and how does byte pair encoding work?</a></li><li><a href="#llm-tokenization-steps">Which steps does a tokenizer run, and why?</a></li><li><a href="#llm-data-preprocessing">Which preprocessing steps matter most for LLM input data?</a></li><li><a href="#llm-vocabulary">How is a vocabulary built and maintained for an LLM?</a></li><li><a href="#llm-multilingual">What needs attention when an LLM must support several languages?</a></li></ul>
+<section id="llm-tokenization">
+<h2>Why do LLMs use subword tokens, and how does byte pair encoding work?</h2>
+<details><summary>Answer</summary>
+<p>A tokenizer splits text into units and maps each one to an integer ID. Whole words need a huge vocabulary and fail on new words. Single characters make sequences very long. Subwords sit in between: common words stay whole and rare words split into known pieces.</p>
+<p>Byte pair encoding (BPE) learns the pieces from data:</p>
+<ol>
+<li>Start with single characters or bytes.</li>
+<li>Count all neighboring pairs in the corpus.</li>
+<li>Merge the most frequent pair into a new token.</li>
+<li>Repeat until the vocabulary has the size you want.</li>
+</ol>
+<p>To encode new text, apply the learned merges in the same order.</p>
+<p>What this gives:</p>
+<ul>
+<li>Rare and new words are still represented, by their pieces.</li>
+<li>The vocabulary stays at a fixed size, commonly tens or hundreds of thousands of tokens.</li>
+<li>Sequences are far shorter than with characters, so training and inference cost less.</li>
+<li>Pieces often match word parts such as &quot;play&quot; and &quot;ed&quot;.</li>
+<li>One tokenizer can cover many languages.</li>
+</ul>
+<p><strong>Example:</strong> The corpus has &quot;play&quot; 5 times, &quot;played&quot; 4 times and &quot;slowed&quot; 3 times. The first merges build &quot;pl&quot;, &quot;pla&quot;, &quot;play&quot; and then &quot;ed&quot;. Now &quot;played&quot; is &quot;play&quot; + &quot;ed&quot; after four merges, and a new word such as &quot;slow&quot; can still be written with smaller pieces.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does the tokenizer matter for cost?&quot;</em> Yes. Services usually charge per token, and the context limit is in tokens. A language that was rare in the tokenizer's training data is split into more pieces, so the same message costs more.</li>
+<li><em>&quot;Can you swap the tokenizer of a trained model?&quot;</em> Not freely. Each ID is tied to a learned embedding. A few new tokens can be added, but their embeddings need training.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Why not just use words as tokens?</p>
+<p><strong>Candidate:</strong> The vocabulary would be huge and still miss new words, names and typos. With subwords, a rare word is split into known pieces, so nothing is truly unknown.</p>
+<p><strong>Interviewer:</strong> Then why not characters?</p>
+<p><strong>Candidate:</strong> The sequences get several times longer, and attention cost grows with the square of the length. The model would also have to learn spelling before meaning.</p>
+<p><strong>Interviewer:</strong> How does BPE choose the pieces?</p>
+<p><strong>Candidate:</strong> It starts from characters or bytes, counts which neighboring pair is most frequent and merges it. It repeats that until the vocabulary is full. Frequent words end up as one token.</p>
+<p><strong>Interviewer:</strong> LLMs sometimes fail to count the letters in a word. Is that related?</p>
+<p><strong>Candidate:</strong> Yes, tokenization is one cause. The model sees token IDs, not letters. If a word is one or two tokens, its spelling is not directly visible.</p>
+</details>
+<p><a href="../../#llm-tokenization">Mark done or take notes</a></p>
+</section>
+<section id="llm-tokenization-steps">
+<h2>Which steps does a tokenizer run, and why?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-tokenization-steps">Mark done or take notes</a></p>
+</section>
+<section id="llm-data-preprocessing">
+<h2>Which preprocessing steps matter most for LLM input data?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-data-preprocessing">Mark done or take notes</a></p>
+</section>
+<section id="llm-vocabulary">
+<h2>How is a vocabulary built and maintained for an LLM?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-vocabulary">Mark done or take notes</a></p>
+</section>
+<section id="llm-multilingual">
+<h2>What needs attention when an LLM must support several languages?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-multilingual">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

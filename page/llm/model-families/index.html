@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model families: LLM interview questions | AI interview prep</title>
+<meta name="description" content="6 LLM interview questions on Model families, with answers and mock interviews: What is BERT, and why did it matter? What changed between GPT-3 and GPT-4? How do the GPT models work?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm/model-families/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Model families: LLM interview questions | AI interview prep">
+<meta property="og:description" content="6 LLM interview questions on Model families, with answers and mock interviews: What is BERT, and why did it matter? What changed between GPT-3 and GPT-4? How do the GPT models work?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm/model-families/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Model families: LLM interview questions</h1>
+<ul class="toc"><li><a href="#llm-bert">What is BERT, and why did it matter?</a></li><li><a href="#llm-gpt3-vs-gpt4">What changed between GPT-3 and GPT-4?</a></li><li><a href="#llm-gpt-series">How do the GPT models work?</a></li><li><a href="#llm-t5">What is the main idea of T5?</a></li><li><a href="#llm-roberta">What does RoBERTa change compared with BERT?</a></li><li><a href="#llm-masking">How is masking used in models such as BERT?</a></li></ul>
+<section id="llm-bert">
+<h2>What is BERT, and why did it matter?</h2>
+<details><summary>Answer</summary>
+<p>BERT (Bidirectional Encoder Representations from Transformers, Google, 2018) is an encoder-only transformer. It reads a text in both directions at once and returns a contextual vector for each token. It mattered because one pretrained model, with a small output layer and a short fine-tuning run, set new best results on many language tasks at once.</p>
+<p>It was pretrained on books and English Wikipedia with two tasks:</p>
+<ul>
+<li><strong>Masked language modeling:</strong> 15% of the tokens are selected for prediction. Of those, 80% become <code>[MASK]</code>, 10% become a random token and 10% stay the same.</li>
+<li><strong>Next sentence prediction:</strong> decide whether the second text really follows the first.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Layers</th>
+<th>Hidden size</th>
+<th>Heads</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BERT Base</td>
+<td>12</td>
+<td>768</td>
+<td>12</td>
+<td>110 million</td>
+</tr>
+<tr>
+<td>BERT Large</td>
+<td>24</td>
+<td>1024</td>
+<td>16</td>
+<td>340 million</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> To classify support tickets, put a linear layer on the final vector of the special <code>[CLS]</code> token and train the whole model for a few epochs on labeled tickets.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why replace some selected words with a random word, and not always with the mask token?&quot;</em> The mask token never appears in real use. If it were the only case, the model would learn good vectors only when it sees a mask. The random and unchanged words make it build a useful vector for every token.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> What is BERT?</p>
+<p><strong>Candidate:</strong> A transformer encoder pretrained on plain text. It hides some words and learns to predict them from both sides. After that, you add a small layer for your task and fine-tune on a few thousand labeled examples.</p>
+<p><strong>Interviewer:</strong> Why is it called bidirectional?</p>
+<p><strong>Candidate:</strong> Each token attends to the words on its left and on its right in the same layer. A GPT model sees only the left side, because it must predict what comes next.</p>
+<p><strong>Interviewer:</strong> Can BERT write text?</p>
+<p><strong>Candidate:</strong> Not well. It fills gaps but was not trained to continue a text from left to right. For writing I would use a decoder model.</p>
+<p><strong>Interviewer:</strong> With today's LLMs, would you still use it?</p>
+<p><strong>Candidate:</strong> Yes, or one of its successors. For classification, tagging or embeddings at high volume, a small encoder is much cheaper and faster than a large decoder. The limit to remember is the input length of 512 tokens.</p>
+</details>
+<p><a href="../../#llm-bert">Mark done or take notes</a></p>
+</section>
+<section id="llm-gpt3-vs-gpt4">
+<h2>What changed between GPT-3 and GPT-4?</h2>
+<details><summary>Answer</summary>
+<p>GPT-3 (2020) and GPT-4 (2023) are both transformer models from OpenAI that are pretrained to predict the next token. GPT-4 scores far higher on exams and benchmarks, can take images as well as text, and was further trained with human feedback. OpenAI did not publish its size, architecture details or training compute, so any parameter count quoted for it is not official.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>GPT-3</th>
+<th>GPT-4 at launch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Published parameter count</td>
+<td>175 billion</td>
+<td>Not disclosed</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>Text</td>
+<td>Text. Image input was a research preview, not open to the public</td>
+</tr>
+<tr>
+<td>Context window</td>
+<td>2,048 tokens</td>
+<td>8,192 tokens, with a 32,768 version</td>
+</tr>
+<tr>
+<td>Training after pretraining</td>
+<td>None in the original model</td>
+<td>Reinforcement learning from human feedback</td>
+</tr>
+</tbody>
+</table>
+<p>The GPT-4 technical report compares it with GPT-3.5, the model in between: 86.4% against 70.0% on MMLU (multiple-choice questions in many subjects) and 67.0% against 48.1% on HumanEval (Python coding problems). The report also says that GPT-4 still hallucinates and makes reasoning errors.</p>
+<p><strong>Example:</strong> GPT-3 often needed several worked examples in the prompt to do a task. An instruction-tuned model such as GPT-4 usually follows a plain request.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Do higher benchmark scores mean it will be better for my task?&quot;</em> Not always. Test both on your own examples and compare quality, cost and speed.</li>
+<li><em>&quot;Why be careful with public benchmarks?&quot;</em> The questions may be in the training data, which inflates the score. Small changes in the prompt also move results.</li>
+</ul>
+<p>Sources: <a href="https://arxiv.org/abs/2005.14165">GPT-3 paper</a>, <a href="https://arxiv.org/abs/2303.08774">GPT-4 technical report</a>, <a href="https://openai.com/index/gpt-4-research/">GPT-4 launch page</a> for the image input and the context sizes.</p>
+</details>
+<p><a href="../../#llm-gpt3-vs-gpt4">Mark done or take notes</a></p>
+</section>
+<section id="llm-gpt-series">
+<h2>How do the GPT models work?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-gpt-series">Mark done or take notes</a></p>
+</section>
+<section id="llm-t5">
+<h2>What is the main idea of T5?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-t5">Mark done or take notes</a></p>
+</section>
+<section id="llm-roberta">
+<h2>What does RoBERTa change compared with BERT?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-roberta">Mark done or take notes</a></p>
+</section>
+<section id="llm-masking">
+<h2>How is masking used in models such as BERT?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-masking">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

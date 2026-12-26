@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents in production: LLM agent interview questions | AI interview prep</title>
+<meta name="description" content="4 LLM agent interview questions on Agents in production, with answers and mock interviews: An agent is too slow and too expensive. What do you do?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm-agents/production/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agents in production: LLM agent interview questions | AI interview prep">
+<meta property="og:description" content="4 LLM agent interview questions on Agents in production, with answers and mock interviews: An agent is too slow and too expensive. What do you do?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm-agents/production/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Agents in production: LLM agent interview questions</h1>
+<ul class="toc"><li><a href="#agent-cost-latency">An agent is too slow and too expensive. What do you do?</a></li><li><a href="#agent-prompt-caching">What is prompt caching, and what keeps the hit rate high?</a></li><li><a href="#agent-failures">How do you handle failures in an agent?</a></li><li><a href="#agent-durable-execution">The server restarts in the middle of a run. How does the agent continue?</a></li></ul>
+<section id="agent-cost-latency">
+<h2>An agent is too slow and too expensive. What do you do?</h2>
+<details><summary>Answer</summary>
+<p>Measure first: split cost and time by step. In most agents, input tokens dominate the cost, because each step sends the whole history again. So the first moves are fewer steps, a shorter context and prompt caching. After that come smaller models for easy steps and running independent calls in parallel.</p>
+<table>
+<thead>
+<tr>
+<th>Lever</th>
+<th>Cost</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fewer steps: better tools, code in place of model calls</td>
+<td>Lower</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Shorter context: cut tool results</td>
+<td>Lower</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Prompt caching</td>
+<td>Lower</td>
+<td>Lower for long inputs</td>
+</tr>
+<tr>
+<td>Smaller model for easy steps</td>
+<td>Lower</td>
+<td>Usually lower</td>
+</tr>
+<tr>
+<td>Parallel tool calls</td>
+<td>Same</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>Same</td>
+<td>Feels faster, total unchanged</td>
+</tr>
+<tr>
+<td>Batch processing for work that can wait</td>
+<td>Lower</td>
+<td>Much higher</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A run has 20 steps. The fixed part of the prompt has 4,000 tokens. Each step adds 1,500: a reply of 200 and a tool result of 1,300. The input adds up to 20 × 4,000 + 1,500 × (0 + 1 + ... + 19) = 365,000 tokens, although the last prompt has only 32,500. Assume $3 per million input and $15 per million output tokens: $1.10 for input and $0.06 for output. With caching at 1.25 times the price for writing and 0.1 times for reading, the total falls from $1.16 to $0.28.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Which latency numbers do you report?&quot;</em> Time to the first token, total time per task, and the 95th or 99th percentile. The mean hides long runs.</li>
+<li><em>&quot;What is a semantic cache, and what is the risk?&quot;</em> It returns a stored answer for a similar question. &quot;Similar&quot; can be wrong: &quot;flights to Oslo on the 3rd&quot; and &quot;on the 4th&quot; look almost the same. Never share cached answers with private data between users.</li>
+<li><em>&quot;How do you stop one user from spending everything?&quot;</em> Limits per run, per user and per day in code, with an alert before the limit.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://arxiv.org/abs/2305.05176">FrugalGPT</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching, Claude</a>, <a href="https://developers.openai.com/api/docs/guides/batch">Batch API, OpenAI</a></p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Your agent costs $1.20 per task, and the business can pay 30 cents. Where do you start?</p>
+<p><strong>Candidate:</strong> With the traces. I want the cost by step type and by token type: fresh input, cached input, output. I guess that repeated input is the largest part, but I would check.</p>
+<p><strong>Interviewer:</strong> You are right. 90% is input, and nothing is cached.</p>
+<p><strong>Candidate:</strong> Then caching is first, since it does not change behavior. The stable parts go to the front: tool definitions, system prompt, then the history, which only grows at the end. I look for things that break the match, like a timestamp in the first line.</p>
+<p><strong>Interviewer:</strong> That brings you to 40 cents.</p>
+<p><strong>Candidate:</strong> Next, the number of steps. If the agent always calls the same three lookups at the start, I run them in code and put the results into the first prompt. That removes three model calls. I also cap tool results.</p>
+<p><strong>Interviewer:</strong> Why not switch to a cheaper model right away?</p>
+<p><strong>Candidate:</strong> It can be the biggest win, but it can also lower quality, so I need the test set first. A cheap model that needs twice as many steps may save nothing. I would compare the cost per solved task, not the cost per call.</p>
+<p><strong>Interviewer:</strong> How would you use two models?</p>
+<p><strong>Candidate:</strong> Either a router picks the model by the type of request, or a cascade starts with the small one and moves up if a check fails. The cascade needs a check that I can trust. For code, that is the tests. For open text, it is harder. One detail: changing the model in the middle of a run loses the cache, so I switch at borders between subtasks.</p>
+<p><strong>Interviewer:</strong> Now the time. One task takes 90 seconds.</p>
+<p><strong>Candidate:</strong> I look at the longest chain of steps that wait for each other. Three searches in a row that do not depend on each other can run together. Then I look at slow tools and add time limits. For what remains, I stream progress, so that the user sees that something happens.</p>
+</details>
+<p><a href="../../#agent-cost-latency">Mark done or take notes</a></p>
+</section>
+<section id="agent-prompt-caching">
+<h2>What is prompt caching, and what keeps the hit rate high?</h2>
+<details><summary>Answer</summary>
+<p>The provider stores the model's internal state (keys and values of attention) for the beginning of a prompt. If the next request begins with exactly the same tokens, that part is not computed again. This makes it cheaper and shortens the time to the first token. The output does not change. Agents gain a lot, since each step repeats the whole history.</p>
+<p>Rules for a high hit rate:</p>
+<ol>
+<li>Stable content first: tools, system prompt, then documents, then the conversation.</li>
+<li>Only add at the end. Do not edit or reorder earlier messages.</li>
+<li>No timestamps, random ids or user names near the start.</li>
+<li>Write JSON with a fixed key order, and list tools in a fixed order.</li>
+<li>Watch the share of cached input tokens as a metric.</li>
+</ol>
+<p><strong>Example:</strong> The first line of a system prompt is &quot;Current time: 14:03:27&quot;. Nothing from that line on can be reused, so the instructions and the whole history are computed again at each step. Only what comes before it, such as the tool definitions, can still hit. Moving the time into the newest user message fixes it.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What does it cost?&quot;</em> It varies by provider and model. As of December 2026, a cache write costs 1.25 times the input price on Claude models for a lifetime of 5 minutes, and on OpenAI models from GPT-5.6 on. Reads cost at most a tenth of the input price on most of these models.</li>
+<li><em>&quot;When is it not worth it?&quot;</em> When prompts rarely repeat within the lifetime, or are shorter than the minimum length.</li>
+<li><em>&quot;Is it the same as storing answers?&quot;</em> No. An answer cache skips the model. Prompt caching skips only the repeated input, and the model still writes a new answer.</li>
+<li><em>&quot;What if you host the model yourself?&quot;</em> Servers such as vLLM have prefix caching. In vLLM it is on by default as of December 2026, but check that your version and settings have it on. Send requests of the same session to the same machine, since the cache lives there.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching, Claude</a>, <a href="https://developers.openai.com/api/docs/guides/prompt-caching">Prompt caching, OpenAI</a>, <a href="https://github.com/vllm-project/vllm/blob/main/docs/features/automatic_prefix_caching.md">Prefix caching in vLLM</a>, <a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py">its default setting</a>, <a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Context engineering lessons from Manus</a></p>
+</details>
+<p><a href="../../#agent-prompt-caching">Mark done or take notes</a></p>
+</section>
+<section id="agent-failures">
+<h2>How do you handle failures in an agent?</h2>
+<details><summary>Answer</summary>
+<p>Sort the failures first, because each kind needs another answer. Short outages: retry in code. Wrong arguments: show the error to the model, so that it can correct the call. Missing rights or information: ask a person. A run without progress: stop it. In every case, the agent must report what happened and not hide it.</p>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>Who handles it</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timeout, rate limit, server error</td>
+<td>Code</td>
+<td>Retry with growing, random waits, up to a limit</td>
+</tr>
+<tr>
+<td>Invalid arguments, unknown tool</td>
+<td>Model</td>
+<td>Return a clear error that says how to fix it</td>
+</tr>
+<tr>
+<td>Not allowed</td>
+<td>Code, then person</td>
+<td>Do not retry, explain or ask</td>
+</tr>
+<tr>
+<td>Tool is down for long</td>
+<td>Code</td>
+<td>Switch to a fallback, or return a partial result</td>
+</tr>
+<tr>
+<td>Same step again and again</td>
+<td>Harness</td>
+<td>Detect, give one hint, then stop</td>
+</tr>
+<tr>
+<td>Wrong result with no error</td>
+<td>Checks</td>
+<td>Test the final state</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A payment call times out. It may have worked. A blind retry could charge twice. The program sends the retry with the same idempotency key, so the payment service returns the first result and does not charge again.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is a circuit breaker?&quot;</em> After many failures in a row, the program stops calling the service for a while and fails at once. This protects both sides. A few test calls later decide if it opens again for normal use.</li>
+<li><em>&quot;The model provider itself is down. What now?&quot;</em> Have a second model ready that passed the same tests with its own prompt. Otherwise, queue the work or tell the user.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Timeouts, retries and backoff with jitter</a>, <a href="https://docs.stripe.com/api/idempotent_requests">Idempotent requests, Stripe</a>, <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">Tools in MCP</a></p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Your agent uses eight external services. One of them fails for 2% of the calls. What do you do?</p>
+<p><strong>Candidate:</strong> First I ask what kind of failure. If it is a timeout or a &quot;too many requests&quot;, I retry in code with exponential backoff and jitter. The model does not need to know. It would spend tokens and might draw wrong conclusions.</p>
+<p><strong>Interviewer:</strong> How many times?</p>
+<p><strong>Candidate:</strong> Two or three, and only at one layer. If the client library, my wrapper and the agent each try three times, that can be 27 calls for one request, against a service that already struggles. I also set a deadline for the whole step.</p>
+<p><strong>Interviewer:</strong> All retries fail.</p>
+<p><strong>Candidate:</strong> Then the model gets a short message: the service is not available, do not try again now. It can use another source or finish without this part. The answer must say what is missing.</p>
+<p><strong>Interviewer:</strong> Would you retry any call?</p>
+<p><strong>Candidate:</strong> Reading, yes. Writing only if a repeat has no second effect. I create an idempotency key per intended action and store it before the first attempt. If the service does not support keys, I check the state before I try again.</p>
+<p><strong>Interviewer:</strong> A different case. The agent runs for an hour, uses every tool without an error and returns a wrong result.</p>
+<p><strong>Candidate:</strong> That is the worst kind, since no alarm goes off. I need checks on the result: do the totals match, does the file exist, do the tests pass. In the trace, I look for the first wrong step. Often a tool returned something empty or old, and the model filled the gap with a guess. So I make tools say clearly &quot;no results&quot;, and include the date of the data.</p>
+<p><strong>Interviewer:</strong> How do you test all of this?</p>
+<p><strong>Candidate:</strong> I put faults into the test environment: slow answers, errors, empty lists, broken JSON. Then I check that the agent recovers or stops with an honest message, and that no write happens twice.</p>
+</details>
+<p><a href="../../#agent-failures">Mark done or take notes</a></p>
+</section>
+<section id="agent-durable-execution">
+<h2>The server restarts in the middle of a run. How does the agent continue?</h2>
+<details><summary>Answer</summary>
+<p>Save the state after each step, and design each step so that running it twice is harmless. After the restart, a worker loads the last saved state and continues. It uses stored results of finished steps and does not call the model or the tools for them again. This is called durable execution.</p>
+<p>What to save: the messages, the results of tool calls, the plan, the counters for limits, open approvals, and the versions of prompt, tools and model.</p>
+<p><strong>Example:</strong> Step 7 sends an email, and the server crashes before the result is saved. After the restart, the log shows &quot;step 7 started&quot; but no result. The program does not know whether the email went out. With a message id stored before the call, it can ask the mail service whether that id was sent. Without one, it should ask a person or accept a possible duplicate.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Can you get 'exactly once'?&quot;</em> Not from saving state alone. You get &quot;at least once&quot; from the retries, and make the effect happen once with idempotency keys on the receiving side.</li>
+<li><em>&quot;You release a new prompt while runs are open. What happens to them?&quot;</em> Let old runs finish on the old version, or start them again at a safe point. A run that changes its tools in the middle can break, because its history refers to tools that no longer exist.</li>
+<li><em>&quot;How do you keep two workers from taking the same run?&quot;</em> A lock with a time limit on the run id, and a version number on the state, so that a late writer is rejected. That protects the state. Actions outside also need an idempotency key.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence in LangGraph</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a></p>
+</details>
+<p><a href="../../#agent-durable-execution">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

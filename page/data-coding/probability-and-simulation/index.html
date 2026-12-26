@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability and simulation: data coding interview questions | AI interview prep</title>
+<meta name="description" content="10 data coding interview questions on Probability and simulation, with answers and mock interviews: How do you check whether counts fit a Poisson model? How likely are exactly k successes in n tries?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/probability-and-simulation/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Probability and simulation: data coding interview questions | AI interview prep">
+<meta property="og:description" content="10 data coding interview questions on Probability and simulation, with answers and mock interviews: How do you check whether counts fit a Poisson model? How likely are exactly k successes in n tries?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/probability-and-simulation/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Probability and simulation: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-distributions">How do you check whether counts fit a Poisson model?</a></li><li><a href="#dc-binomial-pmf">How likely are exactly k successes in n tries?</a></li><li><a href="#dc-sampling">How do you turn uniform random numbers into other distributions?</a></li><li><a href="#dc-weighted-sampling">How do you pick items in proportion to their weights?</a></li><li><a href="#dc-shuffle">How do you shuffle a list so that every order is equally likely?</a></li><li><a href="#dc-estimate-pi">How do you measure an area with random points?</a></li><li><a href="#dc-monte-carlo-integral">How do you compute an integral with random numbers?</a></li><li><a href="#dc-birthday">How likely is an event that is hard to calculate?</a></li><li><a href="#dc-simulation-error">How do you know how far to trust a simulated number?</a></li><li><a href="#dc-expected-flips">How long does it take on average until a pattern appears?</a></li></ul>
+<section id="dc-distributions">
+<h2>How do you check whether counts fit a Poisson model?</h2>
+<p>A help desk logs the number of tickets per hour. Compare the counts with a Poisson distribution of the same mean. Which model belongs to which kind of data is in <a href="../../statistics/probability-and-distributions/#stat-distributions">the table of distributions</a>.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+import statistics
+
+
+def poisson_pmf(count, rate):
+    &quot;&quot;&quot;Chance of exactly `count` events. Needs rate &gt; 0.&quot;&quot;&quot;
+    return math.exp(count * math.log(rate) - rate - math.lgamma(count + 1))
+
+
+def poisson_check(counts, top=4):
+    &quot;&quot;&quot;Return variance / mean, and (count, observed share, expected share).&quot;&quot;&quot;
+    rate = statistics.fmean(counts)
+    if rate == 0:
+        raise ValueError(&quot;no events&quot;)
+    table = [(k, counts.count(k) / len(counts), poisson_pmf(k, rate))
+             for k in range(top + 1)]
+    return statistics.variance(counts) / rate, table
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; steady = [2, 0, 1, 3, 1, 2, 0, 1, 2, 4, 1, 0, 2, 1, 3, 2, 1, 0, 1, 3]
+&gt;&gt;&gt; bursts = [0, 0, 0, 9, 0, 1, 0, 0, 8, 0, 0, 1, 0, 0, 0, 10, 0, 1, 0, 0]
+&gt;&gt;&gt; sum(steady) / 20, sum(bursts) / 20
+(1.5, 1.5)
+&gt;&gt;&gt; ratio, table = poisson_check(steady)
+&gt;&gt;&gt; round(ratio, 2), [(k, round(o, 2), round(e, 2)) for k, o, e in table]
+(0.88, [(0, 0.2, 0.22), (1, 0.35, 0.33), (2, 0.25, 0.25), (3, 0.15, 0.13), (4, 0.05, 0.05)])
+&gt;&gt;&gt; ratio, table = poisson_check(bursts)
+&gt;&gt;&gt; round(ratio, 2), [(k, round(o, 2), round(e, 2)) for k, o, e in table]
+(7.12, [(0, 0.7, 0.22), (1, 0.15, 0.33), (2, 0.0, 0.25), (3, 0.0, 0.13), (4, 0.0, 0.05)])
+</code></pre>
+<p><strong>How it works:</strong> A Poisson has one parameter, and its variance equals its mean. So the ratio of the two should be near 1. The table then shows where the model misses. Logarithms keep the formula safe for large counts, as in the next question.</p>
+<p><strong>What the result says:</strong> Both lists have 1.5 tickets per hour. The first fits well. In the second, 70% of the hours are empty where the model expects 22%, and the ratio is 7.12. The tickets come in bursts.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>With 20 hours the ratio is noisy. Even for true Poisson counts with this mean, about 95% of such samples lie between 0.5 and 1.7.</li>
+<li>A mean of 0 has no logarithm: raise an error.</li>
+<li><code>counts.count</code> reads the list once per row of the table. Use a <code>Counter</code> for long lists.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What do you use for the bursts?</em> A negative binomial, which has a second parameter for the spread, or a rate that changes with the hour.</li>
+<li><em>What does a ratio far below 1 mean?</em> The events are more regular than chance, for example because of a schedule or a limit per hour.</li>
+<li><em>Is there a formal test?</em> The chi-squared test compares observed and expected counts. Join the rare counts first, so that each expected number is about 5 or more.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> We plan staff with a Poisson model of 1.5 tickets per hour. Is that reasonable?</p>
+<p><strong>Candidate:</strong> The mean alone cannot tell. May I see the hourly counts?</p>
+<p><strong>Interviewer:</strong> Mostly 0, with a 9, an 8 and a 10 in 20 hours.</p>
+<p><strong>Candidate:</strong> Then no. For a Poisson the variance is close to the mean. Here it is about seven times as large. The model also expects 22% empty hours, and you have 70%.</p>
+<p><strong>Interviewer:</strong> What goes wrong if we use it anyway?</p>
+<p><strong>Candidate:</strong> With a mean of 1.5, eight or more tickets in an hour have a chance of about 1 in 6,000. You saw that three times in 20 hours. On those days nobody would be there to help.</p>
+<p><strong>Interviewer:</strong> What could cause the bursts?</p>
+<p><strong>Candidate:</strong> One incident that makes many people write. The tickets are then not independent. I would count incidents rather than tickets, and look at the size of each incident separately.</p>
+<p><strong>Interviewer:</strong> And a ratio of 0.88, as on the other desk?</p>
+<p><strong>Candidate:</strong> That is well within the noise for 20 hours. I would accept the Poisson there and look again with more data.</p>
+</details>
+<p><a href="../../#dc-distributions">Mark done or take notes</a></p>
+</section>
+<section id="dc-binomial-pmf">
+<h2>How likely are exactly k successes in n tries?</h2>
+<p>On a route with 6 traffic lights, each is red with probability 1/4, independent of the others. How likely are exactly 2 red lights? Write the general function.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def choose(n, k):
+    if k &lt; 0 or k &gt; n:
+        return 0
+    ways = 1
+    for step in range(1, min(k, n - k) + 1):
+        ways = ways * (n - step + 1) // step
+    return ways
+
+
+def binomial_pmf(successes, trials, p):
+    if not 0 &lt;= successes &lt;= trials:
+        return 0.0
+    failures = trials - successes
+    return choose(trials, successes) * p ** successes * (1 - p) ** failures
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; choose(6, 2)
+15
+&gt;&gt;&gt; round(binomial_pmf(2, 6, 0.25), 4)
+0.2966
+&gt;&gt;&gt; round(1 - binomial_pmf(0, 6, 0.25), 4)
+0.822
+</code></pre>
+<p><strong>How it works:</strong> One specific pattern, such as red at the first two lights and green at the other four, has probability 0.25² * 0.75⁴. There are 15 patterns with two reds, and they all have the same probability. <code>choose</code> builds the 15 step by step. After each step the value is itself a binomial coefficient, so <code>//</code> never cuts off a remainder.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>More reds than lights: probability 0.</li>
+<li>Large counts break the direct product. The coefficient is an exact integer of any size, but it must become a float to be multiplied, and floats end near 1.8e308:</li>
+</ul>
+<pre><code class="language-pycon">&gt;&gt;&gt; binomial_pmf(1000, 2000, 0.5)
+Traceback (most recent call last):
+    ...
+OverflowError: int too large to convert to float
+</code></pre>
+<ul>
+<li>Far from the mean, the power of p can become too small for a float. The function then returns 0.0 where the true value is tiny but positive.</li>
+<li>Logarithms solve both. Products become sums, and <code>math.lgamma(n + 1)</code> is the logarithm of n factorial:</li>
+</ul>
+<pre><code class="language-python">import math
+
+
+def binomial_pmf_logs(successes, trials, p):
+    &quot;&quot;&quot;Same result through logarithms, for large counts and 0 &lt; p &lt; 1.&quot;&quot;&quot;
+    if not 0 &lt;= successes &lt;= trials:
+        return 0.0
+    failures = trials - successes
+    log_ways = (math.lgamma(trials + 1) - math.lgamma(successes + 1)
+                - math.lgamma(failures + 1))
+    return math.exp(log_ways + successes * math.log(p)
+                    + failures * math.log1p(-p))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; round(binomial_pmf_logs(1000, 2000, 0.5), 5)
+0.01784
+&gt;&gt;&gt; round(binomial_pmf_logs(2, 6, 0.25), 4)
+0.2966
+&gt;&gt;&gt; binomial_pmf(400, 1000, 0.1), f&quot;{binomial_pmf_logs(400, 1000, 0.1):.1e}&quot;
+(0.0, '1.7e-137')
+</code></pre>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How likely is at least one red light?</em> Take the opposite: 1 - 0.75⁶, about 0.822. Adding up six terms gives the same with more work.</li>
+<li><em>When is the binomial the wrong model?</em> When the lights are synchronized. Then the trials depend on each other, and very low and very high counts become more likely.</li>
+<li><em>What does a library offer?</em> <code>scipy.stats.binom.pmf(k, n, p)</code>, and <code>math.comb(n, k)</code> for the coefficient.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Six traffic lights, each red a quarter of the time. How likely is it that I stop exactly twice?</p>
+<p><strong>Candidate:</strong> I assume that the lights do not depend on each other. Two specific lights red and four green: 0.0625 times about 0.316, so roughly 0.0198. There are 6 times 5 over 2, so 15, ways to choose the two. Together about 0.297.</p>
+<p><strong>Interviewer:</strong> Write it for any numbers.</p>
+<p><strong>Candidate:</strong> One function for the number of ways and one for the probability. I avoid full factorials: I multiply and divide step by step, which keeps the numbers small and exact.</p>
+<p><strong>Interviewer:</strong> I call it with 1,000 successes in 2,000 trials and p of one half.</p>
+<p><strong>Candidate:</strong> The number of ways has about 600 digits. Python can hold it as an integer, but the multiplication with a float raises an <code>OverflowError</code>. I would switch to logarithms: add the log of the coefficient and the logs of the powers, and apply <code>exp</code> at the end. The answer is about 0.018.</p>
+<p><strong>Interviewer:</strong> How do you test the log version?</p>
+<p><strong>Candidate:</strong> For small n it must agree with the direct version. For any n, the probabilities of all counts must add up to 1. And p of 0 or 1 needs its own branch, because the log of 0 does not exist.</p>
+</details>
+<p><a href="../../#dc-binomial-pmf">Mark done or take notes</a></p>
+</section>
+<section id="dc-sampling">
+<h2>How do you turn uniform random numbers into other distributions?</h2>
+<p><code>rng.random()</code> is the only source of randomness. Draw Bernoulli, binomial, exponential and normal values.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+
+
+def draw_bernoulli(rng, p):
+    return int(rng.random() &lt; p)
+
+
+def draw_binomial(rng, trials, p):
+    return sum(draw_bernoulli(rng, p) for _ in range(trials))
+
+
+def draw_exponential(rng, rate):
+    share = rng.random()                    # from 0 up to, not including, 1
+    return -math.log(1 - share) / rate
+
+
+def draw_normal(rng, center, sd):
+    while True:
+        x, y = 2 * rng.random() - 1, 2 * rng.random() - 1
+        r2 = x * x + y * y
+        # keep points inside the unit circle
+        if 0 &lt; r2 &lt; 1:
+            return center + sd * x * math.sqrt(-2 * math.log(r2) / r2)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; from statistics import fmean, pvariance
+&gt;&gt;&gt; rng = random.Random(4)
+&gt;&gt;&gt; reds = [draw_binomial(rng, 6, 0.25) for _ in range(50_000)]
+&gt;&gt;&gt; round(fmean(reds), 3), round(pvariance(reds), 3)
+(1.499, 1.13)
+&gt;&gt;&gt; gaps = [draw_exponential(rng, 0.2) for _ in range(50_000)]
+&gt;&gt;&gt; round(fmean(gaps), 2), round(pvariance(gaps), 1)
+(4.99, 25.0)
+&gt;&gt;&gt; heights = [draw_normal(rng, 170, 5) for _ in range(50_000)]
+&gt;&gt;&gt; round(fmean(heights), 2), round(sum(165 &lt; h &lt; 175 for h in heights) / 50_000, 3)
+(170.01, 0.686)
+</code></pre>
+<p><strong>How it works:</strong></p>
+<ul>
+<li><strong>Bernoulli:</strong> a uniform number falls below p in a share p of all cases.</li>
+<li><strong>Binomial:</strong> count the successes of <code>trials</code> such draws.</li>
+<li><strong>Exponential:</strong> a share <span class="tex" data-block="0">1 - e^{-rt}</span> of all waits is shorter than t. Draw the share at random and solve for t.</li>
+<li><strong>Normal:</strong> Marsaglia's polar method. Pick a random point in the unit circle and stretch one of its coordinates by a factor that depends on the distance from the center. The stretched coordinate is a standard normal value. Points outside the circle are thrown away, about 21% of them.</li>
+</ul>
+<p>Theory says mean 1.5 and variance 1.125 for the red lights, mean 5 and variance 25 for the gaps, and 68.3% of the heights within one standard deviation. The draws are close to all of these.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li><code>rng.random()</code> can be exactly 0. The logarithm of <code>1 - share</code> is still safe, the logarithm of <code>share</code> is not.</li>
+<li>A shared global generator makes tests depend on their order. Pass the generator as an argument.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you draw from a table of weights?</em> With running totals and a binary search, as in <a href="#dc-weighted-sampling">the weighted picker</a>.</li>
+<li><em>Is solving for the share always possible?</em> The method needs the inverse of the cumulative distribution function. For the normal it has no simple formula, which is why special methods exist.</li>
+<li><em>What would you use in practice?</em> <code>rng.expovariate</code>, <code>rng.gauss</code> and <code>rng.choices</code>, or NumPy's <code>default_rng()</code> for large arrays.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Simulate the waiting time for a bus, on average 5 minutes, exponential. You only have uniform numbers.</p>
+<p><strong>Candidate:</strong> The rate is 1/5 per minute. The share of waits up to t is 1 minus e to the -t/5. If I draw that share uniformly, I can turn the equation around: t is -5 times the log of 1 minus the share.</p>
+<p><strong>Interviewer:</strong> Check it with one number.</p>
+<p><strong>Candidate:</strong> For a share of 0.5, t is 5 times the log of 2, about 3.47 minutes. That is the median. It is below the mean of 5, as I expect from a distribution with a long right tail.</p>
+<p><strong>Interviewer:</strong> How do you test the function, given that it is random?</p>
+<p><strong>Candidate:</strong> I fix a seed, draw 50,000 values, and compare the mean with 5 and the variance with 25. The mean should be within a few standard errors, and one standard error is 5 over the root of 50,000, about 0.022.</p>
+<p><strong>Interviewer:</strong> Both match. Is the sampler proven right?</p>
+<p><strong>Candidate:</strong> No, other distributions have the same mean and variance. I would also compare the quantiles, for example with a Kolmogorov-Smirnov test, or plot both curves.</p>
+</details>
+<p><a href="../../#dc-sampling">Mark done or take notes</a></p>
+</section>
+<section id="dc-weighted-sampling">
+<h2>How do you pick items in proportion to their weights?</h2>
+<p>Each item has a weight. Draw items so that one with weight 5 comes up five times as often as one with weight 1. Many draws are made from the same weights.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">from bisect import bisect_right
+from itertools import accumulate
+
+
+class WeightedPicker:
+    def __init__(self, items, weights):
+        if len(items) != len(weights) or min(weights, default=-1) &lt; 0:
+            raise ValueError(&quot;need one weight of at least 0 per item&quot;)
+        self.items = items
+        self.totals = list(accumulate(weights))
+        if self.totals[-1] == 0:
+            raise ValueError(&quot;at least one weight must be above 0&quot;)
+
+    def pick(self, rng):
+        target = rng.random() * self.totals[-1]
+        return self.items[bisect_right(self.totals, target)]
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; from collections import Counter
+&gt;&gt;&gt; ads = WeightedPicker([&quot;shoes&quot;, &quot;books&quot;, &quot;tea&quot;], [5, 3, 2])
+&gt;&gt;&gt; ads.totals
+[5, 8, 10]
+&gt;&gt;&gt; rng = random.Random(1)
+&gt;&gt;&gt; Counter(ads.pick(rng) for _ in range(10_000))
+Counter({'shoes': 5023, 'books': 2957, 'tea': 2020})
+</code></pre>
+<p><strong>How it works:</strong> Put the weights next to each other on a line of length 10. Shoes own 0 to 5, books 5 to 8, tea 8 to 10. A uniform point on the line falls into each part in proportion to its length. The running totals are sorted, so binary search finds the part. O(n) to prepare and O(log n) per draw.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>An item with weight 0 owns no part of the line. <code>bisect_right</code> skips it, even if the target is exactly 0. <code>bisect_left</code> could return it.</li>
+<li>Weights do not have to add up to 1. Multiplying by the last total takes care of that.</li>
+<li>Negative weights would make the totals unsorted. Reject them.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you draw k different items?</em> Give each item the key <code>rng.random() ** (1 / weight)</code> and take the k largest keys. This also works on a stream, with a heap of size k.</li>
+<li><em>Can one draw cost O(1)?</em> Yes, with the alias method. It splits the line into n boxes of equal size with at most two items each. Preparing it costs O(n).</li>
+<li><em>The weights change all the time. What now?</em> Each change costs O(n) here. A Fenwick tree does both the change and the draw in O(log n).</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Three ads have weights 5, 3 and 2. Show them in that proportion.</p>
+<p><strong>Candidate:</strong> Random draws, or an exact rotation of ten?</p>
+<p><strong>Interviewer:</strong> Random.</p>
+<p><strong>Candidate:</strong> I build running totals, 5, 8 and 10, draw a number from 0 up to 10, and take the first total above it. 6.4 gives books, since 5 is not above it and 8 is.</p>
+<p><strong>Interviewer:</strong> Why not a list with five shoes, three books and two teas?</p>
+<p><strong>Candidate:</strong> That is fine for small whole numbers. With weights such as 0.137 or a million it does not work, and the totals always do.</p>
+<p><strong>Interviewer:</strong> An ad with weight 0 was shown once last month.</p>
+<p><strong>Candidate:</strong> I would look at the comparison. If the code looks for the first total that is at least the target, a target of exactly 0 picks a first item with weight 0. It must look for the first total strictly above the target.</p>
+<p><strong>Interviewer:</strong> How do you know that the proportions are right?</p>
+<p><strong>Candidate:</strong> I draw 10,000 times. For shoes I expect 5,000 with a standard deviation of 50. I got 5,023, which is fine. For all items together I would use a chi-squared test.</p>
+</details>
+<p><a href="../../#dc-weighted-sampling">Mark done or take notes</a></p>
+</section>
+<section id="dc-shuffle">
+<h2>How do you shuffle a list so that every order is equally likely?</h2>
+<p>Return a shuffled copy, given a generator of random whole numbers.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def shuffled(items, rng):
+    result = list(items)
+    for last in range(len(result) - 1, 0, -1):
+        other = rng.randrange(last + 1)
+        result[last], result[other] = result[other], result[last]
+    return result
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; shuffled(&quot;abcde&quot;, random.Random(3))
+['a', 'c', 'd', 'e', 'b']
+</code></pre>
+<p><strong>How it works:</strong> This is the Fisher-Yates shuffle. Choose which item goes to the last place, among all items. Then choose for the place before it, among those that are left. That gives n * (n - 1) * ... * 1 equally likely paths, one for each order. O(n) time.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li><code>other</code> may be equal to <code>last</code>. If an item can never stay where it is, some orders are impossible.</li>
+<li>Lists with 0 or 1 items skip the loop.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What is wrong with swapping each place with any place?</em> It looks as random, but it is not fair. For three items it has 3³ = 27 equally likely paths, and 27 cannot be split evenly among 6 orders. Go through all of them:</li>
+</ul>
+<pre><code class="language-python">def swap_with_any(items, picks):
+    &quot;&quot;&quot;The unfair version: place i trades with place picks[i].&quot;&quot;&quot;
+    result = list(items)
+    for spot, other in enumerate(picks):
+        result[spot], result[other] = result[other], result[spot]
+    return &quot;&quot;.join(result)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; from collections import Counter
+&gt;&gt;&gt; from itertools import product
+&gt;&gt;&gt; paths = product(range(3), repeat=3)
+&gt;&gt;&gt; sorted(Counter(swap_with_any(&quot;abc&quot;, picks) for picks in paths).items())
+[('abc', 4), ('acb', 5), ('bac', 5), ('bca', 5), ('cab', 4), ('cba', 4)]
+</code></pre>
+<ul>
+<li><em>Is sorting by a random key fair?</em> Yes, if each item gets its own key once and no two keys are equal. It costs O(n log n). In SQL it is <code>ORDER BY random()</code>.</li>
+<li><em>You need only 10 of a million items. Do you shuffle all?</em> No. Stop after 10 steps, or use <code>rng.sample</code>.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Shuffle a playlist.</p>
+<p><strong>Candidate:</strong> Every order equally likely, repeats of the same artist allowed?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> I go from the end to the start. For each place I pick a random position from the start up to and including that place, and swap.</p>
+<p><strong>Interviewer:</strong> Why &quot;including&quot;?</p>
+<p><strong>Candidate:</strong> The song may stay where it is. Without that option, the last song could never stay last, and that is one of the valid orders.</p>
+<p><strong>Interviewer:</strong> A colleague picks from the whole list at each step. Simpler, right?</p>
+<p><strong>Candidate:</strong> Simpler, but biased. With three songs there are 27 paths to 6 orders. Three orders get 5 paths and three get 4, so some orders come up 25% more often.</p>
+<p><strong>Interviewer:</strong> Would a test catch that?</p>
+<p><strong>Candidate:</strong> For three items, yes. I shuffle 60,000 times and count the six orders. A fair shuffle gives about 10,000 each, with a standard deviation of about 91. The biased one gives about 11,100 and 8,900.</p>
+<p><strong>Interviewer:</strong> Users complain that the shuffle is not random, since the same artist plays twice in a row.</p>
+<p><strong>Candidate:</strong> A fair shuffle does that often. What they want is spread, not randomness. I would shuffle each artist's songs and place them at roughly even distances with a small random shift.</p>
+</details>
+<p><a href="../../#dc-shuffle">Mark done or take notes</a></p>
+</section>
+<section id="dc-estimate-pi">
+<h2>How do you measure an area with random points?</h2>
+<p>Find an approximate value of pi from random numbers alone.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+import random
+
+
+def estimate_pi(points, seed=0):
+    rng = random.Random(seed)
+    in_circle = sum(math.hypot(rng.uniform(-1, 1), rng.uniform(-1, 1)) &lt;= 1
+                    for _ in range(points))
+    return 4 * in_circle / points
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; estimate_pi(10_000)
+3.1236
+&gt;&gt;&gt; estimate_pi(1_000_000)
+3.141132
+</code></pre>
+<p><strong>How it works:</strong> A circle of radius 1 fits exactly into a square with side 2. The areas are pi and 4. A point that is equally likely to land anywhere in the square is in the circle with probability pi / 4. Count the share and multiply by 4.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Both coordinates must be uniform over the square. Drawing an angle and a distance puts too many points near the center.</li>
+<li>The accuracy improves slowly. The typical error is about 1.64 / √n: 0.016 for 10,000 points and 0.0016 for a million.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Where does 1.64 come from?</em> It is <span class="tex" data-block="0">4\sqrt{q(1 - q)}</span> with <span class="tex" data-block="0">q = \pi / 4</span>, the standard deviation of one point's contribution.</li>
+<li><em>What is this method good for, if pi is known?</em> The same code measures any shape for which you can ask &quot;is this point inside?&quot;. Its error does not grow quickly with the number of dimensions, unlike that of a grid.</li>
+<li><em>How do you speed it up?</em> Draw arrays with NumPy, and split the work over processes with different seeds.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You have a random number generator and no idea what pi is. Find it.</p>
+<p><strong>Candidate:</strong> I throw points at a square with a circle in it. The share of points in the circle is the ratio of the areas, pi to 4.</p>
+<p><strong>Interviewer:</strong> How do you decide if a point is in the circle?</p>
+<p><strong>Candidate:</strong> By its distance from the center: at most 1. I draw x and y between -1 and 1 and use <code>math.hypot</code>.</p>
+<p><strong>Interviewer:</strong> With 10,000 points you get 3.1236. That is not impressive.</p>
+<p><strong>Candidate:</strong> The error is 0.018, and I expect about 0.016 for this many points. So the method works as it should, it is just slow. A million points gave 3.141132.</p>
+<p><strong>Interviewer:</strong> How many points for four correct decimals?</p>
+<p><strong>Candidate:</strong> I want an error near 0.00005. 1.64 divided by that is about 33,000, and squared it is about a billion points. I would use a series for that and keep random points for problems without a formula.</p>
+</details>
+<p><a href="../../#dc-estimate-pi">Mark done or take notes</a></p>
+</section>
+<section id="dc-monte-carlo-integral">
+<h2>How do you compute an integral with random numbers?</h2>
+<p>Estimate the area under a function between two limits, and say how precise the estimate is.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def integrate(f, low, high, points=10_000, seed=0):
+    &quot;&quot;&quot;Return the estimated integral and its standard error.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    width = high - low
+    heights = [f(rng.uniform(low, high)) for _ in range(points)]
+    error = statistics.stdev(heights) / math.sqrt(points)
+    return width * statistics.fmean(heights), abs(width) * error
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; bell = lambda x: math.exp(-x * x)
+&gt;&gt;&gt; [round(v, 4) for v in integrate(bell, 0, 1)]
+[0.7464, 0.002]
+&gt;&gt;&gt; [round(v, 4) for v in integrate(bell, 0, 1, points=1_000_000)]
+[0.747, 0.0002]
+&gt;&gt;&gt; round(math.sqrt(math.pi) / 2 * math.erf(1), 4)
+0.7468
+</code></pre>
+<p><strong>How it works:</strong> The area is the width times the average height. Random points estimate the average height, and the standard error of a mean tells how far off it may be. A hundred times as many points give a tenth of the error.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A narrow peak is easily missed. If no point hits it, both the estimate and its standard error look fine and are wrong.</li>
+<li>A function that goes to infinity at a limit can have a finite area but an endless variance. The standard error then means nothing.</li>
+<li>Infinite limits do not work with uniform points. Substitute the variable, or draw from a distribution that covers the whole line.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you get more precision from the same number of points?</em> Spread them. Cut the range into strips and put one random point into each:</li>
+</ul>
+<pre><code class="language-python">def integrate_strips(f, low, high, strips=1_000, seed=0):
+    rng = random.Random(seed)
+    step = (high - low) / strips
+    return step * sum(f(low + (i + rng.random()) * step)
+                      for i in range(strips))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; round(integrate_strips(bell, 0, 1), 5)
+0.74683
+</code></pre>
+<p>With 1,000 points this one is off by 0.000007. The typical error of 1,000 independent points is 0.006.</p>
+<ul>
+<li><em>When is this better than a grid?</em> In many dimensions. A grid with 10 points per axis needs 10^d points. The error of random points falls with the root of their number for any d.</li>
+<li><em>What is importance sampling?</em> Draw more points where the function is large, and divide each height by the density used to draw it. The average stays right and the variance falls.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Integrate e to the minus x squared from 0 to 1. There is no simple formula.</p>
+<p><strong>Candidate:</strong> For one dimension I would normally use a numerical rule such as Simpson's. Do you want to see random points?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> The integral is the average height times the width, and the width is 1. I draw 10,000 uniform points and average the function: 0.7464, with a standard error of 0.002.</p>
+<p><strong>Interviewer:</strong> So what do you report?</p>
+<p><strong>Candidate:</strong> 0.746 plus or minus 0.004, for 95% confidence. The error function gives 0.7468, which is inside.</p>
+<p><strong>Interviewer:</strong> I need two more digits.</p>
+<p><strong>Candidate:</strong> With plain random points that costs 10,000 times as many. First I would put one point in each of 1,000 strips. This function is smooth, so the error is typically below 0.00001, with fewer points than before.</p>
+<p><strong>Interviewer:</strong> Then why does anybody use the plain version?</p>
+<p><strong>Candidate:</strong> For problems with many dimensions, such as the average payoff of a contract over 250 trading days. Strips in 250 dimensions are impossible, and the plain average still works.</p>
+</details>
+<p><a href="../../#dc-monte-carlo-integral">Mark done or take notes</a></p>
+</section>
+<section id="dc-birthday">
+<h2>How likely is an event that is hard to calculate?</h2>
+<p>A class has 30 pupils. How likely is it that two of them have the same birthday?</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import random
+
+
+def has_shared_birthday(rng, people):
+    days = [rng.randrange(365) for _ in range(people)]
+    return len(set(days)) &lt; people
+
+
+def estimate_chance(event, trials=50_000, seed=0):
+    &quot;&quot;&quot;Share of trials in which event(rng) is true.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    return sum(event(rng) for _ in range(trials)) / trials
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; estimate_chance(lambda rng: has_shared_birthday(rng, 30))
+0.70776
+</code></pre>
+<p><strong>How it works:</strong> <code>has_shared_birthday</code> plays one class: draw 30 days and see if the set of days is smaller than the class. <code>estimate_chance</code> repeats any yes/no experiment and returns the share of yes. Keep the two apart, and the second function works for every later question.</p>
+<p>This problem also has an exact answer. Let the pupils enter one at a time. Each must avoid all days that are already taken:</p>
+<pre><code class="language-python">def shared_birthday_exact(people):
+    return 1 - math.prod((365 - taken) / 365 for taken in range(people))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; [round(shared_birthday_exact(people), 4) for people in (22, 23, 30)]
+[0.4757, 0.5073, 0.7063]
+</code></pre>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>With 366 people a match is certain when there are 365 days. That is a good test.</li>
+<li>The model has assumptions: 365 equally likely days, no twins. State them with the result.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Why is the number so high?</em> Each pair can match, and 30 pupils form 435 pairs.</li>
+<li><em>Real births are not spread evenly. Does that raise or lower the probability?</em> It raises it. Crowded days make a match easier.</li>
+<li><em>How would you simulate three people with the same day?</em> Count the days with a <code>Counter</code> and ask if the largest count is at least 3. The repeating part stays the same.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> 30 pupils. What is the chance of a shared birthday? You may write code.</p>
+<p><strong>Candidate:</strong> I simulate one class with 30 random days and check for a repeat. Then I do that 50,000 times and take the share.</p>
+<p><strong>Interviewer:</strong> How do you check for a repeat?</p>
+<p><strong>Candidate:</strong> I put the days in a set. If the set has fewer than 30 elements, at least two pupils share a day.</p>
+<p><strong>Interviewer:</strong> What do you get?</p>
+<p><strong>Candidate:</strong> 0.708. I can compare with the exact value: multiply 365/365, 364/365 and so on for 30 pupils, which is the chance of no match, and subtract it from 1. That is 0.7063.</p>
+<p><strong>Interviewer:</strong> The numbers differ.</p>
+<p><strong>Candidate:</strong> By about 0.0015. The standard error for 50,000 classes is about 0.002, so that is ordinary noise.</p>
+<p><strong>Interviewer:</strong> From which class size on is a match more likely than not?</p>
+<p><strong>Candidate:</strong> The exact formula gives 0.4757 for 22 and 0.5073 for 23, so from 23. I would not use the simulation for this, because its noise is close to the distance from one half.</p>
+</details>
+<p><a href="../../#dc-birthday">Mark done or take notes</a></p>
+</section>
+<section id="dc-simulation-error">
+<h2>How do you know how far to trust a simulated number?</h2>
+<p>Five cards are dealt from a deck of 52. You win if at least two of them have the same rank. Decide by simulation if the bet is in your favor.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+import random
+
+
+def deals_a_pair(rng):
+    cards = rng.sample(range(52), 5)
+    return len({card % 13 for card in cards}) &lt; 5
+
+
+def chance_with_interval(event, trials, seed=0):
+    share = estimate_chance(event, trials, seed)
+    margin = 1.96 * math.sqrt(share * (1 - share) / trials)
+    return share, share - margin, share + margin
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; [round(x, 4) for x in chance_with_interval(deals_a_pair, 1_000)]
+[0.496, 0.465, 0.527]
+&gt;&gt;&gt; [round(x, 4) for x in chance_with_interval(deals_a_pair, 100_000)]
+[0.495, 0.4919, 0.4981]
+</code></pre>
+<p><strong>How it works:</strong> Each trial is a win or a loss, so the share of wins has the standard error <span class="tex" data-block="0">\sqrt{s(1 - s) / n}</span>. Going 1.96 of these to both sides gives an interval with about 95% confidence.</p>
+<p><strong>What the result says:</strong></p>
+<ul>
+<li>With 1,000 trials the interval reaches from 0.465 to 0.527. One half is inside, so the question is still open.</li>
+<li>With 100,000 trials it reaches from 0.4919 to 0.4981. All of it is below one half: the bet is slightly against you.</li>
+<li>The exact value is 1 - (48/51)(44/50)(40/49)(36/48), about 0.4929. The second interval contains it.</li>
+</ul>
+<p>Does &quot;95%&quot; keep its promise? Repeat the whole simulation with many seeds, for an event whose probability is known to be 0.3, and count how often the interval contains 0.3:</p>
+<pre><code class="language-python">def coverage(event, truth, trials, seeds):
+    &quot;&quot;&quot;Share of seeds whose interval contains the true value.&quot;&quot;&quot;
+    inside = 0
+    for seed in range(seeds):
+        _, low, high = chance_with_interval(event, trials, seed)
+        inside += low &lt;= truth &lt;= high
+    return inside / seeds
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; coverage(lambda rng: rng.random() &lt; 0.3, truth=0.3, trials=500, seeds=1_000)
+0.946
+</code></pre>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>No win in n trials gives a standard error of 0, as if the result were certain. A better statement for that case: with 95% confidence the probability is below about 3 / n. Wilson's interval also handles it.</li>
+<li>The error bar covers random noise only. A bug in the trial, or a wrong assumption, gives a precise wrong number.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How many trials do you need for a margin of 0.01?</em> Solve the formula for n: <span class="tex" data-block="0">1.96^2 \cdot s(1 - s) / 0.01^2</span>, here about 9,600. If you have no idea of s, use 0.5, the worst case.</li>
+<li><em>And for a margin of 0.001?</em> 100 times as many, about 960,000.</li>
+<li><em>Can you stop as soon as the interval excludes one half?</em> That raises the error rate, because you look many times. Fix the number of trials first.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> I deal you five cards. You win if two of them have the same rank. Do you play at even odds?</p>
+<p><strong>Candidate:</strong> I estimate my chance with 1,000 simulated deals: 0.496. The 95% interval goes from 0.465 to 0.527, so I cannot say yet who is ahead.</p>
+<p><strong>Interviewer:</strong> What would settle it?</p>
+<p><strong>Candidate:</strong> More deals. The width shrinks with the root of their number. With 100,000 the interval is 0.4919 to 0.4981, entirely below one half. So I do not play.</p>
+<p><strong>Interviewer:</strong> Can you confirm that on paper?</p>
+<p><strong>Candidate:</strong> I compute the chance of five different ranks. The second card must avoid the rank of the first: 48 of 51. Then 44 of 50, 40 of 49 and 36 of 48. The product is about 0.507, so I win with probability 0.493.</p>
+<p><strong>Interviewer:</strong> A colleague draws the five cards with <code>rng.choices</code>.</p>
+<p><strong>Candidate:</strong> That can deal the same card twice, and it makes pairs more likely. The interval would be just as narrow, but around the wrong number. The error bar does not see such a mistake. Only the exact value or a second method does.</p>
+<p><strong>Interviewer:</strong> With the right code and another seed, the interval misses 0.4929.</p>
+<p><strong>Candidate:</strong> One in 20 intervals misses, even if all is right. I would run a thousand seeds and count. About 950 should contain the true value. If it is 700, the interval formula is wrong.</p>
+</details>
+<p><a href="../../#dc-simulation-error">Mark done or take notes</a></p>
+</section>
+<section id="dc-expected-flips">
+<h2>How long does it take on average until a pattern appears?</h2>
+<p>You flip a fair coin until the last three flips are heads, tails, heads. How many flips does that take on average?</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+import random
+import statistics
+
+
+def flips_until(pattern, rng):
+    recent, flips = &quot;&quot;, 0
+    while recent != pattern:
+        recent = (recent + rng.choice(&quot;HT&quot;))[-len(pattern):]
+        flips += 1
+    return flips
+
+
+def average_with_error(trial, runs=50_000, seed=0):
+    rng = random.Random(seed)
+    results = [trial(rng) for _ in range(runs)]
+    error = statistics.stdev(results) / math.sqrt(runs)
+    return statistics.fmean(results), error
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; average, error = average_with_error(lambda rng: flips_until(&quot;HTH&quot;, rng))
+&gt;&gt;&gt; round(average, 2), round(error, 3)
+(9.98, 0.034)
+&gt;&gt;&gt; average, error = average_with_error(lambda rng: flips_until(&quot;HHT&quot;, rng))
+&gt;&gt;&gt; round(average, 2), round(error, 3)
+(7.97, 0.022)
+</code></pre>
+<p><strong>How it works:</strong> One run keeps the last three flips as a string and stops when it equals the pattern. The estimate is the average over 50,000 runs. The standard error of an average is the standard deviation of the runs divided by the root of their number.</p>
+<p><strong>What the result says:</strong> HTH takes about 10 flips, give or take 0.07 at 95% confidence. HHT takes about 8. In any three given flips both patterns have probability 1/8, and still one takes longer. The reason is what happens after a near miss. Waiting for HHT with HH on the table, another H leaves you at HH. Waiting for HTH with HT on the table, a T sends you back to the start.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The loop ends only if the pattern can occur. A pattern with a letter other than H and T would run forever, so add a limit on the flips for untested input.</li>
+<li>Do not clear <code>recent</code> after a wrong flip. The end of a failed attempt can be the beginning of the next one.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Can you get the 10 on paper?</em> Call the expected number of remaining flips a at the start, b after H, and c after HT. Then a = 1 + a/2 + b/2, b = 1 + b/2 + c/2 and c = 1 + a/2. The first two give a = 2 + b and b = 2 + c, so a = 4 + c = 5 + a/2, and a = 10.</li>
+<li><em>Is 10 also the typical number?</em> No. In simulation about half of all runs are done after 8 flips. A few very long runs raise the average.</li>
+<li><em>How could you guess the order without code?</em> Look at how much of the pattern can be reused. HTH ends with the H it starts with, HHT ends with nothing it can reuse. For a fair coin, add 2^k for each length k at which the start of the pattern equals its end: HTH gives 2³ + 2¹ = 10 and HHT gives 2³ = 8.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Flip a coin until you see heads, tails, heads in a row. How long does it take on average?</p>
+<p><strong>Candidate:</strong> A quick guess is 8, because three flips match with probability 1/8. But attempts overlap, so I do not trust the guess. I would simulate.</p>
+<p><strong>Interviewer:</strong> Go ahead.</p>
+<p><strong>Candidate:</strong> One run adds flips to a string, keeps the last three, and stops at the pattern. I average 50,000 runs and get 9.98 with a standard error of 0.034. The interval goes from about 9.92 to 10.05, so 8 is ruled out and 10 fits.</p>
+<p><strong>Interviewer:</strong> Then show me that it is 10.</p>
+<p><strong>Candidate:</strong> I use three states: nothing useful yet, H, and HT. From H, a second H keeps me at H and a T brings me to HT. From HT, an H finishes and a T sends me back to the start. With a, b and c for the expected flips from there: a is 2 plus b, b is 2 plus c, c is 1 plus half of a. So a is 5 plus half of a, which gives 10.</p>
+<p><strong>Interviewer:</strong> You offer a game: I pay 9 coins, and I get one coin per flip until the pattern appears. Fair?</p>
+<p><strong>Candidate:</strong> On average you get 10 for 9, so it is in your favor. But about half of the games end within 8 flips, and in those you lose. You need many games before the average shows.</p>
+</details>
+<p><a href="../../#dc-expected-flips">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

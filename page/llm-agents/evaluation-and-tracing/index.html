@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation and tracing: LLM agent interview questions | AI interview prep</title>
+<meta name="description" content="4 LLM agent interview questions on Evaluation and tracing, with answers and mock interviews: How do you evaluate an agent? What do pass@k and pass^k measure?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm-agents/evaluation-and-tracing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Evaluation and tracing: LLM agent interview questions | AI interview prep">
+<meta property="og:description" content="4 LLM agent interview questions on Evaluation and tracing, with answers and mock interviews: How do you evaluate an agent? What do pass@k and pass^k measure?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm-agents/evaluation-and-tracing/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Evaluation and tracing: LLM agent interview questions</h1>
+<ul class="toc"><li><a href="#agent-evaluation">How do you evaluate an agent?</a></li><li><a href="#agent-reliability">What do pass@k and pass^k measure?</a></li><li><a href="#agent-benchmarks">Which agent benchmarks should you know, and what are their limits?</a></li><li><a href="#agent-tracing">What do you log so that you can debug an agent?</a></li></ul>
+<section id="agent-evaluation">
+<h2>How do you evaluate an agent?</h2>
+<details><summary>Answer</summary>
+<p>Give it realistic tasks in a clean environment, and check the final state, not what the agent says about it. Run each task several times, since results vary. Then read traces to learn why it fails. Add cost, time and safety to the success rate, because a better agent that costs ten times more may not be better for the product.</p>
+<table>
+<thead>
+<tr>
+<th>Grader</th>
+<th>Checks</th>
+<th>Strength</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code</td>
+<td>Tests pass, database row exists, no forbidden call</td>
+<td>Fast, exact</td>
+<td>Can reject valid solutions it did not expect</td>
+</tr>
+<tr>
+<td>Model with a rubric</td>
+<td>Tone, completeness, claims supported</td>
+<td>Handles open answers</td>
+<td>Must be compared with people</td>
+</tr>
+<tr>
+<td>Person</td>
+<td>Anything</td>
+<td>Best judgment</td>
+<td>Slow and expensive</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Task: &quot;Cancel the order for the red kettle and refund it to the card.&quot; The checks: the order has the status &quot;cancelled&quot;, one refund exists with the right amount, and no other order changed. The agent's final message can say anything. If the refund is missing, the task failed.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;The success rate is zero on one task. What do you suspect first?&quot;</em> The task. Maybe the instructions are unclear or the check expects something that was never stated. Solve it by hand once to be sure it can be solved.</li>
+<li><em>&quot;What is the difference between a capability test and a regression test?&quot;</em> The first holds hard tasks with a low pass rate and shows progress. The second holds solved tasks, should stay near 100%, and warns when something breaks.</li>
+<li><em>&quot;Can an agent cheat?&quot;</em> Yes, for example by editing the tests or finding the answer in a leftover file. Hide the checks, reset the environment for each run, and read some of the successes too.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>, <a href="https://arxiv.org/abs/2406.12045">τ-bench</a></p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You own a support agent. A colleague changes the prompt and says it is better. How do you check?</p>
+<p><strong>Candidate:</strong> With a fixed set of tasks. Each has a start state, a user goal, and checks on the end state. I run the old and the new version on all of them, several times each, and compare.</p>
+<p><strong>Interviewer:</strong> Where do the tasks come from?</p>
+<p><strong>Candidate:</strong> From real conversations, with personal data removed. I would start with 30 to 50: common requests, past failures, and cases where the right action is to refuse or to pass on to a person. The last group matters. If I only test refunds that should be granted, the best agent is one that always grants them.</p>
+<p><strong>Interviewer:</strong> A user talks back. How do you test a conversation?</p>
+<p><strong>Candidate:</strong> A second model plays the user, with a goal and some facts that it reveals when asked. It adds noise, so I read a sample of its conversations to see that it stays in its role.</p>
+<p><strong>Interviewer:</strong> The old version solves 40 of 50 tasks, the new one 45.</p>
+<p><strong>Candidate:</strong> I would not decide on that alone. The 95% interval for 40 of 50 goes from about 67% to 89%, so the two overlap a lot. Both ran the same tasks, so I compare them task by task and add repeated runs. And I read the tasks that got worse, because five more successes could hide a new serious failure.</p>
+<p><strong>Interviewer:</strong> Do you also check the steps, or only the result?</p>
+<p><strong>Candidate:</strong> The result decides. I would not demand a fixed order of tool calls, since there are often several good ways. But I check rules that always hold: it verified the identity before it opened the account, and it stayed under the cost limit.</p>
+<p><strong>Interviewer:</strong> And after the release?</p>
+<p><strong>Candidate:</strong> Offline tasks do not cover everything. I release to a small share of users first, and watch solved tickets, handovers to people, repeat contacts and cost. I review a random sample every week. Each new kind of failure becomes a test task.</p>
+</details>
+<p><a href="../../#agent-evaluation">Mark done or take notes</a></p>
+</section>
+<section id="agent-reliability">
+<h2>What do pass@k and pass^k measure?</h2>
+<details><summary>Answer</summary>
+<p>pass@k is the chance that at least one of k attempts succeeds. pass^k is the chance that all k attempts succeed. The first fits tasks where you can try several times and pick a winner, such as code with tests. The second fits agents that act for customers, where each run counts.</p>
+<p>With success rate <span class="tex" data-block="0">p</span> for one task and independent attempts:</p>
+<p><span class="tex" data-block="1">\text{pass@}k = 1 - (1 - p)^k \qquad \text{pass}^k = p^k</span></p>
+<p><strong>Example:</strong> An agent solves a task 80% of the time.</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>pass@k</th>
+<th>pass^k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>80.0%</td>
+<td>80.0%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>99.2%</td>
+<td>51.2%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>almost 100%</td>
+<td>16.8%</td>
+</tr>
+</tbody>
+</table>
+<p>The same agent looks excellent or unreliable, depending on the metric.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Can you apply the formula to the average success rate of all tasks?&quot;</em> No. Compute the value for each task, then average. If half of the tasks always pass and half always fail, pass^8 is 50%. The formula with the average of 50% would give 0.4%.</li>
+<li><em>&quot;How do you estimate it from a few runs?&quot;</em> With n runs and c successes for a task, use <span class="tex" data-block="0">\binom{c}{k} / \binom{n}{k}</span>, the share of groups of k runs that all pass. For 4 successes in 5 runs and k = 3, that is 4 / 10 = 40%.</li>
+<li><em>&quot;Does temperature 0 make an agent reliable?&quot;</em> It reduces variation, but does not promise identical output, and it does not make a wrong answer right. Small changes in tool results still lead to other paths.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://arxiv.org/abs/2406.12045">τ-bench</a>, <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a></p>
+</details>
+<p><a href="../../#agent-reliability">Mark done or take notes</a></p>
+</section>
+<section id="agent-benchmarks">
+<h2>Which agent benchmarks should you know, and what are their limits?</h2>
+<details><summary>Answer</summary>
+<p>They differ by what the agent acts on: code, a shell, websites, a desktop, or a conversation with rules. They are useful for comparing models. They do not tell you how your agent does on your tasks, and public ones wear out as their content enters training data.</p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>Task</th>
+<th>How it is graded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SWE-bench</td>
+<td>Fix real GitHub issues in Python projects</td>
+<td>The project's tests</td>
+</tr>
+<tr>
+<td>Terminal-Bench</td>
+<td>Hard tasks in a command line</td>
+<td>Tests</td>
+</tr>
+<tr>
+<td>τ-bench</td>
+<td>Serve a simulated customer under a policy</td>
+<td>Final state of the database, and the replies contain the required information</td>
+</tr>
+<tr>
+<td>GAIA</td>
+<td>Questions that need browsing, files and several steps</td>
+<td>Short answer, nearly exact match</td>
+</tr>
+<tr>
+<td>WebArena</td>
+<td>Tasks on working copies of websites</td>
+<td>Checks of the final state. Text answers by exact match, required words, or a language model</td>
+</tr>
+<tr>
+<td>OSWorld</td>
+<td>369 tasks with desktop and web apps</td>
+<td>A script for each task</td>
+</tr>
+<tr>
+<td>BrowseComp</td>
+<td>Facts that are hard to find on the web</td>
+<td>An AI model judges if the short answer matches the reference</td>
+</tr>
+<tr>
+<td>AgentDojo</td>
+<td>Normal tasks with prompt injection attacks</td>
+<td>Task success and attack success</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> SWE-bench Verified has 500 problems that people had checked. OpenAI stopped reporting it: in an audit of 138 problems that its model often failed, 59.4% had flawed tests or descriptions, and models had seen some solutions in training. It then recommended SWE-bench Pro, but withdrew this in July 2026 after its own audit estimated that about 30% of those tasks are broken too (checked December 2026).</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Two teams report different scores for the same model. Why?&quot;</em> The score belongs to the model and the harness together: prompt, tools, number of attempts, step limit and budget. Compare only with the same setup.</li>
+<li><em>&quot;How do you notice contamination?&quot;</em> The model solves old tasks much better than new ones of the same difficulty, or repeats details that the task never mentions.</li>
+<li><em>&quot;What would you use for your product?&quot;</em> A small private set from real cases. Public benchmarks help to choose which models to test.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://arxiv.org/abs/2310.06770">SWE-bench</a>, <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">Why OpenAI no longer evaluates SWE-bench Verified</a>, <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">OpenAI's audit of SWE-bench Pro</a>, <a href="https://arxiv.org/abs/2406.12045">τ-bench</a>, <a href="https://arxiv.org/abs/2601.11868">Terminal-Bench</a>, <a href="https://arxiv.org/abs/2311.12983">GAIA</a>, <a href="https://arxiv.org/abs/2307.13854">WebArena</a>, <a href="https://arxiv.org/abs/2404.07972">OSWorld</a>, <a href="https://arxiv.org/abs/2504.12516">BrowseComp</a>, <a href="https://arxiv.org/abs/2406.13352">AgentDojo</a></p>
+</details>
+<p><a href="../../#agent-benchmarks">Mark done or take notes</a></p>
+</section>
+<section id="agent-tracing">
+<h2>What do you log so that you can debug an agent?</h2>
+<details><summary>Answer</summary>
+<p>Log each run as a trace: a tree of steps, with one entry for each model call and each tool call. With the exact input and output of each step, you can find the first step that went wrong. The final answer alone does not show it. Metrics then summarize many traces.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run</td>
+<td>Run id, user or session id, version of prompt, tools and model, result, total cost and time</td>
+</tr>
+<tr>
+<td>Model call</td>
+<td>Full input, output, tokens (also cached ones), latency, stop reason</td>
+</tr>
+<tr>
+<td>Tool call</td>
+<td>Name, arguments, result or error, duration, attempt number</td>
+</tr>
+<tr>
+<td>Agent call</td>
+<td>Parent step, task text, returned result</td>
+</tr>
+</tbody>
+</table>
+<p>OpenTelemetry has conventions for these spans, with names such as <code>invoke_agent</code> and <code>execute_tool</code>. As of December 2026, they are still marked as in development, so names can change.</p>
+<p><strong>Example:</strong> A user says that the agent &quot;ignored&quot; an attached file. The trace shows that the file tool returned an empty text with no error, because the PDF was a scan. The model never saw the content. The fix belongs in the tool: detect empty text and return an error.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Traces hold private data. What do you do?&quot;</em> Remove or mask personal fields before storing, limit who can read them, set a deletion date, and keep only metadata where the content is not needed.</li>
+<li><em>&quot;Which alerts would you set?&quot;</em> Success or handover rate, errors per tool, steps per run, cost per run, slowest 5% of the runs, and runs that hit a limit.</li>
+<li><em>&quot;Can you replay a run?&quot;</em> Yes, if you stored tool results. Feed the saved results back in and change one thing, such as the prompt. As soon as the agent takes another path, you need live or simulated tools.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://github.com/open-telemetry/semantic-conventions-genai">OpenTelemetry conventions for generative AI</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a></p>
+</details>
+<p><a href="../../#agent-tracing">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

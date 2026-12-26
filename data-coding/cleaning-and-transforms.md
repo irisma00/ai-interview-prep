@@ -2,7 +2,7 @@
 
 Put values on a common scale, deal with outliers and gaps, and build features. `mean`, `median`, `std` and `percentile` come from [`descriptive-stats.md`](descriptive-stats.md). Code: [`cleaning_and_transforms.py`](cleaning_and_transforms.py).
 
-## How do you put a feature on a common scale without looking at the test data?
+## How do you scale a feature without looking at the test data?
 <!-- id: dc-z-score | related: dc-min-max, dc-variance, dc-iqr-outliers, ml-feature-scaling -->
 
 **Task:** Turn values into z-scores: distances from the mean, counted in standard deviations. New data must be scaled with the numbers from the training data.
@@ -428,7 +428,6 @@ def past_average_fixed(sales, width):
 ```
 
 **Follow-ups:**
-- *Which test finds the leak without knowing the right values?* Change the sales of one day. The feature of that day must stay the same, and only later ones may move.
 - *What does this look like in pandas?* `sales.rolling(2).mean()` includes the current row. `sales.shift(1).rolling(2).mean()` does not.
 - *The forecast is made a week ahead. Is the fixed version enough?* No. The window must end at the day on which the forecast is made, so shift by 7 days.
 

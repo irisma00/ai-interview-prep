@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine learning fundamentals: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="8 machine learning interview questions on Machine learning fundamentals, with answers and mock interviews: How do supervised, unsupervised and reinforcement learning differ?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/fundamentals/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Machine learning fundamentals: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="8 machine learning interview questions on Machine learning fundamentals, with answers and mock interviews: How do supervised, unsupervised and reinforcement learning differ?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/fundamentals/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Machine learning fundamentals: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-learning-types">How do supervised, unsupervised and reinforcement learning differ?</a></li><li><a href="#ml-instance-vs-model-based">What is the difference between instance-based and model-based learning?</a></li><li><a href="#ml-generative-vs-discriminative">What is the difference between a generative and a discriminative model?</a></li><li><a href="#ml-turing-test">What is the Turing test?</a></li><li><a href="#ml-overfitting">How can you tell that a model overfits?</a></li><li><a href="#ml-reduce-overfitting">How do you reduce overfitting?</a></li><li><a href="#ml-bias-variance">What are underfitting and the bias-variance tradeoff?</a></li><li><a href="#ml-regularization">What is regularization, and how do L1 and L2 differ?</a></li></ul>
+<section id="ml-learning-types">
+<h2>How do supervised, unsupervised and reinforcement learning differ?</h2>
+<details><summary>Answer</summary>
+<p>They differ in the signal the model learns from. Supervised learning has a correct label for each example. Unsupervised learning has inputs only and looks for structure. Reinforcement learning has an agent that acts, receives rewards, and learns which actions pay off over time.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Learns from</th>
+<th>Typical tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supervised</td>
+<td>Inputs with labels</td>
+<td>Classification, regression</td>
+</tr>
+<tr>
+<td>Unsupervised</td>
+<td>Inputs only</td>
+<td>Clustering, dimensionality reduction, density estimation</td>
+</tr>
+<tr>
+<td>Reinforcement</td>
+<td>Rewards that follow actions</td>
+<td>Games, robot control, ad bidding</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> For an online shop, predicting if an order will be returned is supervised. Grouping customers by behavior is unsupervised. Choosing which offer to show, and learning from each purchase, is reinforcement learning.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is self-supervised learning?&quot;</em> The labels come from the data itself. A language model that predicts the next word needs no human labels.</li>
+<li><em>&quot;What is semi-supervised learning?&quot;</em> A small labeled set is combined with a large unlabeled set.</li>
+<li><em>&quot;What makes reinforcement learning hard?&quot;</em> Rewards can arrive long after the action that caused them. The agent must also balance trying new actions against using the best known one.</li>
+</ul>
+</details>
+<p><a href="../../#ml-learning-types">Mark done or take notes</a></p>
+</section>
+<section id="ml-instance-vs-model-based">
+<h2>What is the difference between instance-based and model-based learning?</h2>
+<details><summary>Answer</summary>
+<p>An instance-based method stores the training examples and compares each new point with them. A model-based method uses the examples to fit parameters, then predicts from the parameters alone. The first is cheap to train and expensive to query. The second is the reverse.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Instance-based</th>
+<th>Model-based</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Example</td>
+<td>k-nearest neighbors</td>
+<td>Logistic regression, neural network</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>Store or index the data</td>
+<td>Minimize a loss</td>
+</tr>
+<tr>
+<td>Prediction</td>
+<td>Search the stored data</td>
+<td>Evaluate a function</td>
+</tr>
+<tr>
+<td>Adding new data</td>
+<td>Append it</td>
+<td>Retrain or update</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> To price a house, k-nearest neighbors averages the prices of the 5 most similar sold houses. Linear regression multiplies size, age and location by learned weights.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why is k-nearest neighbors slow at prediction?&quot;</em> A plain search compares the query with every stored row. Approximate nearest neighbor indexes make it faster and give up a little accuracy.</li>
+<li><em>&quot;What does k control?&quot;</em> A small k follows noise, so variance is high. A large k smooths too much, so bias is high.</li>
+</ul>
+</details>
+<p><a href="../../#ml-instance-vs-model-based">Mark done or take notes</a></p>
+</section>
+<section id="ml-generative-vs-discriminative">
+<h2>What is the difference between a generative and a discriminative model?</h2>
+<details><summary>Answer</summary>
+<p>A generative classifier models how the data of each class is produced: <span class="tex" data-block="0">P(x \mid y)</span> and <span class="tex" data-block="0">P(y)</span>. It then uses Bayes' rule to get <span class="tex" data-block="0">P(y \mid x)</span>. A discriminative classifier learns <span class="tex" data-block="0">P(y \mid x)</span>, or just the boundary, directly. Discriminative models often classify better when data is plentiful. Generative models can also sample new data.</p>
+<p><strong>Example:</strong> For spam, naive Bayes learns how often each word appears in spam and in normal mail. Logistic regression learns only which words push the decision toward spam.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;When would a generative classifier win?&quot;</em> With little training data, if its assumptions are roughly right. It can also handle missing features by summing over them.</li>
+<li><em>&quot;Name some of each.&quot;</em> Generative: naive Bayes, Gaussian mixtures, hidden Markov models. Discriminative: logistic regression, SVMs, most neural classifiers.</li>
+</ul>
+</details>
+<p><a href="../../#ml-generative-vs-discriminative">Mark done or take notes</a></p>
+</section>
+<section id="ml-turing-test">
+<h2>What is the Turing test?</h2>
+<details><summary>Answer</summary>
+<p>Alan Turing proposed it in 1950 as a practical replacement for the question &quot;can machines think?&quot;. A judge exchanges text messages with a human and a machine. If the judge cannot reliably tell which is which, the machine passes. The test measures whether behavior looks human. It does not measure understanding or accuracy.</p>
+<p><strong>Example:</strong> A chatbot that makes typing mistakes and avoids hard questions may fool a judge without being useful.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why is it a poor metric for a product?&quot;</em> It rewards sounding human. A product needs correct, safe and useful answers, which are measured with task metrics.</li>
+<li><em>&quot;What is the Chinese room argument?&quot;</em> John Searle's objection: a system could follow rules that produce good answers without understanding any of them.</li>
+</ul>
+</details>
+<p><a href="../../#ml-turing-test">Mark done or take notes</a></p>
+</section>
+<section id="ml-overfitting">
+<h2>How can you tell that a model overfits?</h2>
+<details><summary>Answer</summary>
+<p>An overfitted model has memorized its training examples, including their random errors, so it predicts new cases worse than a more restrained model would. You need data that the model did not train on to see it. Track the loss on both sets as training goes on: the point where the validation curve turns upward marks the start of overfitting.</p>
+<p><strong>Example:</strong> A boosted tree model predicts hourly bike rentals.</p>
+<table>
+<thead>
+<tr>
+<th>Trees</th>
+<th>Training error (rentals)</th>
+<th>Validation error (rentals)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>41</td>
+<td>46</td>
+</tr>
+<tr>
+<td>150</td>
+<td>27</td>
+<td>38</td>
+</tr>
+<tr>
+<td>400</td>
+<td>12</td>
+<td>58</td>
+</tr>
+</tbody>
+</table>
+<p>The last 250 trees cut the training error by more than half and made real forecasts worse. The 150-tree model is the one to keep.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> I give you a trained model and its training score. Can you tell me if it overfits?</p>
+<p><strong>Candidate:</strong> Not from that number alone. I need its score on held-out data, and ideally the score of a simpler model on the same data.</p>
+<p><strong>Interviewer:</strong> The held-out score is slightly worse than the training score. Is that a problem?</p>
+<p><strong>Candidate:</strong> Not by itself. Almost every model does a little better on data it has seen. I worry when a simpler or shorter-trained model beats it on held-out data.</p>
+<p><strong>Interviewer:</strong> Validation loss climbs, but validation accuracy stays flat. How is that possible?</p>
+<p><strong>Candidate:</strong> Accuracy only checks which side of the threshold a prediction is on. Loss also looks at confidence. The model is probably getting more confident on the cases it gets wrong. That is an early form of overfitting, and it matters if I use the probabilities.</p>
+<p><strong>Interviewer:</strong> What if validation looks better than training?</p>
+<p><strong>Candidate:</strong> Dropout or augmentation may make the training task harder. The validation set may also be small or easier. I would check how it was sampled.</p>
+</details>
+<p><a href="../../#ml-overfitting">Mark done or take notes</a></p>
+</section>
+<section id="ml-reduce-overfitting">
+<h2>How do you reduce overfitting?</h2>
+<details><summary>Answer</summary>
+<p>Give the model less freedom, or give it more evidence. Which one to choose depends on what is cheap in your project.</p>
+<table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>How it helps</th>
+<th>What it costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stronger weight penalty</td>
+<td>Keeps the fitted function smooth</td>
+<td>One setting to tune</td>
+</tr>
+<tr>
+<td>Stop training earlier</td>
+<td>Ends before noise is learned</td>
+<td>Needs a validation set</td>
+</tr>
+<tr>
+<td>Smaller model or fewer inputs</td>
+<td>Leaves less room to memorize</td>
+<td>May miss real patterns</td>
+</tr>
+<tr>
+<td>Pretrained model</td>
+<td>Fewer weights must be learned from your data</td>
+<td>Needs a related source task</td>
+</tr>
+<tr>
+<td>Augmentation</td>
+<td>Shows more variety</td>
+<td>Changes must keep labels valid</td>
+</tr>
+<tr>
+<td>New labeled data</td>
+<td>Makes chance patterns rarer</td>
+<td>Time and money</td>
+</tr>
+<tr>
+<td>Averaging several models</td>
+<td>Cancels part of their individual noise</td>
+<td>Slower predictions</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A degree-9 polynomial is fitted to 12 noisy samples of a sine curve, with an L2 penalty of strength <span class="tex" data-block="0">\lambda</span>. The noise has a standard deviation of 0.3, so no model can get a test RMSE much below 0.3.</p>
+<table>
+<thead>
+<tr>
+<th><span class="tex" data-block="0">\lambda</span></th>
+<th>Training RMSE</th>
+<th>Test RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.04</td>
+<td>1.03</td>
+</tr>
+<tr>
+<td>0.01</td>
+<td>0.10</td>
+<td>0.32</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.31</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>100</td>
+<td>0.64</td>
+<td>0.76</td>
+</tr>
+</tbody>
+</table>
+<p>A light penalty removes most of the test error. A heavy one makes the curve too flat.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You train a network on 300 recordings to recognize bird species. It is perfect on those and poor on new ones. Where do you start?</p>
+<p><strong>Candidate:</strong> 300 recordings are very few for a network trained from zero. I would take a pretrained audio model, freeze most of it, and train only a small output layer.</p>
+<p><strong>Interviewer:</strong> You cannot use pretrained models. Now what?</p>
+<p><strong>Candidate:</strong> I would shrink the network and augment the audio with background noise and small time shifts. I would also compare it with a simple model on hand-made features, which may well win at this size.</p>
+<p><strong>Interviewer:</strong> You have budget for 200 more recordings. Which ones do you collect?</p>
+<p><strong>Candidate:</strong> I look at the validation errors first. If most come from two species or one type of microphone, I collect those cases.</p>
+<p><strong>Interviewer:</strong> After your changes, training accuracy dropped to 90%. Did you break the model?</p>
+<p><strong>Candidate:</strong> Only if held-out accuracy dropped too. Losing some training accuracy is expected when I limit the model. I judge the change on new recordings.</p>
+</details>
+<p><a href="../../#ml-reduce-overfitting">Mark done or take notes</a></p>
+</section>
+<section id="ml-bias-variance">
+<h2>What are underfitting and the bias-variance tradeoff?</h2>
+<details><summary>Answer</summary>
+<p>Imagine training the same kind of model on many different samples of the data. Bias is how far the average of those models is from the truth. Variance is how much the single models differ from each other. A rigid model has high bias and underfits: it does poorly even on its own training data. A flexible model has low bias, but its result depends heavily on which sample it got.</p>
+<p>For squared error, the expected error splits into three parts:</p>
+<p><span class="tex" data-block="1">\text{error} = \text{bias}^2 + \text{variance} + \text{noise}</span></p>
+<p><strong>Example:</strong> You estimate a true value of 1 from 4 readings, each with a standard deviation of 2. The plain average has bias 0 and variance 4 / 4 = 1, so its squared error is 1. Now halve that average. The bias is -0.5 and the variance is 0.25, so the squared error is 0.25 + 0.25 = 0.5. Accepting some bias cut the error in half.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Take k-nearest neighbors. How does k move bias and variance?</p>
+<p><strong>Candidate:</strong> With k = 1 the prediction copies one noisy neighbor, so variance is high and bias is low. If k is the whole dataset, every query gets the same average, so variance is tiny and bias is high.</p>
+<p><strong>Interviewer:</strong> You can only see errors, not bias and variance. How do you tell which one dominates?</p>
+<p><strong>Candidate:</strong> I plot training and validation error against the amount of training data. If the curves have met at a bad value, it is bias. If a wide space remains between them, it is variance.</p>
+<p><strong>Interviewer:</strong> They have met at a bad value, and a colleague wants to double the dataset. Do you agree?</p>
+<p><strong>Candidate:</strong> No. The curves are flat, so extra rows will change little. I would first look for missing inputs or try a richer model.</p>
+<p><strong>Interviewer:</strong> How do you know that the value is bad, and not the best possible?</p>
+<p><strong>Candidate:</strong> I need a reference for the noise, such as how often two human labelers disagree. If the model is already at that level, there is little left to gain.</p>
+<p><strong>Interviewer:</strong> Do very large neural networks follow this picture?</p>
+<p><strong>Candidate:</strong> Not always. Test error can rise as the model grows and then fall again once it is far larger than needed to fit the data. This is called double descent.</p>
+</details>
+<p><a href="../../#ml-bias-variance">Mark done or take notes</a></p>
+</section>
+<section id="ml-regularization">
+<h2>What is regularization, and how do L1 and L2 differ?</h2>
+<details><summary>Answer</summary>
+<p>Regularization means adding a preference for simple solutions to training, so that the model does not follow every detail of the data. With a weight penalty, a weight may only be large if it lowers the prediction error enough to pay for itself. L1 charges for the absolute size of a weight, and L2 charges for its square. The factor <span class="tex" data-block="0">\lambda</span> sets the price.</p>
+<p><span class="tex" data-block="1">\text{L1: } \lambda \sum_j |w_j| \qquad \text{L2: } \frac{\lambda}{2} \sum_j w_j^2</span></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>L1, also called lasso</th>
+<th>L2, also called ridge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small weights</td>
+<td>Removed</td>
+<td>Kept, but smaller</td>
+</tr>
+<tr>
+<td>Large weights</td>
+<td>Reduced by a constant amount</td>
+<td>Reduced in proportion to their size</td>
+</tr>
+<tr>
+<td>Two near-copies of a feature</td>
+<td>Often keeps one</td>
+<td>Shares the weight between them</td>
+</tr>
+<tr>
+<td>Good fit</td>
+<td>Few features matter</td>
+<td>Most features carry some signal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Take uncorrelated, standardized features and <span class="tex" data-block="0">\lambda = 0.5</span>, with half the mean squared error as the loss. Without a penalty the weights are 3.0, 0.8 and -0.3.</p>
+<ul>
+<li>L1 subtracts 0.5 from each size and stops at zero: 2.5, 0.3 and 0.</li>
+<li>L2 divides each weight by 1.5: 2.0, 0.53 and -0.2.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A hospital wants a risk score that uses as few lab tests as possible. Which penalty do you pick?</p>
+<p><strong>Candidate:</strong> L1, because it can remove tests from the model completely. With L2 the hospital would still need to run every test.</p>
+<p><strong>Interviewer:</strong> Where do those zeros come from?</p>
+<p><strong>Candidate:</strong> Near zero, the slope of the absolute value is still <span class="tex" data-block="0">\lambda</span>, while the slope of the square is almost nothing. So a weak feature cannot justify any L1 cost, but a tiny L2 cost is easy to justify.</p>
+<p><strong>Interviewer:</strong> You refit on another month of data and L1 selects different tests. Why?</p>
+<p><strong>Candidate:</strong> Some tests probably carry the same information, so a small change in the data decides which one stays. I would repeat the fit on resampled data and keep the tests that are chosen most of the time. Elastic net, which adds both penalties, is another option.</p>
+<p><strong>Interviewer:</strong> Do you penalize the intercept?</p>
+<p><strong>Candidate:</strong> Usually not. It only sets the base level of the prediction, and shrinking it would pull all predictions toward an arbitrary value.</p>
+<p><strong>Interviewer:</strong> What does the model become if <span class="tex" data-block="0">\lambda</span> is huge?</p>
+<p><strong>Candidate:</strong> All weights go to zero or close to it, and only the intercept is left. It predicts the average for everyone, which is underfitting. I search <span class="tex" data-block="0">\lambda</span> over several powers of ten with cross-validation.</p>
+</details>
+<p><a href="../../#ml-regularization">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

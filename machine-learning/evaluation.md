@@ -66,7 +66,7 @@ Stratified cross-validation builds folds that each keep the class ratio of the f
 - *"Can you stratify a regression target?"* Yes. Cut the target into bins, such as quintiles, and stratify on the bins.
 - *"When is stratifying not enough?"* When rows are related. Rows from one patient must stay in one fold, so you need grouped folds, and you can combine both.
 
-## Two models are compared with a random split made anew for each one. What is wrong?
+## What is wrong with a new random split for each model?
 <!-- id: ml-split-bug | related: ml-data-splits, ml-data-leakage -->
 
 Take this helper, called once before each model is trained:

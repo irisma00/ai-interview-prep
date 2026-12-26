@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation and deployment: LLM interview questions | AI interview prep</title>
+<meta name="description" content="6 LLM interview questions on Evaluation and deployment, with answers and mock interviews: How do you evaluate a fine-tuned LLM? How do you deploy an LLM efficiently in production?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm/evaluation-and-deployment/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Evaluation and deployment: LLM interview questions | AI interview prep">
+<meta property="og:description" content="6 LLM interview questions on Evaluation and deployment, with answers and mock interviews: How do you evaluate a fine-tuned LLM? How do you deploy an LLM efficiently in production?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm/evaluation-and-deployment/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Evaluation and deployment: LLM interview questions</h1>
+<ul class="toc"><li><a href="#llm-evaluation">How do you evaluate a fine-tuned LLM?</a></li><li><a href="#llm-deployment">How do you deploy an LLM efficiently in production?</a></li><li><a href="#llm-monitoring">How do you monitor and maintain an LLM in production?</a></li><li><a href="#llm-ab-testing">How would you A/B test a new version of an LLM application?</a></li><li><a href="#llm-versioning">How do you version models when an LLM in production is updated?</a></li><li><a href="#llm-rollback">How do you roll back to an earlier model quickly when something fails?</a></li></ul>
+<section id="llm-evaluation">
+<h2>How do you evaluate a fine-tuned LLM?</h2>
+<details><summary>Answer</summary>
+<p>Compare it with the base model and with a good prompt, on held-out examples of the real task. No single metric is enough, so combine several kinds:</p>
+<table>
+<thead>
+<tr>
+<th>What to measure</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task success with a clear answer</td>
+<td>Accuracy, F1, exact match, passing unit tests</td>
+</tr>
+<tr>
+<td>Text close to a reference</td>
+<td>ROUGE for summaries, BLEU for translation</td>
+</tr>
+<tr>
+<td>Language modeling</td>
+<td>Perplexity on held-out text</td>
+</tr>
+<tr>
+<td>Open answers</td>
+<td>Human ratings with a rubric, or an LLM as judge</td>
+</tr>
+<tr>
+<td>Truthfulness</td>
+<td>Are the claims supported by the source or by known facts?</td>
+</tr>
+<tr>
+<td>Instruction following</td>
+<td>Share of outputs that keep the format and the rules</td>
+</tr>
+<tr>
+<td>RAG systems</td>
+<td>Retrieval quality and answer quality, measured apart</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>Rates of toxic, biased or refused answers</td>
+</tr>
+<tr>
+<td>Operation</td>
+<td>Latency, cost per request, error rate</td>
+</tr>
+</tbody>
+</table>
+<p>Also run a general benchmark before and after, to see whether fine-tuning damaged other skills.</p>
+<p><strong>Example:</strong> A model fine-tuned to extract invoice fields is scored on 500 held-out invoices: F1 per field, the share of valid JSON, and latency. The base model with a five-example prompt is the baseline. If the fine-tuned model does not beat it, the prompt is the cheaper choice.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why not just report a public benchmark?&quot;</em> It measures general ability, not your task, and its questions may be in the training data. It is useful for checking that fine-tuning did not break general skills.</li>
+<li><em>&quot;What do you do after launch?&quot;</em> Run an A/B test on solved tickets, watch latency and cost, and review a random sample every week. Add the failures to the test set.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You fine-tuned a model for support replies. How do you know it is better?</p>
+<p><strong>Candidate:</strong> I set aside real tickets before training. Then I compare three systems on them: the base model with a good prompt, the fine-tuned model and the replies people wrote. Reviewers see the replies without knowing the source and rate correctness, completeness and tone.</p>
+<p><strong>Interviewer:</strong> That is slow. Can you automate it?</p>
+<p><strong>Candidate:</strong> Partly. A language model can judge pairs of replies with the same rubric. First I check how often it agrees with the human reviewers on a sample. If the agreement is close to that between two humans, I use it for daily runs and keep humans for the final decision.</p>
+<p><strong>Interviewer:</strong> What can go wrong with a model as judge?</p>
+<p><strong>Candidate:</strong> It can prefer the first answer it sees, longer answers, and text in its own style. I score each pair in both orders and look at length. It can also miss factual errors, so I check facts separately.</p>
+<p><strong>Interviewer:</strong> The new model wins 54 of 100 comparisons. Do you ship it?</p>
+<p><strong>Candidate:</strong> Not on that. With 100 comparisons, the 95% interval is roughly 44% to 64%, so it could be no better at all. I would collect more comparisons.</p>
+</details>
+<p><a href="../../#llm-evaluation">Mark done or take notes</a></p>
+</section>
+<section id="llm-deployment">
+<h2>How do you deploy an LLM efficiently in production?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-deployment">Mark done or take notes</a></p>
+</section>
+<section id="llm-monitoring">
+<h2>How do you monitor and maintain an LLM in production?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-monitoring">Mark done or take notes</a></p>
+</section>
+<section id="llm-ab-testing">
+<h2>How would you A/B test a new version of an LLM application?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-ab-testing">Mark done or take notes</a></p>
+</section>
+<section id="llm-versioning">
+<h2>How do you version models when an LLM in production is updated?</h2>
+<details><summary>Answer</summary>
+<p>Give each deployed combination one version: the weights or the exact model name of the provider, the tokenizer, the prompt and the sampling settings. Store its test results with it, and log the version with every answer, so that a complaint can be traced to it. The steps from test to full traffic are in <a href="../../llm-agents/architecture/#agent-arch-rollout">How do you version and roll out changes?</a></p>
+</details>
+<p><a href="../../#llm-versioning">Mark done or take notes</a></p>
+</section>
+<section id="llm-rollback">
+<h2>How do you roll back to an earlier model quickly when something fails?</h2>
+<details><summary>Answer</summary>
+<p>Keep the previous version deployed, or at least loaded on standby, and choose the active one by a setting that changes without a new build. Decide before the release which numbers trigger the switch, such as error rate, delay or failed checks, and practice it. Prompts and caches must go back together with the model, as explained in <a href="../../llm-agents/architecture/#agent-arch-rollout">How do you version and roll out changes?</a></p>
+</details>
+<p><a href="../../#llm-rollback">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language models, summarization and evaluation: NLP interview questions | AI interview prep</title>
+<meta name="description" content="5 NLP interview questions on Language models, summarization and evaluation, with answers and mock interviews: What is an n-gram language model? What does the Markov assumption mean for a bigram model?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/nlp/language-models-and-evaluation/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Language models, summarization and evaluation: NLP interview questions | AI interview prep">
+<meta property="og:description" content="5 NLP interview questions on Language models, summarization and evaluation, with answers and mock interviews: What is an n-gram language model? What does the Markov assumption mean for a bigram model?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/nlp/language-models-and-evaluation/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Language models, summarization and evaluation: NLP interview questions</h1>
+<ul class="toc"><li><a href="#nlp-ngram">What is an n-gram language model?</a></li><li><a href="#nlp-markov-assumption">What does the Markov assumption mean for a bigram model?</a></li><li><a href="#nlp-perplexity">What is perplexity?</a></li><li><a href="#nlp-summarization">Which approaches to text summarization are there?</a></li><li><a href="#nlp-evaluation">Which metrics fit which NLP task?</a></li></ul>
+<section id="nlp-ngram">
+<h2>What is an n-gram language model?</h2>
+<details><summary>Answer</summary>
+<p>An n-gram is a run of n tokens. An n-gram language model predicts the next word from the n - 1 words before it, using counts from a corpus.</p>
+<p><span class="tex" data-block="1">P(w_i \mid w_{i-1}) = \frac{\text{count}(w_{i-1}, w_i)}{\text{count}(w_{i-1})}</span></p>
+<p>That is the bigram case, n = 2.</p>
+<p><strong>Example:</strong> Take three sentences: &quot;the cat sat&quot;, &quot;the cat ran&quot; and &quot;the dog sat&quot;. &quot;The&quot; appears 3 times and &quot;the cat&quot; twice, so P(cat | the) = 2/3. P(sat | cat) = 1/2.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What if a pair never appeared in training?&quot;</em> Its probability is 0, which makes the whole sentence 0. Smoothing moves some probability to unseen pairs. Add-one is the simplest method and Kneser-Ney is much better.</li>
+<li><em>&quot;Why not use a large n?&quot;</em> The number of possible n-grams explodes and most never appear in the data. Backoff and interpolation fall back on shorter n-grams.</li>
+<li><em>&quot;Are they still used?&quot;</em> Yes, where speed and size matter: autocomplete, spelling correction and as features.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-ngram">Mark done or take notes</a></p>
+</section>
+<section id="nlp-markov-assumption">
+<h2>What does the Markov assumption mean for a bigram model?</h2>
+<details><summary>Answer</summary>
+<p>The Markov assumption says the next word depends only on a short recent history. In a bigram model that history is one word. The chain rule needs the full history for every word, which cannot be counted. The assumption replaces it with a product of simple pairs:</p>
+<p><span class="tex" data-block="1">P(w_1, \dots, w_n) \approx \prod_{i=1}^{n} P(w_i \mid w_{i-1})</span></p>
+<p>Here the first word follows a start symbol. The gain is a small, countable model. The cost is that all longer context is lost.</p>
+<p><strong>Example:</strong> In &quot;The keys to the cabinet are&quot;, the verb must agree with &quot;keys&quot;. A bigram model sees only &quot;cabinet&quot; and prefers &quot;is&quot;.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does a trigram fix it?&quot;</em> Only partly. It sees two words back, and the link here is longer than that.</li>
+<li><em>&quot;Do LLMs make a Markov assumption?&quot;</em> Formally, a model with a fixed context window does, but the window is thousands of tokens instead of one.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-markov-assumption">Mark done or take notes</a></p>
+</section>
+<section id="nlp-perplexity">
+<h2>What is perplexity?</h2>
+<details><summary>Answer</summary>
+<p>Perplexity measures how well a language model predicts text it has not seen. It is the exponential of the average negative log probability per token. Lower is better. Read it as the number of equally likely choices the model is torn between at each step.</p>
+<p><span class="tex" data-block="1">\text{PPL} = \exp\left(-\frac{1}{N}\sum_{i=1}^{N} \ln P(w_i \mid w_{&lt;i})\right)</span></p>
+<p><strong>Example:</strong> A model gives the four tokens of a text the probabilities 0.5, 0.25, 0.125 and 0.25. Their product is 1/256, so the perplexity is 256^(1/4) = 4. The model was as unsure as if it chose among 4 equal options each time.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What could make a perplexity score too good?&quot;</em> Test text that was in the training data. The model remembers it, and the perplexity drops for the wrong reason.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> What does it mean if a language model has a perplexity of 20?</p>
+<p><strong>Candidate:</strong> On average, the model is as unsure about the next token as if it had to pick among 20 equally likely ones. Lower is better, and 1 would be perfect prediction.</p>
+<p><strong>Interviewer:</strong> How does it relate to the training loss?</p>
+<p><strong>Candidate:</strong> It is the exponential of the cross-entropy loss per token. With natural logs, a loss of 3 is a perplexity of about 20. So they rank models the same way.</p>
+<p><strong>Interviewer:</strong> Model A has 20 and model B has 30. Is A better?</p>
+<p><strong>Candidate:</strong> Only if both were scored on the same text with the same tokenizer. If B uses longer tokens, each token is harder to guess and its perplexity rises, even if it models the text equally well. To compare them, I would normalize per word or per character.</p>
+<p><strong>Interviewer:</strong> Same tokenizer, same text. Is A the better chatbot now?</p>
+<p><strong>Candidate:</strong> Not necessarily. Perplexity measures prediction. It does not measure whether answers are true, helpful or safe. For that I would evaluate the actual task.</p>
+</details>
+<p><a href="../../#nlp-perplexity">Mark done or take notes</a></p>
+</section>
+<section id="nlp-summarization">
+<h2>Which approaches to text summarization are there?</h2>
+<details><summary>Answer</summary>
+<ul>
+<li><strong>Extractive:</strong> choose the most important sentences and copy them. Sentences are scored by word frequency, by TF-IDF, by a graph method such as TextRank, by topics from LSA or LDA, or by a trained model. It stays true to the source but can read badly.</li>
+<li><strong>Abstractive:</strong> write new sentences with a sequence-to-sequence model or an LLM. It reads well and can compress more, but it can state things the source does not say.</li>
+</ul>
+<p>A mix is common for long texts: extract the key passages, then rewrite them.</p>
+<p><strong>Example:</strong> Source: &quot;The update was planned for May. Testing found a security bug. The team moved the release to June.&quot; An extractive summary copies the last sentence. An abstractive one writes: &quot;A security bug delayed the update from May to June.&quot;</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you summarize a text longer than the model's limit?&quot;</em> Summarize the chunks and then summarize the summaries, or keep a running summary and update it chunk by chunk.</li>
+<li><em>&quot;What simple baseline do you use for news?&quot;</em> The first few sentences. News articles put the main facts first, so this is hard to beat.</li>
+<li><em>&quot;How do you check for invented facts?&quot;</em> Compare each claim in the summary with the source, by hand on a sample or with an entailment model.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-summarization">Mark done or take notes</a></p>
+</section>
+<section id="nlp-evaluation">
+<h2>Which metrics fit which NLP task?</h2>
+<details><summary>Answer</summary>
+<p>Start from what the output is used for, then choose a score that matches.</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Common scores</th>
+<th>What they miss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A label</td>
+<td>Precision, recall, F1 per class</td>
+<td>Which mistakes cost the most</td>
+</tr>
+<tr>
+<td>A ranked list</td>
+<td>Precision@k, recall@k, MRR, NDCG</td>
+<td>Relevant items nobody labeled</td>
+</tr>
+<tr>
+<td>Free text</td>
+<td>ROUGE, BLEU, ratings by people</td>
+<td>Overlap scores do not see meaning or false claims</td>
+</tr>
+<tr>
+<td>Next-token probabilities</td>
+<td>Perplexity</td>
+<td>Whether the text is useful or true</td>
+</tr>
+</tbody>
+</table>
+<p>Always score on data the model has not seen, and look through a sample of the mistakes. A single number does not say what to fix.</p>
+<p><strong>Example:</strong> A help center search is tested with two queries. Each has two relevant articles, and the search shows four results.</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Relevant results at</th>
+<th>Precision@4</th>
+<th>Recall@4</th>
+<th>Reciprocal rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;reset password&quot;</td>
+<td>3</td>
+<td>0.25</td>
+<td>0.5</td>
+<td>1/3</td>
+</tr>
+<tr>
+<td>&quot;change plan&quot;</td>
+<td>1 and 4</td>
+<td>0.5</td>
+<td>1.0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Mean reciprocal rank (MRR) is the average of the last column: (1/3 + 1) / 2 = 0.67.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Which metric suits a search system?&quot;</em> If users need one good result, mean reciprocal rank. If they must not miss anything, recall at k. If results have grades of relevance, NDCG.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Your model turns meeting transcripts into short summaries. How do you measure quality?</p>
+<p><strong>Candidate:</strong> In two layers. For every change I run ROUGE against summaries written by people, which takes seconds and catches big drops. Before a release, people check a sample: are the decisions all there, and is anything stated that nobody said?</p>
+<p><strong>Interviewer:</strong> Why ROUGE and not BLEU?</p>
+<p><strong>Candidate:</strong> They look at the overlap from opposite sides. ROUGE was built for summaries and asks how many of the reference's words were recovered. BLEU was built for translation and asks how many of the output's words are supported by the reference.</p>
+<p><strong>Interviewer:</strong> Show me with numbers.</p>
+<p><strong>Candidate:</strong> Say the reference is &quot;the train leaves at nine from platform two&quot; and the output is &quot;the train leaves at nine&quot;. All five output words are in the reference, so unigram precision is 1.0. Only five of the eight reference words were recovered, so recall is 0.625.</p>
+<p><strong>Interviewer:</strong> So BLEU rewards an output that leaves out the platform?</p>
+<p><strong>Candidate:</strong> Less than precision alone would. BLEU multiplies by a brevity penalty when the output is shorter than the reference. Here that factor is about 0.55.</p>
+<p><strong>Interviewer:</strong> Two good summaries can share few words. What then?</p>
+<p><strong>Candidate:</strong> Then I score against criteria, not against one text: coverage, correctness and clarity. People can do that, or an LLM can. Before I rely on an LLM, I measure how often it agrees with people on the same summaries.</p>
+</details>
+<p><a href="../../#nlp-evaluation">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

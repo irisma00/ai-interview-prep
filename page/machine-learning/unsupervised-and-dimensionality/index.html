@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsupervised learning and dimensionality reduction: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="8 machine learning interview questions on Unsupervised learning and dimensionality reduction, with answers and mock interviews: What is the curse of dimensionality, and how do you deal with it?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/unsupervised-and-dimensionality/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unsupervised learning and dimensionality reduction: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="8 machine learning interview questions on Unsupervised learning and dimensionality reduction, with answers and mock interviews: What is the curse of dimensionality, and how do you deal with it?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/unsupervised-and-dimensionality/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Unsupervised learning and dimensionality reduction: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-curse-of-dimensionality">What is the curse of dimensionality, and how do you deal with it?</a></li><li><a href="#ml-pca">How does principal component analysis (PCA) work?</a></li><li><a href="#ml-lda-vs-pca">How do LDA and PCA differ for dimensionality reduction?</a></li><li><a href="#ml-tsne">What is t-SNE?</a></li><li><a href="#ml-tsne-vs-pca">When do you use t-SNE, and when PCA?</a></li><li><a href="#ml-umap">What is UMAP?</a></li><li><a href="#ml-tsne-vs-umap">How do t-SNE and UMAP differ?</a></li><li><a href="#ml-autoencoder">What is an autoencoder, and what is it used for?</a></li></ul>
+<section id="ml-curse-of-dimensionality">
+<h2>What is the curse of dimensionality, and how do you deal with it?</h2>
+<details><summary>Answer</summary>
+<p>As the number of features grows, the space grows so fast that any fixed amount of data becomes sparse. Distances between points become similar, so &quot;nearest&quot; means less. Models also find more chance patterns to overfit.</p>
+<p>Ways to deal with it:</p>
+<ul>
+<li><strong>Select features:</strong> drop those that carry little signal.</li>
+<li><strong>Reduce dimensions:</strong> PCA, an autoencoder or pretrained embeddings.</li>
+<li><strong>Regularize:</strong> L1 or L2 penalties.</li>
+<li><strong>Use structure:</strong> convolutions for images, for example, need far fewer parameters.</li>
+<li><strong>Collect more data:</strong> this helps, but the need grows very fast with the number of dimensions.</li>
+</ul>
+<p><strong>Example:</strong> Points are spread evenly in a unit cube. To capture 1% of them in a smaller cube, its side must be 0.01 in one dimension and 0.63 in ten dimensions. The &quot;local&quot; neighborhood covers most of each axis.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Which models suffer most?&quot;</em> Those based on distance, such as k-nearest neighbors, k-means and kernel methods.</li>
+<li><em>&quot;Then why do 768-dimensional embeddings work?&quot;</em> Real data lies near a much lower-dimensional surface inside that space, and training places similar items close together.</li>
+</ul>
+</details>
+<p><a href="../../#ml-curse-of-dimensionality">Mark done or take notes</a></p>
+</section>
+<section id="ml-pca">
+<h2>How does principal component analysis (PCA) work?</h2>
+<details><summary>Answer</summary>
+<p>PCA finds new axes for the data. The first axis points where the data varies most. Each next axis is at a right angle to the earlier ones and takes the most variance that is left. Keeping the first few axes gives a smaller dataset that loses the least variance of any linear projection of that size.</p>
+<ol>
+<li>Center each feature, and scale it if the units differ.</li>
+<li>Compute the covariance matrix.</li>
+<li>Find its eigenvectors, which are the axes. Each eigenvalue is the variance along its axis.</li>
+<li>Keep the top k axes and project the data on them.</li>
+</ol>
+<p><strong>Example:</strong> Two features have variances 2 and 1 and covariance 1.2. The eigenvalues are 2.8 and 0.2, so the first component alone keeps 2.8 / 3.0 = 93% of the variance.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Explain PCA to me.</p>
+<p><strong>Candidate:</strong> It rotates the data to new axes, ordered by how much the data varies along them. I keep the first few axes and drop the rest, so I have fewer columns and most of the variation.</p>
+<p><strong>Interviewer:</strong> How do you choose the number of components?</p>
+<p><strong>Candidate:</strong> I plot the cumulative explained variance and take enough for, say, 95%. If PCA feeds a model, I choose the number by validation score.</p>
+<p><strong>Interviewer:</strong> Do you scale first?</p>
+<p><strong>Candidate:</strong> Yes, if the units differ. Otherwise a feature measured in grams gets 1,000 times the numbers it has in kilograms, and it takes over the first component.</p>
+<p><strong>Interviewer:</strong> When does PCA fail?</p>
+<p><strong>Candidate:</strong> When the structure is not linear, such as points on a spiral. It also ignores labels, so a direction with little variance can be dropped even if it separates the classes. And each component mixes all features, so it is harder to explain.</p>
+</details>
+<p><a href="../../#ml-pca">Mark done or take notes</a></p>
+</section>
+<section id="ml-lda-vs-pca">
+<h2>How do LDA and PCA differ for dimensionality reduction?</h2>
+<details><summary>Answer</summary>
+<p>PCA is unsupervised: it keeps the directions with the most variance. Linear discriminant analysis (LDA) is supervised: it uses the labels and keeps the directions that best separate the classes. LDA looks for class means that are far apart compared with the spread inside each class.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PCA</th>
+<th>LDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uses labels</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Goal</td>
+<td>Keep variance</td>
+<td>Separate classes</td>
+</tr>
+<tr>
+<td>Max components</td>
+<td>Up to the number of features</td>
+<td>At most number of classes - 1</td>
+</tr>
+<tr>
+<td>Assumes</td>
+<td>Linear structure</td>
+<td>Roughly normal classes with a shared covariance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Two long, thin, parallel clusters lie side by side. PCA picks the long direction, where the classes overlap completely. LDA picks the short direction between them, where they separate.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;When would PCA beat LDA before a classifier?&quot;</em> When there are few labeled examples per class. The class statistics LDA needs are then unreliable.</li>
+<li><em>&quot;Is this the same LDA as in topic modeling?&quot;</em> No. That one is latent Dirichlet allocation, a model of topics in documents.</li>
+</ul>
+</details>
+<p><a href="../../#ml-lda-vs-pca">Mark done or take notes</a></p>
+</section>
+<section id="ml-tsne">
+<h2>What is t-SNE?</h2>
+<details><summary>Answer</summary>
+<p>t-SNE is a non-linear method that draws high-dimensional data in 2 or 3 dimensions. It turns distances into probabilities that two points are neighbors, in the original space and on the map. Then it moves the map points by gradient descent until the two sets of probabilities match (it minimizes the KL divergence). It keeps neighbors together and is used to look at data.</p>
+<p><strong>Example:</strong> Run on images of handwritten digits, t-SNE usually shows about ten separate islands, one for most digits, without seeing any label.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is perplexity?&quot;</em> Roughly the number of neighbors each point pays attention to. Common values are 5 to 50, and it is wise to look at several.</li>
+<li><em>&quot;What can you not read from the plot?&quot;</em> Cluster sizes and the distances between clusters. Both can be artifacts of the method, and random noise can even look clustered.</li>
+<li><em>&quot;Why a t-distribution on the map?&quot;</em> Its heavy tails let points that are moderately far apart sit further away on the map, which avoids crowding in the middle.</li>
+</ul>
+</details>
+<p><a href="../../#ml-tsne">Mark done or take notes</a></p>
+</section>
+<section id="ml-tsne-vs-pca">
+<h2>When do you use t-SNE, and when PCA?</h2>
+<details><summary>Answer</summary>
+<p>Use PCA to compress data, remove noise or build features. Use t-SNE to look for clusters in a plot. PCA is a fixed linear projection that you can apply to new data. t-SNE only places the points it was given.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PCA</th>
+<th>t-SNE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type</td>
+<td>Linear</td>
+<td>Non-linear</td>
+</tr>
+<tr>
+<td>Keeps</td>
+<td>Overall variance</td>
+<td>Local neighborhoods</td>
+</tr>
+<tr>
+<td>Same result every run</td>
+<td>Yes, up to sign</td>
+<td>No, depends on the seed and settings</td>
+</tr>
+<tr>
+<td>New points</td>
+<td>Project them directly</td>
+<td>Standard version cannot</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Fast</td>
+<td>Slow on large data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> For 50,000 vectors with 1,000 features, a common recipe is PCA down to 50 dimensions, then t-SNE down to 2 for the plot.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Would you train a classifier on t-SNE output?&quot;</em> No. It has no standard way to map new points, and it distorts distances.</li>
+<li><em>&quot;Why run PCA first?&quot;</em> It removes noise and makes the neighbor search much faster.</li>
+</ul>
+</details>
+<p><a href="../../#ml-tsne-vs-pca">Mark done or take notes</a></p>
+</section>
+<section id="ml-umap">
+<h2>What is UMAP?</h2>
+<details><summary>Answer</summary>
+<p>UMAP is a non-linear dimensionality reduction method. It builds a weighted graph that connects each point to its nearest neighbors. Then it finds a low-dimensional layout whose graph is as similar as possible, by minimizing a cross-entropy between the two graphs. See the <a href="https://arxiv.org/abs/1802.03426">UMAP paper</a>.</p>
+<p>Two settings matter most:</p>
+<ul>
+<li><code>n_neighbors</code>: small values show fine detail, large values show broader structure.</li>
+<li><code>min_dist</code>: how tightly points may be packed on the map.</li>
+</ul>
+<p><strong>Example:</strong> For a map of 100,000 document embeddings, <code>n_neighbors=5</code> breaks the data into many small groups, while <code>n_neighbors=100</code> shows a few broad themes.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is UMAP only for plots?&quot;</em> No. It can also reduce to 10 or 50 dimensions before clustering. Check that the clusters hold up in the original space.</li>
+<li><em>&quot;Can it use labels?&quot;</em> Yes, it has a supervised mode that pulls points with the same label together.</li>
+</ul>
+</details>
+<p><a href="../../#ml-umap">Mark done or take notes</a></p>
+</section>
+<section id="ml-tsne-vs-umap">
+<h2>How do t-SNE and UMAP differ?</h2>
+<details><summary>Answer</summary>
+<p>Both keep neighbors together and are mostly used for plots. UMAP is usually faster on large data, can place new points on an existing map, and handles more than 3 output dimensions well.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>t-SNE</th>
+<th>UMAP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compares</td>
+<td>Neighbor probabilities, with KL divergence</td>
+<td>Neighbor graphs, with cross-entropy</td>
+</tr>
+<tr>
+<td>Main setting</td>
+<td>Perplexity</td>
+<td><code>n_neighbors</code> and <code>min_dist</code></td>
+</tr>
+<tr>
+<td>Usual start</td>
+<td>Random or PCA</td>
+<td>Spectral layout of the graph</td>
+</tr>
+<tr>
+<td>New points</td>
+<td>Not in the standard version</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A dashboard adds new documents every day to the same map. UMAP can fit once and transform the new ones. Standard t-SNE must be run again, and the whole map moves.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does UMAP keep global structure better?&quot;</em> It is often said to, but much of the difference comes from the starting layout. t-SNE started from PCA also keeps more of the global structure.</li>
+<li><em>&quot;Can you trust distances between clusters in UMAP?&quot;</em> No. The same warning applies as for t-SNE.</li>
+</ul>
+</details>
+<p><a href="../../#ml-tsne-vs-umap">Mark done or take notes</a></p>
+</section>
+<section id="ml-autoencoder">
+<h2>What is an autoencoder, and what is it used for?</h2>
+<details><summary>Answer</summary>
+<p>An autoencoder is a neural network trained to output its own input. An encoder squeezes the input into a small code, and a decoder rebuilds the input from that code. Because the code is small, the network must keep what matters most.</p>
+<p>Uses:</p>
+<ul>
+<li>Dimensionality reduction that is not limited to linear structure.</li>
+<li>Removing noise: train with noisy input and clean output.</li>
+<li>Finding anomalies: unusual inputs are rebuilt badly.</li>
+<li>Pretraining an encoder when labels are scarce.</li>
+</ul>
+<p><strong>Example:</strong> An autoencoder is trained on images of good machine parts. A cracked part gives a high reconstruction error, so it is flagged.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How is it related to PCA?&quot;</em> A linear autoencoder with squared error learns the same subspace as PCA. Non-linear layers let it follow curved structure.</li>
+<li><em>&quot;What is a variational autoencoder?&quot;</em> Its encoder outputs a distribution, and training keeps that distribution close to a standard normal. You can then sample a code and decode it into new data.</li>
+<li><em>&quot;What if the code is as large as the input?&quot;</em> The network can copy the input and learn nothing useful. A sparsity penalty or added noise prevents this.</li>
+</ul>
+</details>
+<p><a href="../../#ml-autoencoder">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

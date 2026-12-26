@@ -53,4 +53,4 @@ python tools/build_index.py
 python tools/build_page.py
 ```
 
-The last two rebuild the index and the page data, and report broken ids and links. Commit what they change.
+The last two rebuild the index, the page data and the group pages, and report broken ids and links. Commit what they change.

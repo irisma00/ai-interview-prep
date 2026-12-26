@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two pointers: coding interview questions | AI interview prep</title>
+<meta name="description" content="5 coding interview questions on Two pointers, with answers and mock interviews: 5. Longest Palindromic Substring. 11. Container With Most Water. 15. 3Sum. 26. Remove Duplicates from Sorted Array.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/two-pointers/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two pointers: coding interview questions | AI interview prep">
+<meta property="og:description" content="5 coding interview questions on Two pointers, with answers and mock interviews: 5. Longest Palindromic Substring. 11. Container With Most Water. 15. 3Sum. 26. Remove Duplicates from Sorted Array.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/two-pointers/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Two pointers: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-5">5. Longest Palindromic Substring</a></li><li><a href="#lc-11">11. Container With Most Water</a></li><li><a href="#lc-15">15. 3Sum</a></li><li><a href="#lc-26">26. Remove Duplicates from Sorted Array</a></li><li><a href="#lc-88">88. Merge Sorted Array</a></li></ul>
+<section id="lc-5">
+<h2>5. Longest Palindromic Substring <small>Medium</small></h2>
+<p>Given a string, return its longest contiguous part that reads the same in both directions. If several have the same length, any of them is fine. <a href="https://leetcode.com/problems/longest-palindromic-substring/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>&quot;xnoony&quot;</code> gives <code>&quot;noon&quot;</code>, and <code>&quot;xracecary&quot;</code> gives <code>&quot;racecar&quot;</code>.</p>
+<p>Limits: 1 to 1000 letters and digits.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contiguous part, or may I skip characters?</td>
+<td>Contiguous. The version with skips is a different problem with a different solution.</td>
+</tr>
+<tr>
+<td>Are upper and lower case different?</td>
+<td>Yes here.</td>
+</tr>
+<tr>
+<td>Return the text, its length, or its position?</td>
+<td>The text.</td>
+</tr>
+<tr>
+<td>How long can the input be?</td>
+<td>1000 characters, so O(n²) is about a million steps and fine. O(n³) is too slow.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Remove the first and last character of a palindrome, and a palindrome remains. So every palindrome grows from its <strong>center</strong>, one layer at a time.</p>
+<p>A string of length n has 2n - 1 centers:</p>
+<ul>
+<li>n characters, for odd lengths such as <code>&quot;level&quot;</code>,</li>
+<li>n - 1 gaps between characters, for even lengths such as <code>&quot;noon&quot;</code>.</li>
+</ul>
+<p>Start at each center and expand while both ends match.</p>
+<h3>Approaches</h3>
+<p>Code: <code>longest_palindromic_substring.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>longest_palindrome_brute</code></td>
+<td>Check every substring, longest first</td>
+<td>O(n³)</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td><code>longest_palindrome_dp</code></td>
+<td><code>s[i..j]</code> is a palindrome if its ends match and its inside is one</td>
+<td>O(n²)</td>
+<td>O(n²)</td>
+</tr>
+<tr>
+<td><code>longest_palindrome</code></td>
+<td>Expand around each center</td>
+<td>O(n²)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>longest_palindrome_manacher</code></td>
+<td>Reuse mirrored results inside a known palindrome</td>
+<td>O(n)</td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Expand around the center</strong> has the same time bound as the table, needs no table, and stops early on most strings.</p>
+<p><strong>Manacher's algorithm</strong> in short:</p>
+<ol>
+<li>Put <code>#</code> between all characters and at both ends. Every palindrome in the new string has odd length. <code>&quot;noon&quot;</code> becomes <code>&quot;#n#o#o#n#&quot;</code>.</li>
+<li>Store a radius for each position. This radius equals the length of the palindrome in the original string.</li>
+<li>Remember the palindrome that reaches farthest to the right. A position inside it has a mirror position on the left. Start with <code>min(right - i, radius[mirror])</code> and expand only from there.</li>
+<li>Each successful comparison after that start moves the right border forward, and the border never moves back. So the total work is O(n).</li>
+</ol>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Forgetting even lengths.</strong> Expanding only from characters misses <code>&quot;noon&quot;</code>.</li>
+<li><strong>Off by one after expanding.</strong> The loop ends one step too far on both sides, so the palindrome is <code>s[left + 1:right]</code>.</li>
+<li><strong>Comparing before checking bounds.</strong> In Python, <code>s[-1]</code> is the last character and raises no error.</li>
+<li><strong>Wrong fill order in the table.</strong> Cell (i, j) needs cell (i + 1, j - 1), so <code>i</code> must go downwards.</li>
+<li><strong>Missing cap in Manacher.</strong> Without <code>right - i</code>, the mirrored radius can claim characters that were never compared.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Given a string, return the longest palindromic substring.</p>
+<p><strong>Candidate:</strong> A substring is contiguous, so I may not skip characters?</p>
+<p><strong>Interviewer:</strong> Correct.</p>
+<p><strong>Candidate:</strong> For <code>&quot;xnoony&quot;</code> I would return <code>&quot;noon&quot;</code>. Is the comparison case-sensitive?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> If there are several of the same length, may I return any of them? And do you want the text itself?</p>
+<p><strong>Interviewer:</strong> Any of them, as text.</p>
+<p><strong>Candidate:</strong> What are the limits?</p>
+<p><strong>Interviewer:</strong> Between 1 and 1000 characters, only letters and digits.</p>
+<p><strong>Candidate:</strong> Then O(n²) is about a million steps, which is fine. O(n³) is more than a hundred million, which is risky in Python.</p>
+<p><strong>Interviewer:</strong> What is your first idea?</p>
+<p><strong>Candidate:</strong> The brute force checks every substring. There are O(n²) of them, and each check costs O(n), so it is O(n³). It repeats work. If I already know that <code>&quot;oo&quot;</code> is a palindrome, then <code>&quot;noon&quot;</code> only needs one more comparison, of its two ends.</p>
+<p><strong>Interviewer:</strong> How can you use that?</p>
+<p><strong>Candidate:</strong> One way is a table. The part from i to j is a palindrome if its two ends match and the part from i + 1 to j - 1 is a palindrome. That is O(n²) time, but also O(n²) memory.</p>
+<p>A simpler way is to start from the center. Every palindrome has one: a character for odd lengths, or the gap between two characters for even lengths. That gives 2n - 1 centers. From each one I expand while both ends match. It is also O(n²) in the worst case, with O(1) extra memory.</p>
+<p><strong>Interviewer:</strong> Why do you need the gaps?</p>
+<p><strong>Candidate:</strong> <code>&quot;noon&quot;</code> has no middle character. If I only started from characters, I would never find it.</p>
+<p><strong>Interviewer:</strong> Fine, code it.</p>
+<p><strong>Candidate:</strong> I write a helper that expands from a pair of positions and returns the range of the palindrome.</p>
+<pre><code class="language-python">def longest_palindrome(s):
+    def expand(left, right):
+        while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+            left -= 1
+            right += 1
+        return left + 1, right  # the loop went one step too far on both sides
+
+    start, end = 0, 0
+    for i in range(len(s)):
+        # odd, then even length
+        for left, right in (expand(i, i), expand(i, i + 1)):
+            if right - left &gt; end - start:
+                start, end = left, right
+    return s[start:end]
+</code></pre>
+<p>When the loop stops, both positions are one step outside the palindrome. So it starts at <code>left + 1</code> and ends before <code>right</code>, which fits Python slices.</p>
+<p><strong>Interviewer:</strong> Why do you check the bounds first in the while condition?</p>
+<p><strong>Candidate:</strong> With <code>left = -1</code>, <code>s[left]</code> would read the last character and raise no error. The check on the left side stops that.</p>
+<p><strong>Interviewer:</strong> Walk through <code>&quot;xnoony&quot;</code>.</p>
+<p><strong>Candidate:</strong> The positions are x 0, n 1, o 2, o 3, n 4, y 5.</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th>odd center</th>
+<th>even center</th>
+<th>best</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>&quot;x&quot;</code></td>
+<td>x and n differ, empty</td>
+<td><code>&quot;x&quot;</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>&quot;n&quot;</code></td>
+<td>n and o differ, empty</td>
+<td><code>&quot;x&quot;</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>&quot;o&quot;</code></td>
+<td>o and o match, n and n match, x and y differ: <code>&quot;noon&quot;</code></td>
+<td><code>&quot;noon&quot;</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>&quot;o&quot;</code></td>
+<td>o and n differ, empty</td>
+<td><code>&quot;noon&quot;</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>&quot;n&quot;</code></td>
+<td>n and y differ, empty</td>
+<td><code>&quot;noon&quot;</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>&quot;y&quot;</code></td>
+<td>out of range, empty</td>
+<td><code>&quot;noon&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<p>At i = 2 the even call returns the range 1 to 5, so <code>s[1:5]</code> is <code>&quot;noon&quot;</code>. Shorter or equal results do not replace it, because the comparison is strict.</p>
+<p><strong>Interviewer:</strong> Other tests?</p>
+<p><strong>Candidate:</strong> A single character returns itself. <code>&quot;aaaa&quot;</code> returns the whole string and is the slowest kind of input. <code>&quot;abba&quot;</code> tests a palindrome over the whole string. <code>&quot;xyabcba&quot;</code> tests one at the end, where the bounds check stops the loop.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> There are 2n - 1 centers, and each expansion is at most O(n), so O(n²) time. The extra space is O(1), apart from the returned string. Most strings are faster, because expansions stop early.</p>
+<p><strong>Interviewer:</strong> Can you beat O(n²)?</p>
+<p><strong>Candidate:</strong> Yes, with Manacher's algorithm in O(n). I put a separator such as <code>#</code> between all characters and at both ends. The input has only letters and digits, so <code>#</code> is safe. Now every palindrome has odd length.</p>
+<p>Then I go from left to right and store a radius for each position. I remember the palindrome that reaches farthest to the right. If my position is inside it, the mirror position on the left already has a radius. By symmetry I can start with that radius, but at most up to the right border, because beyond it nothing has been compared. I expand only past that point.</p>
+<p><strong>Interviewer:</strong> Why is that linear?</p>
+<p><strong>Candidate:</strong> Each successful comparison moves the right border forward, and the border never goes back. Each position has at most one failed comparison. So the total is O(n). For 1000 characters I would still use the simple version. For a million characters I would use Manacher.</p>
+<p><strong>Interviewer:</strong> Is there anything between O(n²) and O(n)?</p>
+<p><strong>Candidate:</strong> Yes, O(n log n). If there is a palindrome of length L, there is one of length L - 2, because I can cut both ends. So I can binary search on the length, separately for odd and even lengths, because <code>&quot;aba&quot;</code> has a palindrome of length 3 but none of length 2. To test one length, I compare hashes of each window in the string and in the reversed string. Hashes can collide, so Manacher is better if the answer must be certain.</p>
+<p><strong>Interviewer:</strong> What if I want the number of palindromic substrings?</p>
+<p><strong>Candidate:</strong> The same centers. Each successful step is one more palindrome, so I count steps and do not track the longest.</p>
+<pre><code class="language-python">def count_palindromes(s):
+    count = 0
+    for i in range(len(s)):
+        for left, right in ((i, i), (i, i + 1)):
+            while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+                count += 1
+                left -= 1
+                right += 1
+    return count
+</code></pre>
+<p>For <code>&quot;noon&quot;</code> this gives 6: four single letters, <code>&quot;oo&quot;</code>, and <code>&quot;noon&quot;</code>.</p>
+<p><strong>Interviewer:</strong> And the longest palindromic subsequence, where characters may be skipped?</p>
+<p><strong>Candidate:</strong> Centers no longer help. I would fill a table over ranges. If the two ends match, the result is the inner range plus 2. Otherwise it is the larger result of dropping the left or the right end. That is O(n²) time, and the space can be reduced to O(n) by keeping only the last rows.</p>
+<p><strong>Interviewer:</strong> Thank you, that was clear.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Longest Palindromic Substring:
+https://leetcode.com/problems/longest-palindromic-substring/&quot;&quot;&quot;
+
+
+def longest_palindrome_brute(s):
+    &quot;&quot;&quot;Check every substring, longest first. O(n^3) time.&quot;&quot;&quot;
+    for length in range(len(s), 0, -1):
+        for start in range(len(s) - length + 1):
+            piece = s[start:start + length]
+            if piece == piece[::-1]:
+                return piece
+    return &quot;&quot;
+
+
+def longest_palindrome_dp(s):
+    &quot;&quot;&quot;s[i..j] is a palindrome if its ends match and its inside is one.
+    O(n^2) time, O(n^2) space.&quot;&quot;&quot;
+    n = len(s)
+    is_pal = [[False] * n for _ in range(n)]
+    start, best = 0, 0
+    for i in range(n - 1, -1, -1):  # row i needs row i + 1
+        for j in range(i, n):
+            if s[i] == s[j] and (j - i &lt; 2 or is_pal[i + 1][j - 1]):
+                is_pal[i][j] = True
+                if j - i + 1 &gt; best:
+                    start, best = i, j - i + 1
+    return s[start:start + best]
+
+
+def longest_palindrome(s):
+    &quot;&quot;&quot;Expand around each of the 2n - 1 centers.
+    O(n^2) time, O(1) extra space.&quot;&quot;&quot;
+    def expand(left, right):
+        while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+            left -= 1
+            right += 1
+        return left + 1, right  # the loop went one step too far on both sides
+
+    start, end = 0, 0
+    for i in range(len(s)):
+        # odd, then even length
+        for left, right in (expand(i, i), expand(i, i + 1)):
+            if right - left &gt; end - start:
+                start, end = left, right
+    return s[start:end]
+
+
+def longest_palindrome_manacher(s):
+    &quot;&quot;&quot;Manacher: reuse the mirrored radius inside the current palindrome.
+    O(n) time, O(n) space.&quot;&quot;&quot;
+    t = &quot;#&quot; + &quot;#&quot;.join(s) + &quot;#&quot;
+    radius = [0] * len(t)
+    center = right = 0
+    for i in range(len(t)):
+        if i &lt; right:
+            radius[i] = min(right - i, radius[2 * center - i])
+        while (i - radius[i] - 1 &gt;= 0 and i + radius[i] + 1 &lt; len(t)
+               and t[i - radius[i] - 1] == t[i + radius[i] + 1]):
+            radius[i] += 1
+        if i + radius[i] &gt; right:
+            center, right = i, i + radius[i]
+    length, middle = max((r, i) for i, r in enumerate(radius))
+    start = (middle - length) // 2
+    return s[start:start + length]
+</code></pre></details>
+<p><a href="../../#lc-5">Mark done or take notes</a></p>
+</section>
+<section id="lc-11">
+<h2>11. Container With Most Water <small>Medium</small></h2>
+<p>Each number in a list is the height of a vertical line at that position. Choose two lines. The water between them has the width of their distance and the height of the shorter line. Return the largest area. <a href="https://leetcode.com/problems/container-with-most-water/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[3, 9, 4, 7, 2, 8, 5]</code> gives 32. The lines with heights 9 (position 1) and 8 (position 5) are 4 apart, so the area is 4 × 8.</p>
+<p>Limits: 2 to 10⁵ lines, heights from 0 to 10⁴.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Do the lines in between block the water?</td>
+<td>No. If they did, it would be a different problem (trapping rain water).</td>
+</tr>
+<tr>
+<td>Is the width the difference of the positions?</td>
+<td>Yes, <code>right - left</code>, without + 1.</td>
+</tr>
+<tr>
+<td>Can a height be 0?</td>
+<td>Yes, the area is then 0.</td>
+</tr>
+<tr>
+<td>Return the area or the two positions?</td>
+<td>The area.</td>
+</tr>
+</tbody>
+</table>
+<p>With 10⁵ lines there are about 5 × 10⁹ pairs, so a check of all pairs is too slow. The largest possible area is below 10⁹ and fits in 32 bits.</p>
+<h3>Key idea</h3>
+<p>Start with the widest container and move the <strong>shorter</strong> line inward.</p>
+<p>This is safe. Say the left line is the shorter one. Every other container that uses it is narrower, and its height is still at most the left line. So none of them can be better than the current one, and the left line can be dropped.</p>
+<p>Moving the taller line cannot help: the width shrinks, and the short line still limits the height.</p>
+<h3>Approaches</h3>
+<p>Code: <code>container_with_most_water.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_area_brute</code></td>
+<td>Try every pair</td>
+<td>O(n²)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>max_area</code></td>
+<td>Two pointers, always move the shorter line</td>
+<td>O(n)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p>A solution in between: go through the lines from tallest to shortest and remember the smallest and largest position so far. Each new line is the shorter side, so its best partner is the farthest position. This costs O(n log n) time and O(n) space.</p>
+<p><strong>Proof that the best pair is never skipped.</strong> Let (i, j) be a best pair. Look at the first moment when a pointer is about to leave i or j. Say it is the left pointer at i, while the right pointer is at some r ≥ j. The left pointer moves only if its line is the shorter one. So the current area is (r - i) × height[i]. This is at least (j - i) × min(height[i], height[j]), which is the best area, and it has just been recorded. The other side is symmetric.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Moving the taller line.</strong> The area can never grow that way, and the best pair can be lost.</li>
+<li><strong>Using the taller height.</strong> Water runs over the shorter line, so take <code>min</code>.</li>
+<li><strong>Using <code>right - left + 1</code>.</strong> The lines are positions, not cells.</li>
+<li><strong>Mixing it up with trapping rain water.</strong> There, the bars in between matter.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>How do you return the positions too?</strong> Store <code>left</code> and <code>right</code> whenever the best area improves.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You get a list of heights. Each one is a vertical line at its position. Choose two lines so that the container between them holds the most water, and return that amount.</p>
+<p><strong>Candidate:</strong> The amount is the distance between the two lines times the height of the shorter one. For <code>[3, 9, 4, 7, 2, 8, 5]</code>, lines 9 and 8 are 4 apart, so they hold 4 times 8, which is 32. Is that how you mean it?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Do the lines between the two block the water?</p>
+<p><strong>Interviewer:</strong> No, ignore them.</p>
+<p><strong>Candidate:</strong> Can heights be zero, and are there always at least two lines?</p>
+<p><strong>Interviewer:</strong> Heights go from 0 to 10,000. There are between 2 and 100,000 lines.</p>
+<p><strong>Candidate:</strong> Do you want only the area, not the positions?</p>
+<p><strong>Interviewer:</strong> Only the area.</p>
+<p><strong>Candidate:</strong> The area is at most about 10⁴ times 10⁵, so 10⁹, which fits in a 32-bit integer.</p>
+<p>The brute force checks every pair. That is O(n²) time and O(1) space. With 100,000 lines there are about five billion pairs, so it is too slow.</p>
+<p><strong>Interviewer:</strong> What can you do better?</p>
+<p><strong>Candidate:</strong> The shorter line limits the height. I start with the widest container, the first and the last line. Say the left one is shorter. Any other container with that left line is narrower, and it cannot be higher than the left line. So it cannot beat what I just measured. I can drop the left line and move the left pointer inward. If the right one is shorter, I move the right pointer. Each step removes one line, so it is O(n) time and O(1) space.</p>
+<p><strong>Interviewer:</strong> Why not move the taller line?</p>
+<p><strong>Candidate:</strong> The width gets smaller, and the height is still limited by the short line. So the area cannot grow. The only chance for a larger area is to replace the shorter line.</p>
+<p><strong>Interviewer:</strong> What if both are equal?</p>
+<p><strong>Candidate:</strong> Then the argument works for both lines, so I may move either one. I will move the right one.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def max_area(height):
+    left, right = 0, len(height) - 1
+    best = 0
+    while left &lt; right:
+        best = max(best, (right - left) * min(height[left], height[right]))
+        if height[left] &lt; height[right]:
+            left += 1
+        else:
+            right -= 1
+    return best
+</code></pre>
+<p><strong>Interviewer:</strong> Trace your example.</p>
+<p><strong>Candidate:</strong> <code>[3, 9, 4, 7, 2, 8, 5]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>left (height)</th>
+<th>right (height)</th>
+<th>area</th>
+<th>best</th>
+<th>move</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (3)</td>
+<td>6 (5)</td>
+<td>6 × 3 = 18</td>
+<td>18</td>
+<td>left</td>
+</tr>
+<tr>
+<td>1 (9)</td>
+<td>6 (5)</td>
+<td>5 × 5 = 25</td>
+<td>25</td>
+<td>right</td>
+</tr>
+<tr>
+<td>1 (9)</td>
+<td>5 (8)</td>
+<td>4 × 8 = 32</td>
+<td>32</td>
+<td>right</td>
+</tr>
+<tr>
+<td>1 (9)</td>
+<td>4 (2)</td>
+<td>3 × 2 = 6</td>
+<td>32</td>
+<td>right</td>
+</tr>
+<tr>
+<td>1 (9)</td>
+<td>3 (7)</td>
+<td>2 × 7 = 14</td>
+<td>32</td>
+<td>right</td>
+</tr>
+<tr>
+<td>1 (9)</td>
+<td>2 (4)</td>
+<td>1 × 4 = 4</td>
+<td>32</td>
+<td>right, pointers meet</td>
+</tr>
+</tbody>
+</table>
+<p>The answer is 32, after 6 steps. There are 21 pairs.</p>
+<p><strong>Interviewer:</strong> What would you test?</p>
+<p><strong>Candidate:</strong> Two lines, the smallest input. A line of height 0, like <code>[0, 5]</code>, which gives 0. Equal heights, <code>[4, 4, 4, 4]</code>, which gives 3 × 4 = 12. Rising and falling heights, where one pointer does all the moves. And I would compare with the brute force on random small lists.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> Each step moves one pointer, so there are n - 1 steps. O(n) time, O(1) space.</p>
+<p><strong>Interviewer:</strong> Can you give a more formal proof?</p>
+<p><strong>Candidate:</strong> Take a best pair (i, j). At the start the pointers are at or outside of it. Look at the first moment when a pointer is about to leave i or j. Say the left pointer is at i, and the right pointer is at some r that is j or larger. The left pointer only moves if its line is not taller than the right one. So the current area is r minus i, times the height of i. The width is at least j minus i, and the height of i is at least the minimum of the two heights in the best pair. So the current area is at least the best area, and I have recorded it. The other side works the same way.</p>
+<p><strong>Interviewer:</strong> Could you skip more lines?</p>
+<p><strong>Candidate:</strong> Yes. If I just measured a container with water height h, every inner line with height at most h can be skipped, because the width only shrinks.</p>
+<pre><code class="language-python">def max_area_skip(height):
+    left, right = 0, len(height) - 1
+    best = 0
+    while left &lt; right:
+        level = min(height[left], height[right])
+        best = max(best, (right - left) * level)
+        while left &lt; right and height[left] &lt;= level:
+            left += 1
+        while left &lt; right and height[right] &lt;= level:
+            right -= 1
+    return best
+</code></pre>
+<p>It is still O(n), but it computes fewer areas.</p>
+<p><strong>Interviewer:</strong> What if the lines in between did block the water?</p>
+<p><strong>Candidate:</strong> Then it is the trapping rain water problem. The water above a position is the smaller one of the highest bar to its left and the highest bar to its right, minus the height at that position. I can compute this with two pointers and two running maxima, always moving the side with the smaller maximum. That is also O(n) time and O(1) space.</p>
+<p><strong>Interviewer:</strong> Great, that is all.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Container With Most Water:
+https://leetcode.com/problems/container-with-most-water/&quot;&quot;&quot;
+
+
+def max_area_brute(height):
+    &quot;&quot;&quot;Try every pair of lines. O(n^2) time, O(1) space.&quot;&quot;&quot;
+    best = 0
+    for i in range(len(height)):
+        for j in range(i + 1, len(height)):
+            best = max(best, (j - i) * min(height[i], height[j]))
+    return best
+
+
+def max_area(height):
+    &quot;&quot;&quot;Start wide and always move the shorter line. O(n) time, O(1) space.&quot;&quot;&quot;
+    left, right = 0, len(height) - 1
+    best = 0
+    while left &lt; right:
+        best = max(best, (right - left) * min(height[left], height[right]))
+        if height[left] &lt; height[right]:
+            left += 1
+        else:
+            right -= 1
+    return best
+</code></pre></details>
+<p><a href="../../#lc-11">Mark done or take notes</a></p>
+</section>
+<section id="lc-15">
+<h2>15. 3Sum <small>Medium</small></h2>
+<p>Find all unique triplets in an array that add up to zero. <a href="https://leetcode.com/problems/3sum/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-15">Mark done or take notes</a></p>
+</section>
+<section id="lc-26">
+<h2>26. Remove Duplicates from Sorted Array <small>Easy</small></h2>
+<p>Keep one copy of each value of a sorted array, in place, and return how many are left. <a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-26">Mark done or take notes</a></p>
+</section>
+<section id="lc-88">
+<h2>88. Merge Sorted Array <small>Easy</small></h2>
+<p>Merge a sorted array into another one that has spare room at its end. <a href="https://leetcode.com/problems/merge-sorted-array/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-88">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

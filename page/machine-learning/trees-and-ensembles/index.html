@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees and ensembles: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="2 machine learning interview questions on Trees and ensembles, with answers and mock interviews: Why do ensembles often beat a single model? How do bagging and boosting differ?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/trees-and-ensembles/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trees and ensembles: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="2 machine learning interview questions on Trees and ensembles, with answers and mock interviews: Why do ensembles often beat a single model? How do bagging and boosting differ?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/trees-and-ensembles/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Trees and ensembles: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-ensembles">Why do ensembles often beat a single model?</a></li><li><a href="#ml-bagging-boosting">How do bagging and boosting differ?</a></li></ul>
+<section id="ml-ensembles">
+<h2>Why do ensembles often beat a single model?</h2>
+<details><summary>Answer</summary>
+<p>An ensemble combines the predictions of several models. If the models are each better than chance and make different mistakes, many of the mistakes cancel. The gain depends on diversity: ten copies of one model are no better than one. Averaging mainly lowers variance, while boosting also lowers bias.</p>
+<ul>
+<li><strong>Bagging:</strong> the same algorithm on different resamples, then an average or vote.</li>
+<li><strong>Boosting:</strong> models added one by one, each fixing earlier errors.</li>
+<li><strong>Stacking:</strong> a second model learns how to combine the first models' outputs.</li>
+</ul>
+<p><strong>Example:</strong> Five classifiers are each right 70% of the time, and their errors are independent. A majority vote is right 83.7% of the time. With 25 of them it is 98.3%. Real models share errors, so the real gain is smaller.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What are the costs?&quot;</em> More compute and memory, slower predictions, and a model that is harder to explain.</li>
+<li><em>&quot;How do you train a stacking model without leakage?&quot;</em> Train the second model on out-of-fold predictions, so no first-level model scored rows it was trained on.</li>
+<li><em>&quot;How do you get diversity?&quot;</em> Use different data samples, features, algorithms or random seeds.</li>
+</ul>
+</details>
+<p><a href="../../#ml-ensembles">Mark done or take notes</a></p>
+</section>
+<section id="ml-bagging-boosting">
+<h2>How do bagging and boosting differ?</h2>
+<details><summary>Answer</summary>
+<p>Bagging and boosting both turn many trees into one predictor, but for opposite reasons. Bagging starts with trees that are individually strong and unstable, and averages the instability away. Boosting starts with trees that are individually weak, and adds them up until the sum is strong.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bagging</th>
+<th>Boosting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Known methods</td>
+<td>Random forest</td>
+<td>AdaBoost, XGBoost, LightGBM</td>
+</tr>
+<tr>
+<td>Tree number 50 depends on</td>
+<td>Its own bootstrap sample</td>
+<td>The sum of trees 1 to 49</td>
+</tr>
+<tr>
+<td>Tree size</td>
+<td>Large, often fully grown</td>
+<td>Small, a few levels</td>
+</tr>
+<tr>
+<td>Error it attacks</td>
+<td>Variance</td>
+<td>Mostly bias</td>
+</tr>
+<tr>
+<td>Too many trees</td>
+<td>Wastes time</td>
+<td>Can overfit</td>
+</tr>
+<tr>
+<td>Training on many cores</td>
+<td>Trees can be built at the same time</td>
+<td>Only the work inside each tree can be split</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example of boosting:</strong> The targets are 10, 14 and 30. Start from their mean, 18. The errors are -8, -4 and 12, and the mean squared error is 74.7. A one-split tree predicts -6 for the first two and 12 for the third. Add half of it: the predictions become 15, 15 and 24, and the mean squared error falls to 20.7. The next tree is fitted to the new errors, -5, -1 and 6.</p>
+<p><strong>Example of bagging:</strong> Suppose each tree has an error variance of 1, and any two trees have a correlation of 0.3. The average of B trees has a variance of <span class="tex" data-block="0">0.3 + 0.7 / B</span>. With 100 trees that is 0.307. More trees cannot bring it below 0.3.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Why does a random forest look at only some features at each split?</p>
+<p><strong>Candidate:</strong> Otherwise one strong feature would be at the top of nearly every tree, and the trees would be very similar. Averaging similar trees gains little. Hiding features lowers their correlation, which is the part that more trees cannot fix.</p>
+<p><strong>Interviewer:</strong> Can you check a forest without a validation set?</p>
+<p><strong>Candidate:</strong> Yes, with out-of-bag rows. A bootstrap sample leaves out about 37% of the rows, so I can score each row with only the trees that never saw it.</p>
+<p><strong>Interviewer:</strong> You halve the learning rate of a boosted model. What else changes?</p>
+<p><strong>Candidate:</strong> Each tree corrects less, so I need roughly twice as many trees. The result is often slightly better and training is slower. I let early stopping find the number.</p>
+<p><strong>Interviewer:</strong> Some of your labels are wrong. Which method worries you more?</p>
+<p><strong>Candidate:</strong> Boosting. A wrong label leaves a large error, so later trees keep trying to fit it. In a forest, that row only affects the trees that drew it, and the vote softens it.</p>
+<p><strong>Interviewer:</strong> You have one afternoon to build a model on a table with 30 columns. What is your plan?</p>
+<p><strong>Candidate:</strong> A forest with default settings gives me a reference within minutes. Then I spend the remaining time on a boosted model with early stopping, and keep it only if it wins on held-out data.</p>
+</details>
+<p><a href="../../#ml-bagging-boosting">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

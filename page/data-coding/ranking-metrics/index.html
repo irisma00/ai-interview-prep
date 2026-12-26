@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking metrics: data coding interview questions | AI interview prep</title>
+<meta name="description" content="3 data coding interview questions on Ranking metrics, with answers and mock interviews: How do you score the first k search results? How do you score a ranking with graded relevance?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/ranking-metrics/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ranking metrics: data coding interview questions | AI interview prep">
+<meta property="og:description" content="3 data coding interview questions on Ranking metrics, with answers and mock interviews: How do you score the first k search results? How do you score a ranking with graded relevance?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/ranking-metrics/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Ranking metrics: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-precision-at-k">How do you score the first k search results?</a></li><li><a href="#dc-ndcg">How do you score a ranking with graded relevance?</a></li><li><a href="#dc-auc">How well do scores rank the positives above the negatives?</a></li></ul>
+<section id="dc-precision-at-k">
+<h2>How do you score the first k search results?</h2>
+<p>A search returns a ranked list. You know which documents are relevant. Compute precision, recall and the reciprocal rank.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def precision_at_k(ranked, relevant, k):
+    if k &lt; 1:
+        raise ValueError(&quot;k must be at least 1&quot;)
+    return sum(item in relevant for item in ranked[:k]) / k
+
+
+def recall_at_k(ranked, relevant, k):
+    if k &lt; 1:
+        raise ValueError(&quot;k must be at least 1&quot;)
+    if not relevant:
+        raise ValueError(&quot;no relevant items, so recall is undefined&quot;)
+    return sum(item in relevant for item in ranked[:k]) / len(relevant)
+
+
+def reciprocal_rank(ranked, relevant):
+    &quot;&quot;&quot;1 / position of the first relevant item, 0 if there is none.&quot;&quot;&quot;
+    for place, item in enumerate(ranked, start=1):
+        if item in relevant:
+            return 1 / place
+    return 0.0
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; ranked, relevant = [&quot;d4&quot;, &quot;d1&quot;, &quot;d7&quot;, &quot;d2&quot;, &quot;d9&quot;], {&quot;d1&quot;, &quot;d2&quot;, &quot;d3&quot;}
+&gt;&gt;&gt; precision_at_k(ranked, relevant, 4), round(recall_at_k(ranked, relevant, 4), 3)
+(0.5, 0.667)
+&gt;&gt;&gt; reciprocal_rank(ranked, relevant)
+0.5
+</code></pre>
+<p><strong>How it works:</strong> Both scores count the relevant items among the first k. Precision divides by the k places shown, recall by all relevant items. The reciprocal rank only looks at the first hit. Its mean over many queries is the MRR. With a set, each lookup is O(1), so a query costs O(k).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Fewer than k results: this version still divides by k, so empty places count as misses. Others divide by the number of results. Say which one you use.</li>
+<li>A query without relevant documents: precision is always 0 and recall is undefined. Most evaluations leave such queries out and report how many there are.</li>
+<li>The same document twice in the ranking is counted twice. Remove repeats first.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Three relevant documents, k = 10. What is the best possible precision?</em> 0.3. So precision at 10 cannot be compared between queries with different numbers of relevant documents.</li>
+<li><em>When is MRR the right choice?</em> When the user needs one good answer, such as a fact or a known page.</li>
+<li><em>Which score fits the search step of a RAG system?</em> Recall at k, with k as the number of passages that go into the prompt. A passage that was not found cannot help.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Our search returned d4, d1, d7, d2, d9. Relevant are d1, d2 and d3. How good is it?</p>
+<p><strong>Candidate:</strong> How many results does a user see without scrolling?</p>
+<p><strong>Interviewer:</strong> Four.</p>
+<p><strong>Candidate:</strong> Then I cut at four. d1 and d2 are in there, so precision is 2 of 4 and recall is 2 of 3. The first hit is at place 2, so the reciprocal rank is 0.5.</p>
+<p><strong>Interviewer:</strong> Swap d4 and d1. What changes?</p>
+<p><strong>Candidate:</strong> Precision and recall at 4 stay the same, because they ignore the order within the first four. The reciprocal rank rises to 1.</p>
+<p><strong>Interviewer:</strong> You have 200 queries. How do you combine them?</p>
+<p><strong>Candidate:</strong> I compute the scores per query and average, so each query counts the same. I also look at the queries with a score of 0, since they show what is broken.</p>
+<p><strong>Interviewer:</strong> Where do the relevance labels come from?</p>
+<p><strong>Candidate:</strong> People judge the results. Usually only documents that some system returned are judged, so a new system can find good documents without a label. They count as misses, and the new system looks worse than it is. I would report the share of unjudged documents next to the score.</p>
+</details>
+<p><a href="../../#dc-precision-at-k">Mark done or take notes</a></p>
+</section>
+<section id="dc-ndcg">
+<h2>How do you score a ranking with graded relevance?</h2>
+<p>Each document has a grade from 0 (useless) to 3 (perfect). Compute the NDCG of a ranking at k.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+
+
+def dcg(grades):
+    return sum(grade / math.log2(place + 1)
+               for place, grade in enumerate(grades, start=1))
+
+
+def ndcg(ranked, grade_of, k):
+    &quot;&quot;&quot;grade_of maps each judged item to its grade.&quot;&quot;&quot;
+    if k &lt; 1:
+        raise ValueError(&quot;k must be at least 1&quot;)
+    top = ranked[:k]
+    if len(set(top)) &lt; len(top):
+        raise ValueError(&quot;an item is ranked twice&quot;)
+    found = [grade_of.get(item, 0) for item in top]
+    best = sorted(grade_of.values(), reverse=True)[:k]
+    return dcg(found) / dcg(best) if any(best) else 0.0
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; grade_of = {&quot;a&quot;: 3, &quot;b&quot;: 0, &quot;c&quot;: 2, &quot;d&quot;: 1, &quot;e&quot;: 2}
+&gt;&gt;&gt; round(ndcg([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;], grade_of, 4), 3)
+0.778
+&gt;&gt;&gt; ndcg([&quot;a&quot;, &quot;c&quot;, &quot;e&quot;, &quot;d&quot;], grade_of, 4)
+1.0
+</code></pre>
+<p><strong>How it works:</strong> Each grade is divided by log2(place + 1): 1 for the first place, 1.58 for the second, 2 for the third. Good documents count less the later they come. The sum is the DCG. Dividing by the DCG of the best possible ranking gives a number from 0 to 1. O(k) for the ranking, plus the sort of the grades.</p>
+<p>In the example the grades 3, 0, 2, 1 give 3 + 0 + 1 + 0.431 = 4.431. The best order 3, 2, 2, 1 gives 5.693.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The best ranking uses all judged documents, not only the ones that were returned. Otherwise a system that misses the good documents can still score 1.</li>
+<li>If no document has a grade above 0, the best DCG is 0. This version returns 0. Leaving the query out is also common.</li>
+<li>Documents without a grade count as 0.</li>
+<li>A repeated document would earn its grade twice, and the score could exceed 1. This version raises an error.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Some code uses 2^grade - 1. Why?</em> It makes perfect documents count much more: 7 against 3 for grades 3 and 2. The two versions give different numbers, so name the one you use.</li>
+<li><em>Why a logarithm?</em> It is a convention: it falls quickly at first and slowly later, roughly as attention does.</li>
+<li><em>Can you train on NDCG directly?</em> Not by gradient descent, because it changes only when two documents swap places. LambdaMART weights pairs by the change in NDCG that a swap would cause.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> We have grades from 0 to 3. Precision throws that away. What do you use?</p>
+<p><strong>Candidate:</strong> NDCG. It uses the grades and also the order.</p>
+<p><strong>Interviewer:</strong> Compute it for the grades 3, 0, 2, 1.</p>
+<p><strong>Candidate:</strong> I divide by the log of place plus one: 3 / 1, 0, 2 / 2, and 1 / 2.32. The sum is 4.43. Are there other documents with a grade?</p>
+<p><strong>Interviewer:</strong> One more with grade 2, which we did not return.</p>
+<p><strong>Candidate:</strong> Then the best four are 3, 2, 2, 1, with 5.69. The NDCG is 0.778. If I had sorted only the returned grades, I would have got 0.93 and hidden the missing document.</p>
+<p><strong>Interviewer:</strong> Which swap would help most?</p>
+<p><strong>Candidate:</strong> Replacing the useless document at place 2 with the missing one of grade 2. That adds 2 / 1.585, about 1.26, and brings the DCG to the best value.</p>
+<p><strong>Interviewer:</strong> System A has 0.71 and system B 0.72 on 50 queries. Launch B?</p>
+<p><strong>Candidate:</strong> Not on that alone. I would compare the two per query, and use a paired test or a bootstrap over queries. A gap of 0.01 on 50 queries is often noise.</p>
+</details>
+<p><a href="../../#dc-ndcg">Mark done or take notes</a></p>
+</section>
+<section id="dc-auc">
+<h2>How well do scores rank the positives above the negatives?</h2>
+<p>Given labels and scores, compute the ROC AUC, first simply and then fast.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def scores_by_label(actual, scores):
+    if len(actual) != len(scores):
+        raise ValueError(&quot;actual and scores must have the same length&quot;)
+    positives = [s for label, s in zip(actual, scores) if label == 1]
+    negatives = [s for label, s in zip(actual, scores) if label != 1]
+    if not positives or not negatives:
+        raise ValueError(&quot;AUC needs both classes&quot;)
+    return positives, negatives
+
+
+def auc(actual, scores):
+    positives, negatives = scores_by_label(actual, scores)
+    points = sum((p &gt; n) + 0.5 * (p == n)
+                 for p in positives for n in negatives)
+    return points / (len(positives) * len(negatives))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; clicked = [1, 0, 1, 0, 0, 0]
+&gt;&gt;&gt; scores = [0.9, 0.7, 0.5, 0.5, 0.3, 0.2]
+&gt;&gt;&gt; auc(clicked, scores)
+0.8125
+</code></pre>
+<p><strong>How it works:</strong> No curve is needed. The area equals the probability that a random positive scores higher than a random negative, where a tie is worth one half. Here 0.9 beats all four negatives. 0.5 beats two, ties with one and loses to one: 2.5 points. In total 6.5 of 8 points, or 0.8125.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Labels and scores of different length: raise an error. <code>zip</code> would drop the rest and return a normal-looking number.</li>
+<li>Only one class in the labels: there are no pairs, so the AUC does not exist.</li>
+<li>Rounded or 0/1 scores create many ties, and the AUC moves toward 0.5.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What does the double loop cost?</em> One step per pair: 10,000 positives and 990,000 negatives make 9.9 billion pairs. Sort the negatives instead, and find the rank of each positive among them by binary search. That is O(n log n):</li>
+</ul>
+<pre><code class="language-python">from bisect import bisect_left, bisect_right
+
+
+def auc_by_rank(actual, scores):
+    positives, negatives = scores_by_label(actual, scores)
+    negatives.sort()
+    points = 0.0
+    for p in positives:
+        below, up_to = bisect_left(negatives, p), bisect_right(negatives, p)
+        # a tie adds 1 to up_to only: half a point
+        points += (below + up_to) / 2
+    return points / (len(positives) * len(negatives))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; auc_by_rank(clicked, scores)
+0.8125
+</code></pre>
+<ul>
+<li><em>What happens if you take the logarithm of all scores?</em> The AUC stays the same, because only the order counts. For the same reason, AUC does not tell you if the scores are good probabilities. For that, check <a href="../../data-coding/model-evaluation/#dc-calibration">the calibration</a>.</li>
+<li><em>When is a high AUC not enough?</em> When positives are rare. With 1 positive in 10,000, even a false positive rate of 1% means about 100 false alarms per real case. Look at precision as well.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Compute an AUC for a click model.</p>
+<p><strong>Candidate:</strong> I use the ranking view: over all pairs of one clicked and one ignored item, how often does the clicked one have the higher score? Ties count half.</p>
+<p><strong>Interviewer:</strong> Clicked items have 0.9 and 0.5. The ignored ones have 0.7, 0.5, 0.3 and 0.2.</p>
+<p><strong>Candidate:</strong> 0.9 wins 4 of 4. 0.5 loses to 0.7, ties with 0.5 and beats the other two, so 2.5. That makes 6.5 of 8, about 0.81.</p>
+<p><strong>Interviewer:</strong> Production has a million items.</p>
+<p><strong>Candidate:</strong> Then I sort the ignored scores. For each clicked item, two binary searches tell me how many scores are below it and how many are equal. The average of the two positions is its number of points, with ties at half.</p>
+<p><strong>Interviewer:</strong> What input would you reject?</p>
+<p><strong>Candidate:</strong> Lists of different length, and labels with only one class. In both cases I raise an error, because any number I return would be misleading.</p>
+<p><strong>Interviewer:</strong> The AUC is 0.31.</p>
+<p><strong>Candidate:</strong> Worse than random guessing, which is suspicious. Most likely the sign of the score or the meaning of the label is reversed. Turning the scores around would give 0.69. I would find out where the reversal happens and not just flip the output.</p>
+</details>
+<p><a href="../../#dc-auc">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

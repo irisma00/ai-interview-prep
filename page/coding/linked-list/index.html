@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked list: coding interview questions | AI interview prep</title>
+<meta name="description" content="1 coding interview question on Linked list, with answers and mock interviews: 2. Add Two Numbers.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/linked-list/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Linked list: coding interview questions | AI interview prep">
+<meta property="og:description" content="1 coding interview question on Linked list, with answers and mock interviews: 2. Add Two Numbers.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/linked-list/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Linked list: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-2">2. Add Two Numbers</a></li></ul>
+<section id="lc-2">
+<h2>2. Add Two Numbers <small>Medium</small></h2>
+<p>Two linked lists hold two non-negative integers, one digit per node, ones digit first. Return their sum as a list in the same format. Each list has 1 to 100 nodes. <a href="https://leetcode.com/problems/add-two-numbers/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[7,5]</code> and <code>[6,4,9]</code> stand for 57 and 946. The sum is 1003, so the answer is <code>[3,0,0,1]</code>.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can the lists have different lengths?</td>
+<td>Yes. The loop must handle one list ending early.</td>
+</tr>
+<tr>
+<td>Is every value one digit, 0 to 9, and never negative?</td>
+<td>Then a column adds up to at most 19, so the carry is 0 or 1.</td>
+</tr>
+<tr>
+<td>How long can a list be?</td>
+<td>100 digits do not fit in a 64-bit integer.</td>
+</tr>
+<tr>
+<td>Can a list be empty, or have leading zeros?</td>
+<td>No, but the code below also handles an empty list.</td>
+</tr>
+<tr>
+<td>New list, or change an input list?</td>
+<td>A new list is simpler and has no side effects.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>The ones digits come first, which is the order used for adding by hand. Walk both lists together, add the two digits and the carry, write <code>total % 10</code>, and carry <code>total // 10</code>.</p>
+<p>The length limit rules out the shortcut. A 64-bit integer holds about 19 digits, so turning a 100-digit list into a native integer overflows in Java, C++ or Go. Python integers have no fixed size, so the shortcut happens to work there.</p>
+<h3>Approaches</h3>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Function</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convert to integers, add, convert back</td>
+<td><code>add_two_numbers_convert</code></td>
+<td>O(m + n) integer operations</td>
+<td>O(m + n) for the big integers</td>
+</tr>
+<tr>
+<td>Add digit by digit with a carry</td>
+<td><code>add_two_numbers</code></td>
+<td>O(max(m, n))</td>
+<td>O(1) besides the output</td>
+</tr>
+</tbody>
+</table>
+<p>The second approach wins on correctness in every language, not on the growth rate at these sizes. For very long lists it also wins on time, because arithmetic on big integers is not constant time.</p>
+<p>Two details carry the solution:</p>
+<ol>
+<li><strong><code>while l1 or l2 or carry</code>.</strong> One condition covers different lengths and the last carry.</li>
+<li><strong>The dummy head.</strong> <code>dummy</code> stays at the front while <code>tail</code> moves. Every new node is attached the same way, and the answer starts at <code>dummy.next</code>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th><code>total</code></th>
+<th>digit written, <code>total % 10</code></th>
+<th>carry, <code>total // 10</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7</td>
+<td>7</td>
+<td>0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>19</td>
+<td>9</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3>Pitfalls</h3>
+<ul>
+<li>Leaving <code>carry</code> out of the loop condition. <code>[5] + [5]</code> then gives <code>[0]</code> instead of <code>[0,1]</code>.</li>
+<li>Returning <code>dummy</code> instead of <code>dummy.next</code>, which adds a false leading node.</li>
+<li>Reading <code>l1.val</code> after <code>l1</code> has ended.</li>
+<li>Moving <code>dummy</code> itself, which loses the head of the result.</li>
+</ul>
+<h3>Follow-ups</h3>
+<p><strong>How would you add k lists?</strong> Keep one pointer per list and add all current digits. The carry can now be larger than 1, and the same loop still works.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You get two numbers as linked lists, one digit per node, with the ones digit first. Return the sum in the same format.</p>
+<p><strong>Candidate:</strong> Let me check that I understand. The list <code>[7,5]</code> means 57. If I add <code>[6,4,9]</code>, which is 946, I get 1003, so I return <code>[3,0,0,1]</code>. Is that right?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> So the two lists can have different lengths?</p>
+<p><strong>Interviewer:</strong> They can.</p>
+<p><strong>Candidate:</strong> Are the values always 0 to 9, and the numbers never negative?</p>
+<p><strong>Interviewer:</strong> Correct on both.</p>
+<p><strong>Candidate:</strong> Are there leading zeros, or empty lists?</p>
+<p><strong>Interviewer:</strong> No leading zeros except for the number 0 itself. Every list has at least one node.</p>
+<p><strong>Candidate:</strong> How long can the lists be?</p>
+<p><strong>Interviewer:</strong> Up to 100 nodes each.</p>
+<p><strong>Candidate:</strong> That matters. The direct idea is to turn each list into an integer, add them, and turn the sum back into a list. It is linear in the number of digits. But a 64-bit integer holds about 19 digits, so 100 digits overflow in most languages. It works in Python only because Python integers can grow.</p>
+<p><strong>Interviewer:</strong> Assume you cannot rely on that.</p>
+<p><strong>Candidate:</strong> Then I add column by column, as on paper. The ones digits come first, so I can walk both lists from the head. Two digits plus a carry are at most 9 + 9 + 1 = 19, so the carry is always 0 or 1. Should I return a new list?</p>
+<p><strong>Interviewer:</strong> Yes, a new list is fine. What is your plan for the loop?</p>
+<p><strong>Candidate:</strong> I start with a dummy node, so the first digit is not a special case. I loop while either list has nodes left or there is a carry. In each step I add the carry and whatever digits exist, write the last digit of the total to a new node, and keep the rest as the next carry.</p>
+<p><strong>Interviewer:</strong> Go ahead and code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def add_two_numbers(l1, l2):
+    dummy = tail = ListNode()
+    carry = 0
+    # the carry check adds a last digit, as in 5 + 5 = 10
+    while l1 or l2 or carry:
+        total = carry
+        if l1:
+            total += l1.val
+            l1 = l1.next
+        if l2:
+            total += l2.val
+            l2 = l2.next
+        carry, digit = divmod(total, 10)
+        tail.next = ListNode(digit)
+        tail = tail.next
+    return dummy.next
+</code></pre>
+<p><code>divmod(total, 10)</code> gives the carry and the digit in one call. <code>dummy</code> never moves, so <code>dummy.next</code> is still the head at the end.</p>
+<p><strong>Interviewer:</strong> Run it on your example.</p>
+<p><strong>Candidate:</strong> <code>l1 = [7,5]</code> and <code>l2 = [6,4,9]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>l1 digit</th>
+<th>l2 digit</th>
+<th>carry in</th>
+<th>total</th>
+<th>digit written</th>
+<th>carry out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>7</td>
+<td>6</td>
+<td>0</td>
+<td>13</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>4</td>
+<td>1</td>
+<td>10</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>none</td>
+<td>9</td>
+<td>1</td>
+<td>10</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>none</td>
+<td>none</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The result is <code>[3,0,0,1]</code>, which is 1003. Step 4 runs only because of the carry in the loop condition.</p>
+<p><strong>Interviewer:</strong> What else would you test?</p>
+<p><strong>Candidate:</strong> <code>[0]</code> and <code>[0]</code> should give <code>[0]</code>. <code>[5]</code> and <code>[5]</code> should give <code>[0,1]</code>. A long list plus a one-digit list, such as 999 + 1, should carry all the way to a new digit.</p>
+<p><strong>Interviewer:</strong> What is the complexity?</p>
+<p><strong>Candidate:</strong> O(max(m, n)) time, one pass over the longer list. The output has at most max(m, n) + 1 nodes. Besides the output I use O(1) space.</p>
+<p><strong>Interviewer:</strong> Now suppose the digits come most significant first, and you may not change the input lists.</p>
+<p><strong>Candidate:</strong> Addition starts at the ones digit, which is now at the tail. I push each list onto a stack and pop from both. That gives the ones digits first. I put each new node in front of the result, so the output is most significant first too. That is O(m + n) time and O(m + n) space. This is <a href="https://leetcode.com/problems/add-two-numbers-ii/">LeetCode 445</a>.</p>
+<pre><code class="language-python">def add_forward(l1, l2):
+    first, second = [], []
+    while l1:
+        first.append(l1.val)
+        l1 = l1.next
+    while l2:
+        second.append(l2.val)
+        l2 = l2.next
+    head, carry = None, 0
+    while first or second or carry:
+        total = (carry + (first.pop() if first else 0)
+                 + (second.pop() if second else 0))
+        carry, digit = divmod(total, 10)
+        head = ListNode(digit, head)
+    return head
+</code></pre>
+<p><strong>Interviewer:</strong> And if the numbers can be negative?</p>
+<p><strong>Candidate:</strong> I would first ask how the sign is stored. With equal signs I add as before and keep the sign. With different signs it is a subtraction. I compare the sizes, subtract the smaller from the larger with a borrow, and use the sign of the larger. At the end I remove leading zeros, and I return <code>[0]</code> if the two cancel.</p>
+<p><strong>Interviewer:</strong> What changes for hexadecimal digits?</p>
+<p><strong>Candidate:</strong> Only the 10 in <code>divmod</code> becomes 16. The carry is still 0 or 1 in any base, because <code>2 * (base - 1) + 1 &lt; 2 * base</code>.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Add Two Numbers: https://leetcode.com/problems/add-two-numbers/
+
+Digits are stored in reverse order, so the head is the ones digit.
+&quot;&quot;&quot;
+
+
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+def add_two_numbers_convert(l1, l2):
+    &quot;&quot;&quot;Turn both lists into integers, add, and build a list. Relies on Python&#x27;s
+    unlimited integers.&quot;&quot;&quot;
+    def to_int(node):
+        value, place = 0, 1
+        while node:
+            value += node.val * place
+            place *= 10
+            node = node.next
+        return value
+
+    total = to_int(l1) + to_int(l2)
+    dummy = tail = ListNode()
+    for digit in reversed(str(total)):
+        tail.next = ListNode(int(digit))
+        tail = tail.next
+    return dummy.next
+
+
+def add_two_numbers(l1, l2):
+    &quot;&quot;&quot;Add digit by digit with a carry.
+    O(max(m, n)) time, O(1) space besides the output.&quot;&quot;&quot;
+    dummy = tail = ListNode()
+    carry = 0
+    # the carry check adds a last digit, as in 5 + 5 = 10
+    while l1 or l2 or carry:
+        total = carry
+        if l1:
+            total += l1.val
+            l1 = l1.next
+        if l2:
+            total += l2.val
+            l2 = l2.next
+        carry, digit = divmod(total, 10)
+        tail.next = ListNode(digit)
+        tail = tail.next
+    return dummy.next
+</code></pre></details>
+<p><a href="../../#lc-2">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications: LLM interview questions | AI interview prep</title>
+<meta name="description" content="11 LLM interview questions on Applications, with answers and mock interviews: Where are LLMs used today? How are LLMs adapted to specific domains? How do LLMs help with sentiment analysis?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm/applications/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Applications: LLM interview questions | AI interview prep">
+<meta property="og:description" content="11 LLM interview questions on Applications, with answers and mock interviews: Where are LLMs used today? How are LLMs adapted to specific domains? How do LLMs help with sentiment analysis?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm/applications/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Applications: LLM interview questions</h1>
+<ul class="toc"><li><a href="#llm-applications">Where are LLMs used today?</a></li><li><a href="#llm-domain-adaptation">How are LLMs adapted to specific domains?</a></li><li><a href="#llm-sentiment-analysis">How do LLMs help with sentiment analysis?</a></li><li><a href="#llm-text-generation">How do LLMs generate text, and how do you control the output?</a></li><li><a href="#llm-translation">How can LLMs be used for translation?</a></li><li><a href="#llm-chatbots">How are LLMs used in chatbots and conversational AI?</a></li><li><a href="#llm-ir-summarization">How do LLMs improve search and document summarization?</a></li><li><a href="#llm-chatbot-design">How would you build a chatbot on top of an LLM?</a></li><li><a href="#llm-code-generation">How would you design a system that turns text into code?</a></li><li><a href="#llm-recommendations">How could LLMs power personalized content recommendations?</a></li><li><a href="#llm-future-applications">Which future uses of LLMs are being researched?</a></li></ul>
+<section id="llm-applications">
+<h2>Where are LLMs used today?</h2>
+<details><summary>Answer</summary>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Typical tasks</th>
+<th>Main risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Writing</td>
+<td>Drafting, editing, changing tone</td>
+<td>Bland or wrong content</td>
+</tr>
+<tr>
+<td>Search and question answering</td>
+<td>Answers over documents with sources</td>
+<td>Invented facts</td>
+</tr>
+<tr>
+<td>Software</td>
+<td>Code completion, tests, explaining code</td>
+<td>Bugs that look right</td>
+</tr>
+<tr>
+<td>Customer support</td>
+<td>Chatbots, ticket routing, reply drafts</td>
+<td>Wrong promises to customers</td>
+</tr>
+<tr>
+<td>Data work</td>
+<td>Extracting fields, labeling, writing SQL</td>
+<td>Silent errors</td>
+</tr>
+<tr>
+<td>Translation</td>
+<td>Text and chat between languages</td>
+<td>Weak results in rare languages</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>Tutoring, practice questions, feedback</td>
+<td>Confident wrong explanations</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>Simplifying text, describing images</td>
+<td>Missing key details</td>
+</tr>
+</tbody>
+</table>
+<p>They fit best where the input is messy language, a draft is useful and a mistake is easy to catch.</p>
+<p><strong>Example:</strong> Turning 10,000 free-text delivery notes into a table of date, address and problem is a good fit. Rules miss the many wordings, and a sample of the rows can be checked by hand.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;When would you not use an LLM?&quot;</em> For exact arithmetic, for simple rules, for structured tables where gradient boosting does well, or when each decision must be fully explained.</li>
+<li><em>&quot;How do you lower the risk?&quot;</em> Give sources, limit what the system can do, validate the output format, and keep a person in the loop for costly decisions.</li>
+</ul>
+</details>
+<p><a href="../../#llm-applications">Mark done or take notes</a></p>
+</section>
+<section id="llm-domain-adaptation">
+<h2>How are LLMs adapted to specific domains?</h2>
+<details><summary>Answer</summary>
+<p>There are four routes, from cheap to expensive: a prompt with domain instructions, retrieval over domain documents, fine-tuning on domain tasks, and pretraining on domain text, either from scratch or by continuing from a general model.</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Published models</th>
+<th>What they do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Biomedicine</td>
+<td>BioBERT, Med-PaLM</td>
+<td>Find entities in papers, answer medical questions</td>
+</tr>
+<tr>
+<td>Science</td>
+<td>SciBERT</td>
+<td>Classify and tag scientific text</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td>FinBERT, BloombergGPT</td>
+<td>Sentiment and questions on financial text</td>
+</tr>
+<tr>
+<td>Programming</td>
+<td>Codex, Code Llama</td>
+<td>Write and complete code</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> BloombergGPT has 50 billion parameters. Its dataset holds 363 billion tokens of financial text plus 345 billion tokens of general text. Training from scratch ended early, after 569 billion of the 709 billion available tokens (the parts are rounded), because the loss on held-out data had stopped improving (<a href="https://arxiv.org/abs/2303.17564">paper</a>). BioBERT took the cheaper route: it continued BERT's pretraining on biomedical papers.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is a domain model always better than a general one?&quot;</em> No. A larger general model can match or beat a smaller domain model. Compare them on your task before paying for training.</li>
+<li><em>&quot;What is special about high-risk domains?&quot;</em> Expert review, privacy rules for the data, sources for each claim, and a test set made by domain experts.</li>
+</ul>
+</details>
+<p><a href="../../#llm-domain-adaptation">Mark done or take notes</a></p>
+</section>
+<section id="llm-sentiment-analysis">
+<h2>How do LLMs help with sentiment analysis?</h2>
+<details><summary>Answer</summary>
+<p>Sentiment analysis decides whether a text is positive, negative or neutral, or how it feels about each aspect. Older methods count positive and negative words or train a classifier on word counts. LLMs use the whole context, so they handle negation, mixed opinions and some sarcasm better. They also work with few or no labels.</p>
+<p>Two ways to use them:</p>
+<ul>
+<li><strong>Fine-tune a small encoder</strong> such as BERT on labeled texts. It is cheap per text and stable, but needs labels.</li>
+<li><strong>Prompt a large model.</strong> It needs no training and can return aspects and reasons, but it costs more per text.</li>
+</ul>
+<p><strong>Example:</strong> &quot;The battery is great, but I returned it after a week.&quot; A word counter sees &quot;great&quot; and says positive. A context model can return: battery positive, overall negative.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What stays hard?&quot;</em> Sarcasm without context, slang and differences between cultures. People often disagree on these labels too, which limits any score.</li>
+<li><em>&quot;How would you process a million reviews a day?&quot;</em> Label a sample with a large model, check it by hand, and train a small classifier on it. Check that the large model's license allows that use.</li>
+</ul>
+</details>
+<p><a href="../../#llm-sentiment-analysis">Mark done or take notes</a></p>
+</section>
+<section id="llm-text-generation">
+<h2>How do LLMs generate text, and how do you control the output?</h2>
+<details><summary>Answer</summary>
+<p>The model gives a probability for every possible next token. A decoding method picks one, and the loop repeats.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Rule</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Greedy</td>
+<td>Take the most likely token</td>
+<td>Repeatable, can loop or sound dull</td>
+</tr>
+<tr>
+<td>Beam search</td>
+<td>Keep the k best partial texts</td>
+<td>Good for translation, dull for open writing</td>
+</tr>
+<tr>
+<td>Temperature T</td>
+<td>Divide the scores by T before the softmax</td>
+<td>Low T is safer, high T more varied</td>
+</tr>
+<tr>
+<td>Top-k</td>
+<td>Sample from the k most likely tokens</td>
+<td>Cuts off unlikely tokens</td>
+</tr>
+<tr>
+<td>Top-p (nucleus)</td>
+<td>Sample from the smallest set with total probability of at least p</td>
+<td>The set adapts to how sure the model is</td>
+</tr>
+</tbody>
+</table>
+<p>Other controls are a length limit, stop sequences, a repetition penalty and constrained decoding, which allows only tokens that fit a format such as JSON.</p>
+<p>Synthetic text made this way is used for training data, test cases and examples that contain no private data.</p>
+<p><strong>Example:</strong> Scores of 2, 1 and 0 give probabilities 0.67, 0.24 and 0.09 at T = 1. At T = 0.5 they are 0.87, 0.12 and 0.02. At T = 2 they are 0.51, 0.31 and 0.19.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> What does the temperature setting do?</p>
+<p><strong>Candidate:</strong> It divides the scores before the softmax. Below 1, the gap between likely and unlikely tokens grows, so the output is safer. Above 1, the gap shrinks and the output is more varied. As it goes to 0, it becomes greedy decoding.</p>
+<p><strong>Interviewer:</strong> Top-k or top-p?</p>
+<p><strong>Candidate:</strong> Top-k always keeps the same number of tokens. That is too many when the model is sure and too few when many words fit. Top-p keeps as many tokens as needed to reach a total probability, so it adapts. With 0.5, 0.3, 0.15 and 0.05 and p of 0.9, it keeps the first three.</p>
+<p><strong>Interviewer:</strong> Which settings for extracting fields from invoices?</p>
+<p><strong>Candidate:</strong> Temperature 0 and constrained decoding to a JSON schema. There is one right answer, so variety only adds errors. The schema fixes the format, not the values, so I still validate those.</p>
+<p><strong>Interviewer:</strong> You want 5,000 synthetic customer questions for training. What do you watch for?</p>
+<p><strong>Candidate:</strong> Variety and truth. A model repeats its favorite phrasings, so I vary the topics, styles and seed examples in the prompt, then remove near duplicates. I check a sample by hand, and I evaluate on real questions only.</p>
+</details>
+<p><a href="../../#llm-text-generation">Mark done or take notes</a></p>
+</section>
+<section id="llm-translation">
+<h2>How can LLMs be used for translation?</h2>
+<details><summary>Answer</summary>
+<p>An LLM trained on several languages can translate from a plain instruction. Its advantage over a classic translation system is control: the prompt can set the tone, give a glossary, include the surrounding text and ask for an explanation. Dedicated translation models can still be cheaper, faster and better, above all for languages with little text online.</p>
+<ul>
+<li><strong>Zero-shot:</strong> only the instruction.</li>
+<li><strong>Few-shot:</strong> add some translated pairs in the wanted style.</li>
+<li><strong>With context:</strong> add the previous paragraphs and a term list, so names and terms stay consistent.</li>
+<li><strong>Fine-tuned:</strong> train on parallel text for one domain or language pair.</li>
+</ul>
+<p><strong>Example:</strong> English &quot;you&quot; can be &quot;tu&quot; or &quot;vous&quot; in French. A prompt that says &quot;a formal email to a customer&quot; settles it. A system that sees one sentence alone has to guess.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you evaluate it?&quot;</em> BLEU or chrF for a quick check, a learned metric such as COMET, and bilingual reviewers for the final word.</li>
+<li><em>&quot;How do you handle a language with little data?&quot;</em> Use a multilingual model, create extra pairs by back-translation (translate target-language text into the source language), and test with native speakers.</li>
+<li><em>&quot;What errors are typical?&quot;</em> Dropped sentences, added content, wrong gender or formality, and translated product names.</li>
+</ul>
+</details>
+<p><a href="../../#llm-translation">Mark done or take notes</a></p>
+</section>
+<section id="llm-chatbots">
+<h2>How are LLMs used in chatbots and conversational AI?</h2>
+<details><summary>Answer</summary>
+<p>Older chatbots were pipelines: classify the intent, extract the entities, follow a dialogue script, fill a reply template. An LLM can do all of these in one model, handle wording nobody planned for and keep track of references such as &quot;the second one&quot;. A production chatbot still needs parts around the model:</p>
+<ul>
+<li>A system prompt with the role, the rules and the limits.</li>
+<li>The conversation history, cut or summarized to fit the window.</li>
+<li>Retrieval, so answers rest on current documents.</li>
+<li>Tools, so the bot can look up an order or book a slot.</li>
+<li>Safety checks on input and output, and a handover to a person.</li>
+</ul>
+<p><strong>Example:</strong> A user writes &quot;Where is my order? And can I change the address?&quot; The model calls the order tool, sees that the package has not shipped, and offers to change the address. An intent classifier with one label per message would have missed half of it.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is an intent classifier still useful?&quot;</em> Yes. A small classifier can route simple requests cheaply and send only the rest to the LLM.</li>
+<li><em>&quot;What is prompt injection?&quot;</em> Text from a user or a document that tries to override the instructions. Give the tools the smallest rights they need, treat retrieved text as data, and ask for confirmation before any costly action.</li>
+<li><em>&quot;How do you measure success?&quot;</em> The share of issues solved without a person, user ratings, the rate of wrong answers in a reviewed sample, and response time.</li>
+</ul>
+</details>
+<p><a href="../../#llm-chatbots">Mark done or take notes</a></p>
+</section>
+<section id="llm-ir-summarization">
+<h2>How do LLMs improve search and document summarization?</h2>
+<details><summary>Answer</summary>
+<p>In search, they add meaning to keyword matching:</p>
+<ul>
+<li><strong>Query rewriting:</strong> fix, expand or split the question.</li>
+<li><strong>Dense retrieval:</strong> embed queries and documents, so &quot;cheap flights&quot; finds &quot;low-cost airfare&quot;.</li>
+<li><strong>Re-ranking:</strong> a stronger model reads the query with each of the top results and orders them again.</li>
+<li><strong>Answering:</strong> write one answer from the retrieved passages, with sources (RAG).</li>
+</ul>
+<p>In summarization, they write fluent abstractive summaries and can adapt the length, the focus and the reader. For long documents, summarize the parts and then combine them.</p>
+<p><strong>Example:</strong> For &quot;laptop turns off by itself&quot;, keyword search misses an article called &quot;Unexpected shutdowns&quot;. Dense retrieval can find it, and a re-ranker can move it to the top.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you combine keyword search, dense retrieval and re-ranking?&quot;</em> See <a href="../../llm-agents/retrieval/#agent-hybrid-search">How do you build a good retrieval step?</a></li>
+<li><em>&quot;How do you check a summary for false statements?&quot;</em> Split it into claims and check each against the source, by hand on a sample and with an entailment model or an LLM judge at scale.</li>
+</ul>
+</details>
+<p><a href="../../#llm-ir-summarization">Mark done or take notes</a></p>
+</section>
+<section id="llm-chatbot-design">
+<h2>How would you build a chatbot on top of an LLM?</h2>
+<details><summary>Answer</summary>
+<p>For a chatbot that only answers, send the model a system prompt, the recent messages and passages found by search, then check the reply and test it on real questions. If it should also act, such as change an order, see <a href="../../llm-agents/system-design/#agent-design-support">Design a customer support agent that can take actions</a>.</p>
+</details>
+<p><a href="../../#llm-chatbot-design">Mark done or take notes</a></p>
+</section>
+<section id="llm-code-generation">
+<h2>How would you design a system that turns text into code?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-code-generation">Mark done or take notes</a></p>
+</section>
+<section id="llm-recommendations">
+<h2>How could LLMs power personalized content recommendations?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-recommendations">Mark done or take notes</a></p>
+</section>
+<section id="llm-future-applications">
+<h2>Which future uses of LLMs are being researched?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-future-applications">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

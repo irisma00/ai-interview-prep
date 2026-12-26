@@ -187,7 +187,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 
 <details><summary>Cleaning and transforms (7)</summary>
 
-- [How do you put a feature on a common scale without looking at the test data?](data-coding/cleaning-and-transforms.md#how-do-you-put-a-feature-on-a-common-scale-without-looking-at-the-test-data)
+- [How do you scale a feature without looking at the test data?](data-coding/cleaning-and-transforms.md#how-do-you-scale-a-feature-without-looking-at-the-test-data)
 - [How do you rescale values to a fixed range?](data-coding/cleaning-and-transforms.md#how-do-you-rescale-values-to-a-fixed-range)
 - [How do you turn categories into 0/1 columns?](data-coding/cleaning-and-transforms.md#how-do-you-turn-categories-into-01-columns)
 - [How do you flag unusual values in a small sample?](data-coding/cleaning-and-transforms.md#how-do-you-flag-unusual-values-in-a-small-sample)
@@ -342,7 +342,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 - [What are the training, validation and test sets for?](machine-learning/evaluation.md#what-are-the-training-validation-and-test-sets-for)
 - [How does k-fold cross-validation work?](machine-learning/evaluation.md#how-does-k-fold-cross-validation-work)
 - [What is stratified cross-validation, and when should you use it?](machine-learning/evaluation.md#what-is-stratified-cross-validation-and-when-should-you-use-it)
-- [Two models are compared with a random split made anew for each one. What is wrong?](machine-learning/evaluation.md#two-models-are-compared-with-a-random-split-made-anew-for-each-one-what-is-wrong)
+- [What is wrong with a new random split for each model?](machine-learning/evaluation.md#what-is-wrong-with-a-new-random-split-for-each-model)
 - [What are precision, recall and F1, and when is accuracy misleading?](machine-learning/evaluation.md#what-are-precision-recall-and-f1-and-when-is-accuracy-misleading)
 - [What is a ROC curve, and when would you use PR-AUC instead?](machine-learning/evaluation.md#what-is-a-roc-curve-and-when-would-you-use-pr-auc-instead)
 - [What can you do when one class is rare?](machine-learning/evaluation.md#what-can-you-do-when-one-class-is-rare)
@@ -429,7 +429,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 
 <details><summary>Communicating results (1)</summary>
 
-- [How do you explain a statistical result to people without a technical background?](statistics/communication.md#how-do-you-explain-a-statistical-result-to-people-without-a-technical-background)
+- [How do you explain a statistical result to non-technical people?](statistics/communication.md#how-do-you-explain-a-statistical-result-to-non-technical-people)
 
 </details>
 
@@ -539,7 +539,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 - [How are LLMs used in chatbots and conversational AI?](llm/applications.md#how-are-llms-used-in-chatbots-and-conversational-ai)
 - [How do LLMs improve search and document summarization?](llm/applications.md#how-do-llms-improve-search-and-document-summarization)
 - [How would you build a chatbot on top of an LLM?](llm/applications.md#how-would-you-build-a-chatbot-on-top-of-an-llm)
-- [How would you design a system that turns plain-language descriptions into code?](llm/applications.md#how-would-you-design-a-system-that-turns-plain-language-descriptions-into-code) ○
+- [How would you design a system that turns text into code?](llm/applications.md#how-would-you-design-a-system-that-turns-text-into-code) ○
 - [How could LLMs power personalized content recommendations?](llm/applications.md#how-could-llms-power-personalized-content-recommendations) ○
 - [Which future uses of LLMs are being researched?](llm/applications.md#which-future-uses-of-llms-are-being-researched) ○
 
@@ -554,7 +554,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 - [Implement beam search for a language model.](llm/coding-exercises.md#implement-beam-search-for-a-language-model) ○
 - [Plot the attention weights of a pretrained transformer.](llm/coding-exercises.md#plot-the-attention-weights-of-a-pretrained-transformer) ○
 - [Adapt a pretrained BERT model to a classification task.](llm/coding-exercises.md#adapt-a-pretrained-bert-model-to-a-classification-task) ○
-- [Write a custom transformer loss that covers both forward and backward prediction.](llm/coding-exercises.md#write-a-custom-transformer-loss-that-covers-both-forward-and-backward-prediction) ○
+- [Write a transformer loss for forward and backward prediction.](llm/coding-exercises.md#write-a-transformer-loss-for-forward-and-backward-prediction) ○
 - [Fine-tune GPT-2 to write in the style of one author.](llm/coding-exercises.md#fine-tune-gpt-2-to-write-in-the-style-of-one-author) ○
 - [Summarize text with a pretrained T5 model.](llm/coding-exercises.md#summarize-text-with-a-pretrained-t5-model) ○
 
@@ -585,7 +585,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 <details><summary>Tokenization and data (5)</summary>
 
 - [Why do LLMs use subword tokens, and how does byte pair encoding work?](llm/tokenization-and-data.md#why-do-llms-use-subword-tokens-and-how-does-byte-pair-encoding-work)
-- [Which steps does a tokenizer run on input text, and why does each one matter?](llm/tokenization-and-data.md#which-steps-does-a-tokenizer-run-on-input-text-and-why-does-each-one-matter) ○
+- [Which steps does a tokenizer run, and why?](llm/tokenization-and-data.md#which-steps-does-a-tokenizer-run-and-why) ○
 - [Which preprocessing steps matter most for LLM input data?](llm/tokenization-and-data.md#which-preprocessing-steps-matter-most-for-llm-input-data) ○
 - [How is a vocabulary built and maintained for an LLM?](llm/tokenization-and-data.md#how-is-a-vocabulary-built-and-maintained-for-an-llm) ○
 - [What needs attention when an LLM must support several languages?](llm/tokenization-and-data.md#what-needs-attention-when-an-llm-must-support-several-languages) ○
@@ -634,7 +634,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 
 - [Which parts make up an agent system, and how do they connect?](llm-agents/architecture.md#which-parts-make-up-an-agent-system-and-how-do-they-connect)
 - [What does an agent harness do?](llm-agents/architecture.md#what-does-an-agent-harness-do)
-- [Workflow, router, single agent or orchestrator: how do you choose the architecture?](llm-agents/architecture.md#workflow-router-single-agent-or-orchestrator-how-do-you-choose-the-architecture)
+- [How do you choose an agent architecture?](llm-agents/architecture.md#how-do-you-choose-an-agent-architecture)
 - [Where do you keep the state of an agent?](llm-agents/architecture.md#where-do-you-keep-the-state-of-an-agent)
 - [Should an agent run in the request, stream, or work in the background?](llm-agents/architecture.md#should-an-agent-run-in-the-request-stream-or-work-in-the-background)
 - [How do you route between models and fall back when one fails?](llm-agents/architecture.md#how-do-you-route-between-models-and-fall-back-when-one-fails)
@@ -705,7 +705,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 
 - [What is agentic RAG, and when is it better than classic RAG?](llm-agents/retrieval.md#what-is-agentic-rag-and-when-is-it-better-than-classic-rag)
 - [How do you build a good retrieval step?](llm-agents/retrieval.md#how-do-you-build-a-good-retrieval-step)
-- [A RAG system gives a wrong answer. How do you find the cause, and which metrics do you track?](llm-agents/retrieval.md#a-rag-system-gives-a-wrong-answer-how-do-you-find-the-cause-and-which-metrics-do-you-track)
+- [How do you debug and measure a RAG system?](llm-agents/retrieval.md#how-do-you-debug-and-measure-a-rag-system)
 - [How do you answer questions that need several documents?](llm-agents/retrieval.md#how-do-you-answer-questions-that-need-several-documents)
 
 </details>
@@ -757,7 +757,7 @@ Answer a question marked ○, add one you found, or fix a mistake: see [CONTRIBU
 | [MLQuestions](https://github.com/andrewekhalel/MLQuestions) | andrewekhalel | No license | List of questions in `machine-learning/` and `nlp/` | Questions reworded and regrouped, all answers written new |
 | [llms-interview-questions](https://github.com/Devinterview-io/llms-interview-questions) | Devinterview-io | No license | List of questions in `llm/` | Questions reworded and regrouped, answers written new, some left open |
 | [ai-engineering-interview-questions](https://github.com/amitshekhariitbhu/ai-engineering-interview-questions) | amitshekhariitbhu | Apache-2.0 | Choice of topics in `llm-agents/` | Questions reworded, all answers written new |
-| [Statistics interview questions](https://www.datacamp.com/blog/statistics-interview-questions) | DataCamp | Not checked, treated as no license | List of questions in `statistics/` | Questions reworded and regrouped, all answers written new |
+| [Statistics interview questions](https://www.datacamp.com/blog/statistics-interview-questions) | DataCamp | Proprietary, no open license ([terms](https://www.datacamp.com/terms-of-use) read in December 2026) | List of questions in `statistics/` | Questions reworded and regrouped, all answers written new |
 | [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html) | Coraline Ada Ehmke, Organization for Ethical Source | CC BY 4.0 | `CODE_OF_CONDUCT.md` | Only the contact line |
 | [LeetCode](https://leetcode.com) | LeetCode | Proprietary | Problem names and links in `coding/` | Summaries, examples, notes and code are our own |
 

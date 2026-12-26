@@ -1,9 +1,10 @@
-"""Build page/questions.js, the data of the question page, from the Markdown files.
+"""Build the question page's data, page/questions.js, from the Markdown files.
+Also the plain group pages and sitemap.xml (tools/build_site.py).
 
 Questions in my-questions/ go to page/my-questions.js, which git ignores.
 
-python tools/build_page.py          write the file
-python tools/build_page.py --check  exit 1 if the file is out of date
+python tools/build_page.py          write the files
+python tools/build_page.py --check  exit 1 if a file is out of date
 """
 import json
 import posixpath
@@ -88,7 +89,7 @@ def page_row(q, by_link):
     return {k: v for k, v in row.items() if v not in ("", [])}
 
 
-def build():
+def build_rows():
     questions = collect()
     guides = sorted((ROOT / "coding/guides").glob("*.md"))
     by_link = {q["link"]: q["id"] for q in questions}
@@ -100,7 +101,11 @@ def build():
         rows.append({"id": f"guide-{g.stem}", "title": title.lstrip("# "), "topic": "Coding", "group": "Guides",
                      "kind": "guide", "answered": True, "path": path, "answer": fix_links(body.strip(), path, by_link)})
     rows += [page_row(q, by_link) for q in questions]
-    return f"// Built by tools/build_page.py. Do not edit.\nwindow.QUESTIONS = {as_js(rows)};\n"
+    return rows
+
+
+def build():
+    return f"// Built by tools/build_page.py. Do not edit.\nwindow.QUESTIONS = {as_js(build_rows())};\n"
 
 
 def build_private():
@@ -110,19 +115,30 @@ def build_private():
     return f"// Private. Built by tools/build_page.py.\nwindow.QUESTIONS.push(...{as_js(rows)});\n"
 
 
+def site(check):
+    """Build the group pages, or list the ones that are out of date."""
+    try:
+        import build_site
+    except ImportError:
+        print("group pages skipped: run pip install -r requirements.txt first")
+        return []
+    return build_site.main(build_rows(), check)
+
+
 def main(check=False):
     new = build()
     if check:
-        ok = OUT.exists() and OUT.read_text() == new
-        print("OK" if ok else "page/questions.js is out of date, run python tools/build_page.py")
-        return ok
+        old = [] if OUT.exists() and OUT.read_text() == new else [OUT.relative_to(ROOT).as_posix()]
+        old += site(check)
+        print("OK" if not old else f"out of date, run python tools/build_page.py: {', '.join(old[:5])}")
+        return not old
     OUT.write_text(new)
     if collect_private():
         MINE.write_text(build_private())
         print(f"wrote {MINE.relative_to(ROOT)}, private: only your local page shows it")
     else:
         MINE.unlink(missing_ok=True)
-    print(f"wrote {OUT.relative_to(ROOT)}, {len(new) // 1024} KB")
+    print(f"wrote {OUT.relative_to(ROOT)}, {len(new) // 1024} KB, and {len(site(check))} other changed files")
     return True
 
 

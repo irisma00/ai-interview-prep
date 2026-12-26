@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resampling and test planning: data coding interview questions | AI interview prep</title>
+<meta name="description" content="3 data coding interview questions on Resampling and test planning, with answers and mock interviews: How do you test whether two groups differ by more than chance?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/resampling/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Resampling and test planning: data coding interview questions | AI interview prep">
+<meta property="og:description" content="3 data coding interview questions on Resampling and test planning, with answers and mock interviews: How do you test whether two groups differ by more than chance?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/resampling/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Resampling and test planning: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-permutation-test">How do you test whether two groups differ by more than chance?</a></li><li><a href="#dc-bootstrap">How precise is a median from nine values?</a></li><li><a href="#dc-sample-size">How do you find the sample size for an A/B test by simulation?</a></li></ul>
+<section id="dc-permutation-test">
+<h2>How do you test whether two groups differ by more than chance?</h2>
+<p>Twelve people fill in a form, six with the old layout and six with the new one, assigned at random. The new layout is faster on average. Could the random assignment alone produce such a gap?</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import random
+
+
+def mean_gap(first, second):
+    return abs(sum(first) / len(first) - sum(second) / len(second))
+
+
+def permutation_test(first, second, rounds=10_000, seed=0):
+    &quot;&quot;&quot;Return the gap between the means and its two-sided p-value.&quot;&quot;&quot;
+    if not first or not second:
+        raise ValueError(&quot;both groups need data&quot;)
+    gap = mean_gap(first, second)
+    cards = [*first, *second]
+    rng = random.Random(seed)
+    as_large = 1                                # the real split counts as one
+    for _ in range(rounds):
+        rng.shuffle(cards)
+        fake_gap = mean_gap(cards[:len(first)], cards[len(first):])
+        # equal gaps count, despite rounding
+        as_large += fake_gap &gt; gap - 1e-9
+    return gap, as_large / (rounds + 1)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; old = [41, 38, 45, 50, 43, 47]
+&gt;&gt;&gt; new = [36, 39, 33, 40, 42, 37]
+&gt;&gt;&gt; gap, p = permutation_test(old, new)
+&gt;&gt;&gt; round(gap, 2), round(p, 3)
+(6.17, 0.022)
+&gt;&gt;&gt; other = [44, 40, 46, 39, 49, 42]
+&gt;&gt;&gt; gap, p = permutation_test(old, other)
+&gt;&gt;&gt; round(gap, 2), round(p, 2)
+(0.67, 0.83)
+</code></pre>
+<p><strong>How it works:</strong> Suppose the layout has no effect. Then each person would have needed the same time with either layout, and the assignment only decided who is in which group. So write the twelve times on cards, shuffle, deal two hands of six, and note the gap between the hands. After 10,000 deals you know which gaps chance produces. The fraction of deals whose gap reaches or beats the real one is the p-value.</p>
+<p><strong>What the result says:</strong> The layouts differ by 6.17 seconds. If the layout had no effect, about 2 deals in 100 would show a gap of that size. Chance alone would rarely produce it, which is evidence for an effect. In the second comparison most deals beat the real gap of 0.67, so the data shows no sign of a difference. It does not prove that there is none: six people per group can only reveal large effects.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A deal that ties with the real gap counts. The small tolerance protects ties from float rounding.</li>
+<li>The real assignment is one of the possible deals, so both counts start at 1. This also prevents a p-value of 0, which no finite number of deals can justify.</li>
+<li>The test uses the absolute gap, so it looks in both directions. Choose one direction only if you decided that before you saw the data.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Do you need random shuffles for twelve people?</em> No. There are only 924 ways to choose six of twelve, so go through all of them:</li>
+</ul>
+<pre><code class="language-python">from itertools import combinations
+
+
+def exact_permutation_test(first, second):
+    &quot;&quot;&quot;Same p-value from every possible split. Only for small groups.&quot;&quot;&quot;
+    gap, cards = mean_gap(first, second), [*first, *second]
+    splits = as_large = 0
+    for chosen in combinations(range(len(cards)), len(first)):
+        picked = set(chosen)
+        left = [cards[i] for i in chosen]
+        right = [card for i, card in enumerate(cards) if i not in picked]
+        splits += 1
+        as_large += mean_gap(left, right) &gt; gap - 1e-9
+    return as_large / splits
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; round(exact_permutation_test(old, new), 4)
+0.0238
+</code></pre>
+<ul>
+<li><em>What if each person tried both layouts?</em> Then compare within each person. Under &quot;no effect&quot;, the sign of each personal difference is a coin flip, so flip signs at random and do not mix people.</li>
+<li><em>Does a small p-value mean that the gap matters?</em> No. With a million users, a gap of 0.01 seconds can have a tiny p-value. Report the size of the gap with an interval, and judge that.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> The new form took 37.8 seconds on average, the old one 44. Six people each. Is that evidence?</p>
+<p><strong>Candidate:</strong> How were the people assigned?</p>
+<p><strong>Interviewer:</strong> At random.</p>
+<p><strong>Candidate:</strong> Good, then I can imitate the assignment. I mix the twelve times, split them into two sixes, and look at the gap in the means. I repeat that 10,000 times and count how often it is at least 6.17.</p>
+<p><strong>Interviewer:</strong> You get 0.022. In plain words, for the design team?</p>
+<p><strong>Candidate:</strong> &quot;If both layouts were equally fast, a gap this large would come up in only about 2 of 100 random splits. That is fairly good evidence that the new one is faster, but it comes from twelve people.&quot;</p>
+<p><strong>Interviewer:</strong> Can I tell them the new layout is better with 98% probability?</p>
+<p><strong>Candidate:</strong> No. The 2% is computed under the assumption of no effect. It says how surprising the data would be then. The probability that the layout is better would also need a prior belief about such changes.</p>
+<p><strong>Interviewer:</strong> They also tested the color, the font and the button text.</p>
+<p><strong>Candidate:</strong> Then I expect small p-values by accident more often. With four tests I would compare each with 0.05 / 4, so 0.0125. This one would not pass that, and I would repeat the test with more people.</p>
+<p><strong>Interviewer:</strong> Would a t-test give another answer?</p>
+<p><strong>Candidate:</strong> Probably a similar one here. The shuffle needs fewer assumptions about the shape of the data, and I can swap the mean for a median without a new formula.</p>
+</details>
+<p><a href="../../#dc-permutation-test">Mark done or take notes</a></p>
+</section>
+<section id="dc-bootstrap">
+<h2>How precise is a median from nine values?</h2>
+<p>You have nine commute times in minutes. Write a bootstrap that gives a 95% interval for any statistic, and use it for the median and the mean. The idea and its limits are explained in <a href="../../statistics/inference-and-tests/#stat-bootstrap">What is the bootstrap</a>.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import random
+
+
+def percentile_interval(sample, statistic, level=95, rounds=10_000, seed=0):
+    if not sample:
+        raise ValueError(&quot;no data&quot;)
+    rng = random.Random(seed)
+    results = [statistic(rng.choices(sample, k=len(sample)))
+               for _ in range(rounds)]
+    tail = (100 - level) / 2
+    return percentile(results, tail), percentile(results, 100 - tail)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; from descriptive_stats import mean, median
+&gt;&gt;&gt; commute = [22, 25, 19, 31, 27, 24, 88, 23, 26]
+&gt;&gt;&gt; median(commute), percentile_interval(commute, median)
+(25.0, (22.0, 31.0))
+&gt;&gt;&gt; [round(x, 1) for x in (mean(commute), *percentile_interval(commute, mean))]
+[31.7, 23.0, 46.2]
+</code></pre>
+<p><strong>How it works:</strong> <code>rng.choices</code> draws with replacement and <code>rng.sample</code> does not, so only the first one fits here. The statistic is an argument, so the same function serves a median, a ratio or an F1. The cost is <code>rounds</code> times the cost of the statistic, plus one sort of the results.</p>
+<p><strong>What the result says:</strong> The median is known to within a few minutes. The interval of the mean is more than twice as wide, because of the day with 88 minutes: about a third of the resamples do not contain it, and others contain it two or three times.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li><code>statistic</code> must accept repeated values and must not change its input.</li>
+<li>A statistic can fail on some resamples, for example an AUC when only one class was drawn. Decide whether to skip or to redraw, and count how often it happens.</li>
+<li>With 100 rounds, only two or three results lie beyond each end of the interval, and the ends jump from seed to seed. Use some thousands.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Does a million rounds give a shorter interval?</em> No. More rounds make the ends more stable. Only more data makes the interval shorter.</li>
+<li><em>How do you make it fast?</em> With NumPy: draw a matrix of row numbers, <code>rounds</code> by n, and compute the statistic along each row.</li>
+<li><em>What does a library do differently?</em> <code>scipy.stats.bootstrap</code> uses the BCa method by default, which corrects for bias and skew.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Nine commute times. Write code that tells me how sure we are about the median.</p>
+<p><strong>Candidate:</strong> I would write it for any statistic: the function takes the sample and a function such as <code>median</code>. Each round draws nine values with replacement and stores the statistic.</p>
+<p><strong>Interviewer:</strong> You used <code>rng.choices</code>. Would <code>rng.sample</code> do?</p>
+<p><strong>Candidate:</strong> No. It draws without replacement, so nine of nine are always the same values. Each round would give 25, and the interval would have a width of 0.</p>
+<p><strong>Interviewer:</strong> How do you get from 10,000 medians to an interval?</p>
+<p><strong>Candidate:</strong> I take their 2.5th and 97.5th percentiles, with the percentile function I already have. That gives 22 to 31.</p>
+<p><strong>Interviewer:</strong> How do you test random code like this?</p>
+<p><strong>Candidate:</strong> A fixed seed makes it repeatable. A sample with one value must give an interval of width 0. And for the mean of 200 normal values, the result must be close to the usual interval from the standard error.</p>
+<p><strong>Interviewer:</strong> Can I tell people that 95% of commutes take 22 to 31 minutes?</p>
+<p><strong>Candidate:</strong> No, the interval is about the median and not about single days. In fact two of the nine days are outside it. For single days I would show percentiles of the data.</p>
+</details>
+<p><a href="../../#dc-bootstrap">Mark done or take notes</a></p>
+</section>
+<section id="dc-sample-size">
+<h2>How do you find the sample size for an A/B test by simulation?</h2>
+<p>20% of visitors sign up today. How many visitors per group do you need to detect a rise to 30% in 80% of all tests?</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+
+
+def is_significant(wins_a, wins_b, size):
+    &quot;&quot;&quot;Two-sided z-test for two shares, at the 5% level.&quot;&quot;&quot;
+    pooled = (wins_a + wins_b) / (2 * size)
+    error = math.sqrt(2 * pooled * (1 - pooled) / size)
+    return abs(wins_a - wins_b) / size &gt; 1.96 * error
+
+
+def power(rate_a, rate_b, size, rounds=1_000, seed=0):
+    &quot;&quot;&quot;Share of simulated tests that report a difference.&quot;&quot;&quot;
+    rng = random.Random(seed)
+    found = 0
+    for _ in range(rounds):
+        wins_a = sum(rng.random() &lt; rate_a for _ in range(size))
+        wins_b = sum(rng.random() &lt; rate_b for _ in range(size))
+        found += is_significant(wins_a, wins_b, size)
+    return found / rounds
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; {size: power(0.2, 0.3, size) for size in (100, 200, 300, 400)}
+{100: 0.393, 200: 0.651, 300: 0.798, 400: 0.901}
+&gt;&gt;&gt; power(0.2, 0.2, 300)
+0.05
+</code></pre>
+<p><strong>How it works:</strong> Pretend that the effect is real, run the planned test many times on made-up visitors, and count how often it finds the effect. That share is the power. Raise the size until it reaches 80%. The second call is the control: with no effect, the test should report one in about 5% of the runs.</p>
+<p><strong>What the result says:</strong> About 300 visitors per group are enough. With 100, six out of ten tests would miss a real rise.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The simulated power is itself uncertain. With 1,000 rounds and a true power of 0.8, the standard error is about 0.013, so 0.798 does not separate 295 from 305 visitors.</li>
+<li>If nobody or everybody signs up, the error is 0 and so is the gap. <code>0 &gt; 0</code> is false, so the test reports nothing.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Is there a formula?</em> Yes, for this simple test:</li>
+</ul>
+<pre><code class="language-python">def size_by_formula(rate_a, rate_b):
+    &quot;&quot;&quot;Visitors per group for 80% power at the 5% level.&quot;&quot;&quot;
+    noise = rate_a * (1 - rate_a) + rate_b * (1 - rate_b)
+    return math.ceil((1.96 + 0.8416) ** 2 * noise / (rate_a - rate_b) ** 2)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; size_by_formula(0.2, 0.3), size_by_formula(0.2, 0.25)
+(291, 1092)
+</code></pre>
+<ul>
+<li><em>Then why simulate?</em> Because the simulation also covers plans without a formula: several looks at the data, visitors who come back, a skewed metric, or a permutation test at the end.</li>
+<li><em>Half the effect needs how many visitors?</em> About four times as many, since the gap is squared. Here it is 1,092 against 291.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> We want to test a new sign-up page. How long should it run?</p>
+<p><strong>Candidate:</strong> What is the sign-up rate now, which rise would matter to you, and how many visitors come per day?</p>
+<p><strong>Interviewer:</strong> 20%, a rise to 30%, and 100 visitors per day in total.</p>
+<p><strong>Candidate:</strong> I simulate the test. I draw 300 visitors per group, one at 20% and one at 30%, run the significance test, and repeat 1,000 times. It finds the difference in about 80% of the runs. 600 visitors are six days, so I would run one full week.</p>
+<p><strong>Interviewer:</strong> How do I know that your simulation is right?</p>
+<p><strong>Candidate:</strong> Two checks. With 20% in both groups it reports a difference in 5% of the runs, as it should. And the standard formula gives 291 per group.</p>
+<p><strong>Interviewer:</strong> My boss wants to look every day and stop at the first significant result.</p>
+<p><strong>Candidate:</strong> I can put that rule into the simulation, with no real effect. The share of false alarms then rises well above 5%, because each look is another chance. If daily looks are needed, I would use a sequential design with stricter limits.</p>
+<p><strong>Interviewer:</strong> The true rise may be only 5 points.</p>
+<p><strong>Candidate:</strong> Then we need about 1,100 per group, or 22 days. With 300 per group we would find it in only about 3 of 10 tests. I would agree on the smallest rise worth shipping before we start.</p>
+</details>
+<p><a href="../../#dc-sample-size">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

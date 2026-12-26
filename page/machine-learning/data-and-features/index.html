@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data and features: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="4 machine learning interview questions on Data and features, with answers and mock interviews: Which models need scaled features? When do you use label encoding, and when one-hot encoding?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/data-and-features/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Data and features: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="4 machine learning interview questions on Data and features, with answers and mock interviews: Which models need scaled features? When do you use label encoding, and when one-hot encoding?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/data-and-features/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Data and features: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-feature-scaling">Which models need scaled features?</a></li><li><a href="#ml-categorical-encoding">When do you use label encoding, and when one-hot encoding?</a></li><li><a href="#ml-data-augmentation">What is data augmentation?</a></li><li><a href="#ml-text-features">What features can you build from text?</a></li></ul>
+<section id="ml-feature-scaling">
+<h2>Which models need scaled features?</h2>
+<details><summary>Answer</summary>
+<p>Units are arbitrary: the same length is 2 in meters and 2,000 in millimeters. Many algorithms only see the numbers, so the choice of unit would decide how much a feature counts. Scaling, also called data normalization, removes that effect. Standardization computes <span class="tex" data-block="0">(x - \mu) / \sigma</span>, which gives mean 0 and standard deviation 1. Min-max scaling computes <span class="tex" data-block="0">(x - \min) / (\max - \min)</span>, which gives the range 0 to 1.</p>
+<table>
+<thead>
+<tr>
+<th>What the model relies on</th>
+<th>Examples</th>
+<th>Scale?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distances</td>
+<td>k-nearest neighbors, k-means, SVM with an RBF kernel</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>PCA</td>
+<td>Yes, if the units differ</td>
+</tr>
+<tr>
+<td>A penalty on weights</td>
+<td>Lasso, ridge</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Gradient steps</td>
+<td>Neural networks</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>The order of values in one column</td>
+<td>Single trees, forests, boosted trees</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> You search for a used car similar to one with a 1.2 liter engine and 60,000 km. Car A has 3.0 liters and 61,000 km. Car B has 1.2 liters and 63,000 km. On raw numbers, A is closer: a distance of about 1,000 against 3,000. Now divide by the standard deviations, 0.5 liters and 40,000 km. A is at distance 3.6 and B at 0.075, so B is the match, as a buyer would expect.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You convert mileage from kilometers to miles and retrain a random forest. What changes?</p>
+<p><strong>Candidate:</strong> In practice, nothing. A tree asks whether a value is above a cut point. The order of the cars is the same, so the same splits exist with converted cut points.</p>
+<p><strong>Interviewer:</strong> And a ridge regression without scaling?</p>
+<p><strong>Candidate:</strong> That changes. In miles the numbers are smaller, so the weight must be larger to have the same effect, and a larger weight pays a higher penalty. The unit would affect the fit.</p>
+<p><strong>Interviewer:</strong> One car has a typing error: 9,000,000 km. Which scaling suffers more?</p>
+<p><strong>Candidate:</strong> Min-max. That car becomes 1 and all others land very close to 0. Standardization suffers as well, because the error inflates the standard deviation. I would fix the value, or use the median and the interquartile range.</p>
+<p><strong>Interviewer:</strong> The model is live and one new car arrives. How do you scale it?</p>
+<p><strong>Candidate:</strong> With the mean and standard deviation I stored at training time. One car has no useful mean of its own. I save the scaler together with the model, so they cannot get out of step.</p>
+<p><strong>Interviewer:</strong> Do you scale columns that hold only 0 and 1?</p>
+<p><strong>Candidate:</strong> Usually I leave them. They already have a small range, and they are easier to read.</p>
+</details>
+<p><a href="../../#ml-feature-scaling">Mark done or take notes</a></p>
+</section>
+<section id="ml-categorical-encoding">
+<h2>When do you use label encoding, and when one-hot encoding?</h2>
+<details><summary>Answer</summary>
+<p>Label encoding gives each category an integer. One-hot encoding gives each category its own 0 or 1 column. Use integers when the order is real, such as small, medium, large. Use one-hot when there is no order and the number of categories is modest, because integers would tell a linear model that category 3 is &quot;more&quot; than category 1.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Integer codes</th>
+<th>One-hot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best for</td>
+<td>Ordered categories, many tree models</td>
+<td>Unordered categories with few values</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>1</td>
+<td>One per category</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>A false order</td>
+<td>Very wide, sparse data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Shirt size S, M, L becomes 0, 1, 2. Color red, green, blue becomes <code>[1,0,0]</code>, <code>[0,1,0]</code>, <code>[0,0,1]</code>.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What if there are 50,000 categories, such as postal codes?&quot;</em> Use target encoding, hashing, or a learned embedding. Fit target encoding inside each training fold, because it uses the label and can leak.</li>
+<li><em>&quot;Why drop one one-hot column?&quot;</em> In a linear model with an intercept, the columns always sum to 1, so one is redundant. Dropping it removes perfect multicollinearity. With an L2 penalty it matters less.</li>
+<li><em>&quot;What about a category that first appears at prediction time?&quot;</em> Map it to an &quot;unknown&quot; category or to all zeros. Decide this before deployment.</li>
+</ul>
+</details>
+<p><a href="../../#ml-categorical-encoding">Mark done or take notes</a></p>
+</section>
+<section id="ml-data-augmentation">
+<h2>What is data augmentation?</h2>
+<details><summary>Answer</summary>
+<p>Data augmentation makes new training examples by changing existing ones in ways that keep the label correct. It acts as a regularizer and teaches the model which changes to ignore.</p>
+<ul>
+<li><strong>Images:</strong> flips, crops, rotations, color changes, blur, random erasing, mixing two images.</li>
+<li><strong>Text:</strong> translation to another language and back, word replacement, paraphrases.</li>
+<li><strong>Audio:</strong> background noise, time shifts, speed changes.</li>
+</ul>
+<p><strong>Example:</strong> A mirrored photo of a cat is still a cat, so a horizontal flip is safe. A mirrored &quot;b&quot; becomes a &quot;d&quot;, so the same flip is wrong for reading letters.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Do you augment the validation set?&quot;</em> No. It should look like real inputs. Averaging predictions over several augmented copies of a test input is a separate technique, called test-time augmentation.</li>
+<li><em>&quot;What if the target is a box and not a class?&quot;</em> The target must change with the image. If you flip the image, flip the box coordinates too.</li>
+</ul>
+</details>
+<p><a href="../../#ml-data-augmentation">Mark done or take notes</a></p>
+</section>
+<section id="ml-text-features">
+<h2>What features can you build from text?</h2>
+<details><summary>Answer</summary>
+<p>Models need numbers, so each text must become a vector. There are three common levels. They differ in what they can tell apart.</p>
+<table>
+<thead>
+<tr>
+<th>Representation</th>
+<th>One text becomes</th>
+<th>Can tell apart</th>
+<th>Cannot see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word counts (bag of words)</td>
+<td>A long vector with one slot per vocabulary word</td>
+<td>Which words occur, and how often</td>
+<td>Order, synonyms</td>
+</tr>
+<tr>
+<td>TF-IDF</td>
+<td>The same slots, with rare words weighted up</td>
+<td>Typical words from filler</td>
+<td>Order, synonyms</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>A few hundred learned numbers</td>
+<td>Meaning, even in different words</td>
+<td>Exact codes and rare names, often</td>
+</tr>
+</tbody>
+</table>
+<p>Begin with TF-IDF and a linear classifier. It is fast, easy to inspect, and hard to beat when single words decide the label.</p>
+<p><strong>Example:</strong> &quot;good, not bad&quot; and &quot;bad, not good&quot; have the same word counts, so their cosine similarity is 1, although the opinions are opposite. Use word pairs instead: &quot;good not&quot; and &quot;not bad&quot; against &quot;bad not&quot; and &quot;not good&quot;. No pair is shared, so the similarity is 0.</p>
+<p>For TF-IDF, take 1,000 recipes. &quot;Salt&quot; is in 800 and &quot;saffron&quot; in 5. With <span class="tex" data-block="0">\ln(N / \text{df})</span>, salt gets a weight of 0.22 and saffron gets 5.30.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You want to predict the cuisine of a recipe from its text. What is your first model?</p>
+<p><strong>Candidate:</strong> TF-IDF on single words and word pairs, then logistic regression. Ingredients say a lot about the cuisine, so I expect it to do well. I can also read the top words of each cuisine to check it.</p>
+<p><strong>Interviewer:</strong> Word pairs make the vocabulary explode. How do you control that?</p>
+<p><strong>Candidate:</strong> I drop pairs that appear in fewer than, say, 5 recipes and cap the total number. The vectors are stored in sparse form, so the zeros cost no memory.</p>
+<p><strong>Interviewer:</strong> Now users search for &quot;something light for a hot day&quot;. Does TF-IDF still work?</p>
+<p><strong>Candidate:</strong> Poorly. A cold cucumber soup may contain none of those words. I would embed the query and the recipes and return the nearest ones.</p>
+<p><strong>Interviewer:</strong> Would you then drop TF-IDF?</p>
+<p><strong>Candidate:</strong> No. For a search like &quot;ras el hanout&quot;, an exact word match is very reliable. I would combine both rankings and measure on real queries.</p>
+<p><strong>Interviewer:</strong> A word at prediction time was not in the training vocabulary. What happens?</p>
+<p><strong>Candidate:</strong> TF-IDF ignores it. Most embedding models split it into known smaller pieces, so they still get some signal.</p>
+</details>
+<p><a href="../../#ml-text-features">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

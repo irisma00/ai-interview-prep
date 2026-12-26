@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text representation: NLP interview questions | AI interview prep</title>
+<meta name="description" content="5 NLP interview questions on Text representation, with answers and mock interviews: What is the bag-of-words model? What does TF-IDF measure? What is latent semantic indexing?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/nlp/text-representation/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Text representation: NLP interview questions | AI interview prep">
+<meta property="og:description" content="5 NLP interview questions on Text representation, with answers and mock interviews: What is the bag-of-words model? What does TF-IDF measure? What is latent semantic indexing?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/nlp/text-representation/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Text representation: NLP interview questions</h1>
+<ul class="toc"><li><a href="#nlp-bag-of-words">What is the bag-of-words model?</a></li><li><a href="#nlp-tfidf">What does TF-IDF measure?</a></li><li><a href="#nlp-lsi">What is latent semantic indexing?</a></li><li><a href="#nlp-embeddings">What is a word embedding?</a></li><li><a href="#nlp-embedding-methods">Which word embedding methods are common?</a></li></ul>
+<section id="nlp-bag-of-words">
+<h2>What is the bag-of-words model?</h2>
+<details><summary>Answer</summary>
+<p>Bag of words represents a text by how often each vocabulary word appears in it. Every document becomes a long vector of counts, mostly zeros. Order and grammar are lost. It is simple, fast and easy to inspect, and it works well for topic classification.</p>
+<p><strong>Example:</strong> With the vocabulary (cat, dog, likes, the), &quot;the dog likes the cat&quot; becomes (1, 1, 1, 2). &quot;The cat likes the dog&quot; gives the same vector, although it means something else.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you bring back some word order?&quot;</em> Add bigrams, such as &quot;not good&quot;. The vocabulary grows quickly, so drop rare ones.</li>
+<li><em>&quot;What happens to words not in the vocabulary?&quot;</em> They are ignored. The hashing trick avoids a fixed vocabulary, at the price of some collisions.</li>
+<li><em>&quot;Which model fits these vectors?&quot;</em> Linear models and naive Bayes, which handle many sparse features well.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-bag-of-words">Mark done or take notes</a></p>
+</section>
+<section id="nlp-tfidf">
+<h2>What does TF-IDF measure?</h2>
+<details><summary>Answer</summary>
+<p>TF-IDF gives each word in a document a weight. The weight grows with the number of times the word occurs in that document (term frequency, tf) and falls with the number of documents that use it (document frequency, df). A word that is common everywhere says little about any one text, so its weight is small.</p>
+<p><span class="tex" data-block="1">\text{tfidf}(t, d) = \text{tf}(t, d) \cdot \log\frac{N}{\text{df}(t)}</span></p>
+<p>N is the size of the collection. The method only counts exact words. It does not know that &quot;aubergine&quot; and &quot;eggplant&quot; are the same thing, and it cannot tell who did what to whom.</p>
+<p><strong>Example:</strong> A site has 200 recipes. One of them uses &quot;saffron&quot; 3 times, and only 4 recipes use it at all: 3 × ln(200 / 4) = 11.7. The same recipe uses &quot;add&quot; 6 times, but 160 recipes do too: 6 × ln(200 / 160) = 1.3. &quot;Saffron&quot; describes the recipe far better, although &quot;add&quot; occurs twice as often.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why take the log?&quot;</em> The raw ratio N / df grows too fast. With 200 documents it runs from 1 for a word in every document to 200 for a word in a single one. The log turns that range into 0 to 5.3, so one rare word does not drown out all the others.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Someone types &quot;saffron rice&quot; into a recipe site. How do you rank the recipes without a trained model?</p>
+<p><strong>Candidate:</strong> I turn each recipe into a TF-IDF vector and do the same with the query. Then I sort the recipes by cosine similarity with the query. A recipe that uses &quot;saffron&quot; several times rises, because few other recipes contain that word.</p>
+<p><strong>Interviewer:</strong> What happens if you leave out the document frequency?</p>
+<p><strong>Candidate:</strong> Then words such as &quot;add&quot; and &quot;minutes&quot; dominate the vectors, and all recipes look alike. The logarithm of N over df pushes them down. A word in every recipe gets a weight of exactly 0.</p>
+<p><strong>Interviewer:</strong> I ran a library and its weights do not match your formula.</p>
+<p><strong>Candidate:</strong> Libraries use variants. Many add 1 inside the fraction so that an unseen word cannot cause a division by zero, some add 1 to the logarithm, and some scale each vector to length 1. The ranking is usually similar.</p>
+<p><strong>Interviewer:</strong> What would you improve first?</p>
+<p><strong>Candidate:</strong> I would use BM25. It limits how much repeated words help and corrects for document length. For synonyms, I would add embeddings and combine the two scores, because exact words still matter for names and codes.</p>
+</details>
+<p><a href="../../#nlp-tfidf">Mark done or take notes</a></p>
+</section>
+<section id="nlp-lsi">
+<h2>What is latent semantic indexing?</h2>
+<details><summary>Answer</summary>
+<p>Latent semantic indexing (LSI), also called latent semantic analysis, finds hidden topics in a collection. Build a matrix of terms by documents, usually with TF-IDF weights. Apply a truncated singular value decomposition (SVD) and keep the k largest components. Words and documents then become short dense vectors, and words used in similar documents end up close together.</p>
+<p><span class="tex" data-block="1">A \approx U_k \, \Sigma_k \, V_k^{\top}</span></p>
+<p><strong>Example:</strong> Take four documents: &quot;car engine repair&quot;, &quot;automobile engine repair&quot;, &quot;banana bread recipe&quot; and &quot;banana cake recipe&quot;. &quot;Car&quot; and &quot;automobile&quot; never share a document, so the cosine of their raw count vectors is 0. After LSI with k = 2 it is 1.0, because both occur with &quot;engine&quot; and &quot;repair&quot;. The cosine of &quot;car&quot; and &quot;banana&quot; stays 0.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is a good value for k?&quot;</em> The one with the best score on the real task. A few hundred is common for large collections.</li>
+<li><em>&quot;What are the weaknesses?&quot;</em> A word gets one vector for all its meanings, the components are hard to name, and adding documents means updating the decomposition.</li>
+<li><em>&quot;How does it differ from LDA?&quot;</em> LSI is linear algebra and its weights can be negative. LDA is a probability model: a document is a mix of topics and a topic is a distribution over words.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-lsi">Mark done or take notes</a></p>
+</section>
+<section id="nlp-embeddings">
+<h2>What is a word embedding?</h2>
+<details><summary>Answer</summary>
+<p>A word embedding is a list of numbers, often a few hundred, that stands for a word. Training places words that occur in similar surroundings near each other, so distance carries meaning.</p>
+<ul>
+<li><strong>Static</strong> (word2vec, GloVe): one fixed vector per word, looked up in a table. All senses of the word share it.</li>
+<li><strong>Contextual</strong> (BERT and later models): the vector is computed from the whole sentence, so the same word gets a new vector in each use.</li>
+</ul>
+<p><strong>Example:</strong> &quot;Sofa&quot; and &quot;couch&quot; have a high cosine similarity, while &quot;sofa&quot; and &quot;volcano&quot; have a low one. In &quot;a crane flew over the lake&quot; and &quot;a crane lifted the beam&quot;, a static model uses the same vector for &quot;crane&quot; twice. A contextual model gives two vectors, one closer to birds and one closer to machines.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What are the risks of embeddings?&quot;</em> They absorb bias from the training text, such as linking jobs to one gender. Opposites such as &quot;hot&quot; and &quot;cold&quot; can also be close, because they appear in the same contexts. Close means related, not equal.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> What do you gain from embeddings over word counts?</p>
+<p><strong>Candidate:</strong> Similarity. With counts, &quot;sofa&quot; and &quot;couch&quot; are two unrelated columns. With embeddings they are neighbors, so what a model learns about one carries over to the other. The vectors are also short and dense instead of long and mostly zero.</p>
+<p><strong>Interviewer:</strong> Nobody labels which words are similar. Where does that come from?</p>
+<p><strong>Candidate:</strong> From the surroundings. Word2vec slides a window over raw text and trains on guessing which words share a window. &quot;Sofa&quot; and &quot;couch&quot; both appear near &quot;sit&quot; and &quot;cushion&quot;, so they need similar vectors to make similar guesses.</p>
+<p><strong>Interviewer:</strong> Is it true that king minus man plus woman gives queen?</p>
+<p><strong>Candidate:</strong> With a detail that is often left out. The usual test removes the three input words from the candidates. Without that rule, the closest word can be &quot;king&quot; itself, because the result has not moved far from it. So it shows some structure, but less than the slogan suggests.</p>
+<p><strong>Interviewer:</strong> I need one vector for a whole document.</p>
+<p><strong>Candidate:</strong> The simple baseline is the average of the word vectors. A better choice is a sentence-embedding model, which is trained so that similar texts are close. Long documents need splitting first, because the models have a length limit.</p>
+</details>
+<p><a href="../../#nlp-embeddings">Mark done or take notes</a></p>
+</section>
+<section id="nlp-embedding-methods">
+<h2>Which word embedding methods are common?</h2>
+<details><summary>Answer</summary>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How it learns</th>
+<th>Vector per word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LSA</td>
+<td>SVD on a term-document matrix</td>
+<td>One</td>
+</tr>
+<tr>
+<td>Word2vec, CBOW</td>
+<td>Predict a word from its neighbors</td>
+<td>One</td>
+</tr>
+<tr>
+<td>Word2vec, skip-gram</td>
+<td>Predict the neighbors from a word</td>
+<td>One</td>
+</tr>
+<tr>
+<td>GloVe</td>
+<td>Fit vectors to global co-occurrence counts</td>
+<td>One</td>
+</tr>
+<tr>
+<td>fastText</td>
+<td>Skip-gram or CBOW with character n-grams</td>
+<td>One, also for unseen words</td>
+</tr>
+<tr>
+<td>ELMo</td>
+<td>Bidirectional LSTM language model</td>
+<td>One per context</td>
+</tr>
+<tr>
+<td>BERT and similar</td>
+<td>Transformer trained on masked words</td>
+<td>One per context</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A typo such as &quot;recieve&quot; is unknown to word2vec. fastText builds its vector from character pieces and shares some of them, such as &quot;rec&quot;, with &quot;receive&quot;. So the typo still gets a usable vector.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;CBOW or skip-gram?&quot;</em> CBOW trains faster. Skip-gram does better on rare words.</li>
+<li><em>&quot;What is negative sampling?&quot;</em> Instead of a softmax over the whole vocabulary, the model separates real neighbors from a few random words. Training gets much cheaper.</li>
+<li><em>&quot;When is a static embedding still a good choice?&quot;</em> When speed and memory matter more than the last points of accuracy, or on small devices.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-embedding-methods">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

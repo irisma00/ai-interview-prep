@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequence models: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="3 machine learning interview questions on Sequence models, with answers and mock interviews: What kinds of recurrent neural networks are there? What is an LSTM, and what are its parts?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/sequence-models/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sequence models: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="3 machine learning interview questions on Sequence models, with answers and mock interviews: What kinds of recurrent neural networks are there? What is an LSTM, and what are its parts?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/sequence-models/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Sequence models: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-rnn-variants">What kinds of recurrent neural networks are there?</a></li><li><a href="#ml-lstm">What is an LSTM, and what are its parts?</a></li><li><a href="#ml-lstm-vs-transformer">How do LSTMs and transformers differ?</a></li></ul>
+<section id="ml-rnn-variants">
+<h2>What kinds of recurrent neural networks are there?</h2>
+<details><summary>Answer</summary>
+<p>A recurrent neural network (RNN) reads a sequence one step at a time and carries a hidden state forward: <span class="tex" data-block="0">h_t = \tanh(W x_t + U h_{t-1} + b)</span>. The variants change the cell or the direction.</p>
+<ul>
+<li><strong>Plain RNN:</strong> one hidden state. It forgets long-range information because gradients vanish.</li>
+<li><strong>LSTM:</strong> adds a cell state and three gates.</li>
+<li><strong>GRU:</strong> two gates and no separate cell state, so it has fewer parameters than an LSTM.</li>
+<li><strong>Bidirectional RNN:</strong> one pass forward and one backward, joined at each step.</li>
+<li><strong>Deep RNN:</strong> several recurrent layers on top of each other.</li>
+<li><strong>Encoder-decoder:</strong> one RNN reads the input and another writes the output.</li>
+</ul>
+<p>They also differ by input and output shape. Sentiment is many to one, image captioning is one to many, and translation is many to many.</p>
+<p><strong>Example:</strong> With 100 inputs and 128 hidden units, a standard LSTM layer has 117,248 parameters and a GRU has 87,936, which is three quarters.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;When can you not use a bidirectional RNN?&quot;</em> When you must predict before the whole sequence is known, such as in live forecasting or text generation.</li>
+<li><em>&quot;GRU or LSTM?&quot;</em> Results are often close. A GRU is smaller and faster, so try both on validation if it matters.</li>
+</ul>
+</details>
+<p><a href="../../#ml-rnn-variants">Mark done or take notes</a></p>
+</section>
+<section id="ml-lstm">
+<h2>What is an LSTM, and what are its parts?</h2>
+<details><summary>Answer</summary>
+<p>A long short-term memory network is an RNN with a separate memory, the cell state <span class="tex" data-block="0">c_t</span>. Gates decide what to erase, what to write and what to show. Each gate is a sigmoid layer, so its values lie between 0 (block) and 1 (let through). This lets the network keep information for many more steps than a plain RNN.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forget gate <span class="tex" data-block="0">f_t</span></td>
+<td>How much of the old memory to keep</td>
+</tr>
+<tr>
+<td>Input gate <span class="tex" data-block="0">i_t</span></td>
+<td>How much new content to write</td>
+</tr>
+<tr>
+<td>Candidate <span class="tex" data-block="0">\tilde{c}_t</span></td>
+<td>The new content, from a tanh layer</td>
+</tr>
+<tr>
+<td>Cell state <span class="tex" data-block="0">c_t</span></td>
+<td>The long-term memory</td>
+</tr>
+<tr>
+<td>Output gate <span class="tex" data-block="0">o_t</span></td>
+<td>How much of the memory to show</td>
+</tr>
+<tr>
+<td>Hidden state <span class="tex" data-block="0">h_t</span></td>
+<td>The output of the step</td>
+</tr>
+</tbody>
+</table>
+<p><span class="tex" data-block="1">c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t \qquad h_t = o_t \odot \tanh(c_t)</span></p>
+<p><strong>Example:</strong> In &quot;The keys to the old cabinet are&quot;, the cell state can hold &quot;plural subject&quot; from &quot;keys&quot; until the verb, past the singular word &quot;cabinet&quot;.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Why was the LSTM invented?</p>
+<p><strong>Candidate:</strong> A plain RNN multiplies the gradient by a similar factor at every step, so it vanishes over long sequences. The LSTM adds a memory cell that can carry information across many steps.</p>
+<p><strong>Interviewer:</strong> What exactly stops the gradient from vanishing?</p>
+<p><strong>Candidate:</strong> The cell state is updated by addition. Along that path, the gradient from one step to the next is multiplied by the forget gate. If the gate is near 1, the gradient passes almost unchanged.</p>
+<p><strong>Interviewer:</strong> Name the gates.</p>
+<p><strong>Candidate:</strong> Forget, input and output. Forget decides what to keep from the old memory, input decides what to write, and output decides what to show as the hidden state.</p>
+<p><strong>Interviewer:</strong> Does it solve the problem fully?</p>
+<p><strong>Candidate:</strong> No. When the forget gate is below 1, information still fades, and gradients can still explode, so people clip them. It also reads one step at a time, so it is slow on long sequences.</p>
+</details>
+<p><a href="../../#ml-lstm">Mark done or take notes</a></p>
+</section>
+<section id="ml-lstm-vs-transformer">
+<h2>How do LSTMs and transformers differ?</h2>
+<details><summary>Answer</summary>
+<p>An LSTM reads tokens in order and squeezes the past into a state of fixed size. A transformer uses attention, so every token can look directly at every other allowed token. That makes long-range links easier to learn and lets training run in parallel over the sequence. The price is that full attention compares all pairs, so its cost grows with the square of the length.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LSTM</th>
+<th>Transformer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reads the input</td>
+<td>One step at a time</td>
+<td>All positions in parallel during training</td>
+</tr>
+<tr>
+<td>Path between distant tokens</td>
+<td>Through every step between them</td>
+<td>One attention step</td>
+</tr>
+<tr>
+<td>Compute for length n</td>
+<td>Grows with n</td>
+<td>Attention grows with n²</td>
+</tr>
+<tr>
+<td>Word order</td>
+<td>Built in</td>
+<td>Needs position information</td>
+</tr>
+<tr>
+<td>Memory when generating</td>
+<td>Fixed-size state</td>
+<td>Stored keys and values grow with the length</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> To link word 1 and word 500, an LSTM must carry the information through 499 steps. A transformer can link them in one layer.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Why did transformers replace LSTMs for most language tasks?</p>
+<p><strong>Candidate:</strong> Two reasons. Attention links any two tokens directly, so long-range context is easier to learn. And training is parallel over the sequence, so GPUs are used well and we can train much larger models on more data.</p>
+<p><strong>Interviewer:</strong> So generation is parallel too?</p>
+<p><strong>Candidate:</strong> No. A standard decoder still produces one token at a time, because each token depends on the ones before it. The parallel gain is in training and in reading the prompt.</p>
+<p><strong>Interviewer:</strong> When would you still choose an LSTM?</p>
+<p><strong>Candidate:</strong> For a small model on a device, or a live stream where I process one step at a time with fixed memory. With a small dataset and no pretrained model, an LSTM can also be competitive.</p>
+<p><strong>Interviewer:</strong> Why does a transformer need position information?</p>
+<p><strong>Candidate:</strong> Attention without a mask treats its input as a set. If I shuffle the tokens, the outputs are just shuffled the same way. Position embeddings or rotary encodings tell it the order.</p>
+</details>
+<p><a href="../../#ml-lstm-vs-transformer">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

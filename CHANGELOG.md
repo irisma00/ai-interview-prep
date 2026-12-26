@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- One plain page per question group, a sitemap and link previews
+- Shorter titles for eight questions
+
 ## 1.0.0
 
 First release.

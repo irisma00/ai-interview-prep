@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text processing and structure: NLP interview questions | AI interview prep</title>
+<meta name="description" content="6 NLP interview questions on Text processing and structure, with answers and mock interviews: What are the usual text preprocessing steps? What do you do first with a new text dataset?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/nlp/text-processing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Text processing and structure: NLP interview questions | AI interview prep">
+<meta property="og:description" content="6 NLP interview questions on Text processing and structure, with answers and mock interviews: What are the usual text preprocessing steps? What do you do first with a new text dataset?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/nlp/text-processing/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Text processing and structure: NLP interview questions</h1>
+<ul class="toc"><li><a href="#nlp-preprocessing">What are the usual text preprocessing steps?</a></li><li><a href="#nlp-project-start">What do you do first with a new text dataset?</a></li><li><a href="#nlp-stemming-lemmatization">How do stemming and lemmatization differ?</a></li><li><a href="#nlp-pos-tagging">How would you do part-of-speech tagging?</a></li><li><a href="#nlp-dependency-parsing">What is dependency parsing?</a></li><li><a href="#nlp-ambiguity">What kinds of ambiguity appear in language?</a></li></ul>
+<section id="nlp-preprocessing">
+<h2>What are the usual text preprocessing steps?</h2>
+<details><summary>Answer</summary>
+<p>Preprocessing turns raw text into units a model can use. The steps depend on the model.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+<th>Classic model (word counts)</th>
+<th>Transformer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean</td>
+<td>Remove markup, fix encoding</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Tokenize</td>
+<td>Cut the text into units</td>
+<td>Words</td>
+<td>Subwords, with the model's own tokenizer</td>
+</tr>
+<tr>
+<td>Lowercase, drop punctuation</td>
+<td>Merge variants of a word</td>
+<td>Usually</td>
+<td>No, unless the tokenizer does it</td>
+</tr>
+<tr>
+<td>Remove stop words</td>
+<td>Drop words like &quot;the&quot; and &quot;of&quot;</td>
+<td>Sometimes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Stem or lemmatize</td>
+<td>Merge word forms</td>
+<td>Sometimes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>A subword tokenizer splits an unknown word into smaller pieces it does know, so nothing has to be thrown away as unknown.</p>
+<p><strong>Example:</strong> &quot;Two kittens CHASED the leaves!&quot; gives the lowercase words two, kittens, chased, the, leaves. Without the stop word &quot;the&quot;, a lemmatizer returns two, kitten, chase, leaf. A Porter stemmer returns &quot;leav&quot; for the last word, which is not English but still groups &quot;leaves&quot; with &quot;leaving&quot;.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;When does lowercasing hurt?&quot;</em> When a capital separates two meanings: &quot;Polish&quot; the language and &quot;polish&quot; the verb, or &quot;Apple&quot; and &quot;apple&quot;. Finding names also gets harder.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You get 30,000 messages from an app's feedback form. How do you prepare them?</p>
+<p><strong>Candidate:</strong> I read a sample first, then decide by model. For word counts with a linear classifier, I would remove markup, lowercase, split into words and perhaps lemmatize. For a transformer, I would fix broken characters, remove duplicates and stop there.</p>
+<p><strong>Interviewer:</strong> Why treat the transformer differently?</p>
+<p><strong>Candidate:</strong> It learned from ordinary text with capitals, punctuation and small words. If I strip those, I remove clues and hand it a kind of text it has rarely seen.</p>
+<p><strong>Interviewer:</strong> For the simple model, do you remove stop words?</p>
+<p><strong>Candidate:</strong> I would look at the list first. Many lists contain negations. &quot;It does not crash&quot; and &quot;it does crash&quot; would then become the same text, which is the worst possible mistake for feedback. I would keep the negations and add word pairs.</p>
+<p><strong>Interviewer:</strong> How do you know a step helps?</p>
+<p><strong>Candidate:</strong> I test it. I run the pipeline with and without the step and compare the validation score.</p>
+</details>
+<p><a href="../../#nlp-preprocessing">Mark done or take notes</a></p>
+</section>
+<section id="nlp-project-start">
+<h2>What do you do first with a new text dataset?</h2>
+<details><summary>Answer</summary>
+<ol>
+<li><strong>Read it.</strong> Look at a random sample by hand. Note the language, the length, the noise and the odd cases.</li>
+<li><strong>Define the target.</strong> Agree on labels and a metric. If labels are missing, write guidelines, have two people label the same sample and measure their agreement.</li>
+<li><strong>Clean it.</strong> Fix the encoding, strip markup, remove exact and near duplicates.</li>
+<li><strong>Split it.</strong> Make train, validation and test sets before fitting anything. Keep texts from the same author or thread together, and split by time if the model will run on future text.</li>
+<li><strong>Preprocess and extract features.</strong> Choose the steps that fit the model.</li>
+<li><strong>Build a baseline.</strong> TF-IDF with logistic regression is hard to beat on simple tasks.</li>
+</ol>
+<p><strong>Example:</strong> In a support ticket dataset, a sample shows that many tickets contain a copied email signature. Without removing it, the classifier learns the names in the signatures instead of the topic.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why remove duplicates before the split?&quot;</em> A copy in both train and test lets the model score by memory.</li>
+<li><em>&quot;Why fit the vocabulary on the training set only?&quot;</em> Test words and document frequencies would leak into the features, and the score would be too good.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-project-start">Mark done or take notes</a></p>
+</section>
+<section id="nlp-stemming-lemmatization">
+<h2>How do stemming and lemmatization differ?</h2>
+<details><summary>Answer</summary>
+<p>Both reduce word forms to a common base. Stemming strips endings with rules, so it is fast and may return something that is not a word. Lemmatization looks up the dictionary form and often uses the part of speech, so it is slower and returns a real word.</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Porter stemmer</th>
+<th>Lemmatizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ponies</td>
+<td>poni</td>
+<td>pony</td>
+</tr>
+<tr>
+<td>running (verb)</td>
+<td>run</td>
+<td>run</td>
+</tr>
+<tr>
+<td>better (adjective)</td>
+<td>better</td>
+<td>good</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> In a search engine, stemming lets the query &quot;connect&quot; match &quot;connected&quot; and &quot;connecting&quot;. The odd stems do not matter, because users never see them.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What are the typical errors of a stemmer?&quot;</em> Over-stemming merges different words: &quot;universe&quot; and &quot;university&quot; both become &quot;univers&quot;. Under-stemming keeps related forms apart, such as &quot;ran&quot; and &quot;run&quot;.</li>
+<li><em>&quot;Why does a lemmatizer need the part of speech?&quot;</em> &quot;Meeting&quot; as a verb becomes &quot;meet&quot;, but as a noun it stays &quot;meeting&quot;.</li>
+<li><em>&quot;Do transformer models need either?&quot;</em> No. Subword tokens and context cover word forms.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-stemming-lemmatization">Mark done or take notes</a></p>
+</section>
+<section id="nlp-pos-tagging">
+<h2>How would you do part-of-speech tagging?</h2>
+<details><summary>Answer</summary>
+<p>Part-of-speech tagging labels each token as a noun, verb, adjective and so on. It is a sequence labeling task, because the right tag depends on the neighbors. For most work, use a pretrained tagger from a library such as spaCy or Stanza. If the domain or language is unusual, fine-tune a transformer encoder with a classifier on each token.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Idea</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Most frequent tag</td>
+<td>Give each word its commonest tag</td>
+<td>A strong baseline</td>
+</tr>
+<tr>
+<td>Rules</td>
+<td>Hand-written patterns</td>
+<td>Easy to read, costly to maintain</td>
+</tr>
+<tr>
+<td>Hidden Markov model</td>
+<td>Score tag sequences and words, decode with Viterbi</td>
+<td>Fast, uses little context</td>
+</tr>
+<tr>
+<td>Conditional random field</td>
+<td>Score the whole sequence with rich features</td>
+<td>Good with little data</td>
+</tr>
+<tr>
+<td>BiLSTM or transformer</td>
+<td>Learn context from data</td>
+<td>Most accurate, most compute</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> In &quot;They book a flight&quot;, &quot;book&quot; is a verb. In &quot;They read a book&quot;, it is a noun. The word before it gives the clue.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you handle a word never seen in training?&quot;</em> Use its shape: endings such as &quot;-ing&quot;, capitals and digits. Subword models do this on their own.</li>
+<li><em>&quot;With subword tokens, which piece gets the tag?&quot;</em> Usually the first piece of each word. The other pieces are ignored in the loss.</li>
+<li><em>&quot;Is 97% accuracy good?&quot;</em> Less than it sounds. With 20 tokens per sentence and independent errors, only about 54% of sentences would be fully right.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-pos-tagging">Mark done or take notes</a></p>
+</section>
+<section id="nlp-dependency-parsing">
+<h2>What is dependency parsing?</h2>
+<details><summary>Answer</summary>
+<p>Dependency parsing finds the grammatical structure of a sentence as links between words. Each word points to one head, and the link has a label such as subject or object. One word is the root, so the result is a tree.</p>
+<p>There are two main families:</p>
+<ul>
+<li><strong>Transition-based:</strong> read left to right and build the tree with shift and arc actions chosen by a classifier. It runs in linear time.</li>
+<li><strong>Graph-based:</strong> score every possible link and take the best tree. It is slower and handles long links well.</li>
+</ul>
+<p><strong>Example:</strong> In &quot;The cat chased a mouse&quot;, &quot;chased&quot; is the root, &quot;cat&quot; is its subject, &quot;mouse&quot; is its object, and &quot;the&quot; and &quot;a&quot; attach to their nouns.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How does it differ from constituency parsing?&quot;</em> Constituency parsing groups words into nested phrases, such as noun phrases. Dependency parsing links single words. Dependency trees suit languages with free word order.</li>
+<li><em>&quot;How is it evaluated?&quot;</em> UAS is the share of words with the right head. LAS also needs the right label.</li>
+<li><em>&quot;What is it used for?&quot;</em> Extracting who did what to whom, and checking grammar. Large language models now do many of these tasks directly.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-dependency-parsing">Mark done or take notes</a></p>
+</section>
+<section id="nlp-ambiguity">
+<h2>What kinds of ambiguity appear in language?</h2>
+<details><summary>Answer</summary>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Source of the ambiguity</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lexical</td>
+<td>A word has several meanings</td>
+<td>&quot;She saw a bat&quot;: animal or sports gear</td>
+</tr>
+<tr>
+<td>Syntactic</td>
+<td>The sentence has several structures</td>
+<td>&quot;Old men and women&quot;: are the women old too?</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>It is unclear what a quantifier covers</td>
+<td>&quot;Every student read a book&quot;: the same book or different ones?</td>
+</tr>
+<tr>
+<td>Referential</td>
+<td>It is unclear what a pronoun points to</td>
+<td>&quot;The box did not fit in the bag because it was too big&quot;</td>
+</tr>
+<tr>
+<td>Pragmatic</td>
+<td>The intent differs from the words</td>
+<td>&quot;Can you open the window?&quot; is a request, not a question about ability</td>
+</tr>
+</tbody>
+</table>
+<p>Lexical ambiguity has two forms. In homonymy the meanings are unrelated, such as the bat above. In polysemy they are related, such as &quot;paper&quot; as a material and as a published article.</p>
+<p><strong>Example:</strong> Search for &quot;jaguar speed&quot; could mean the animal or the car. Earlier queries or clicks settle it.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do models deal with it?&quot;</em> Contextual models give a word a different vector in each sentence, so the context picks the meaning.</li>
+<li><em>&quot;What if the context is not enough?&quot;</em> Ask the user, or return several readings. A system that guesses silently is the worst choice when the cost of an error is high.</li>
+</ul>
+</details>
+<p><a href="../../#nlp-ambiguity">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

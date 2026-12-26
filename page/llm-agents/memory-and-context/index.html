@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory and context: LLM agent interview questions | AI interview prep</title>
+<meta name="description" content="4 LLM agent interview questions on Memory and context, with answers and mock interviews: What is context engineering? The conversation no longer fits the context window. What are the options?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm-agents/memory-and-context/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Memory and context: LLM agent interview questions | AI interview prep">
+<meta property="og:description" content="4 LLM agent interview questions on Memory and context, with answers and mock interviews: What is context engineering? The conversation no longer fits the context window. What are the options?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm-agents/memory-and-context/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Memory and context: LLM agent interview questions</h1>
+<ul class="toc"><li><a href="#agent-context-engineering">What is context engineering?</a></li><li><a href="#agent-compaction">The conversation no longer fits the context window. What are the options?</a></li><li><a href="#agent-memory">Which kinds of memory does an agent need, and how do you build them?</a></li><li><a href="#agent-long-running">How does an agent work for hours, over many context windows?</a></li></ul>
+<section id="agent-context-engineering">
+<h2>What is context engineering?</h2>
+<details><summary>Answer</summary>
+<p>Context engineering means choosing what the model sees at each step: instructions, tool definitions, examples, retrieved text, history and notes. Prompt engineering writes one good instruction. Context engineering manages the whole input over many steps. The aim is the smallest set of tokens that lets the model take the next step well.</p>
+<p>More is not better. Studies find that models use information less reliably as the input grows, and that facts in the middle can be missed more often than those at the start or the end.</p>
+<table>
+<thead>
+<tr>
+<th>Move</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Select</td>
+<td>Load a file or passage when it is needed, and keep only its path until then</td>
+</tr>
+<tr>
+<td>Shorten</td>
+<td>Cut long tool results, drop old ones, summarize finished work</td>
+</tr>
+<tr>
+<td>Store outside</td>
+<td>Write notes, plans and large results to files</td>
+</tr>
+<tr>
+<td>Separate</td>
+<td>Give a subtask to an agent with its own clean context</td>
+</tr>
+<tr>
+<td>Order</td>
+<td>Stable parts first, current goal and newest facts at the end</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A log search returns 80,000 tokens. Instead, the tool saves the output to a file and returns the path, the number of lines and the 20 lines around the first error. The agent can open more if it needs to.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Should failed attempts stay in the context?&quot;</em> Usually yes, in short form. If the model sees what failed, it is less likely to try it again.</li>
+<li><em>&quot;How long should the system prompt be?&quot;</em> As short as it can be while still covering the behavior you need. Test it with the shortest version first, and add a rule when a real failure shows the need.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>, <a href="https://www.trychroma.com/research/context-rot">Context rot</a>, <a href="https://arxiv.org/abs/2307.03172">Lost in the middle</a>, <a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Context engineering lessons from Manus</a></p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Your agent works well for ten steps and gets confused after fifty. The context window is not full. What is going on?</p>
+<p><strong>Candidate:</strong> The window is a hard limit, but quality drops earlier. After fifty steps, most of the input is old tool output. The goal is one line far away at the top. I would first look at what fills the context, by type.</p>
+<p><strong>Interviewer:</strong> It is 85% tool results.</p>
+<p><strong>Candidate:</strong> Then I start there. Most old results are never used again. I replace them with a short line: which call it was, and where the full output is stored. The agent can fetch it again. That loses little, compared with a summary of everything.</p>
+<p><strong>Interviewer:</strong> And the goal?</p>
+<p><strong>Candidate:</strong> I keep a checklist of the task and place the current version near the end of the input. The agent updates it as it works. This helps against drift.</p>
+<p><strong>Interviewer:</strong> Would a model with a larger window solve it?</p>
+<p><strong>Candidate:</strong> It would delay the hard limit, and I would pay more per step. It does not remove the noise. I might still use it, but I would test on the long tasks first.</p>
+<p><strong>Interviewer:</strong> If you edit old messages, what happens to your prompt cache?</p>
+<p><strong>Candidate:</strong> Right, that is the cost. The cache matches from the start of the prompt, so a change in the middle means everything after it is processed again. I would not clear results at each step. I would do it rarely and in large batches, when a threshold is reached.</p>
+<p><strong>Interviewer:</strong> How do you know that your cleaning does not hurt?</p>
+<p><strong>Candidate:</strong> I run long tasks with and without it and compare success, tokens and cost. I also check how often the agent repeats a call whose result I removed. If that happens a lot, I am removing too much.</p>
+</details>
+<p><a href="../../#agent-context-engineering">Mark done or take notes</a></p>
+</section>
+<section id="agent-compaction">
+<h2>The conversation no longer fits the context window. What are the options?</h2>
+<details><summary>Answer</summary>
+<p>Start with the cheapest loss: remove old tool results, since they can be fetched again. If that is not enough, summarize the older part and continue with the summary plus the newest messages. Keep the system prompt, the task and open decisions word for word. Cutting the oldest messages blindly is simple, but it can remove the goal or split a tool call from its result.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Keeps</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sliding window</td>
+<td>Newest messages</td>
+<td>Forgets early decisions</td>
+</tr>
+<tr>
+<td>Clear old tool results</td>
+<td>All reasoning and decisions</td>
+<td>Agent may fetch the same data again</td>
+</tr>
+<tr>
+<td>Summary (compaction)</td>
+<td>Main facts and decisions</td>
+<td>A detail that matters later is lost</td>
+</tr>
+<tr>
+<td>Notes in files</td>
+<td>What the agent chose to write down</td>
+<td>Notes are incomplete or never read</td>
+</tr>
+<tr>
+<td>Subagent</td>
+<td>Only the result of the subtask</td>
+<td>Caller cannot see how it was reached</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A coding agent reaches 80% of its window. The summary keeps the goal, the files changed, the failing test, the two approaches that did not work and the user's rule &quot;do not touch the public API&quot;. It drops the full text of 30 files, because they are still on disk.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What does a good summary contain?&quot;</em> The goal, constraints from the user, decisions with reasons, current state, open problems, next step, and paths to the details.</li>
+<li><em>&quot;How do you test it?&quot;</em> Compact real long runs in the middle and continue. Compare the success rate with runs that were not compacted, and ask questions about facts from the removed part.</li>
+<li><em>&quot;When should it start?&quot;</em> Before the window is full, since the summary itself needs room, and quality may already be falling.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Context editing</a></p>
+</details>
+<p><a href="../../#agent-compaction">Mark done or take notes</a></p>
+</section>
+<section id="agent-memory">
+<h2>Which kinds of memory does an agent need, and how do you build them?</h2>
+<details><summary>Answer</summary>
+<p>Short-term memory is the current context: the task, the history and recent results. Long-term memory is stored outside the model and loaded when it is relevant, so it survives the session. Building the storage is easy. The hard parts are deciding what to write, finding it at the right moment, and correcting or deleting it.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Holds</th>
+<th>Example</th>
+<th>Typical storage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working</td>
+<td>The current task</td>
+<td>Plan, last results</td>
+<td>Context window</td>
+</tr>
+<tr>
+<td>Episodic</td>
+<td>What happened</td>
+<td>&quot;Last week's import failed on empty dates&quot;</td>
+<td>Log with search</td>
+</tr>
+<tr>
+<td>Semantic</td>
+<td>Facts and preferences</td>
+<td>&quot;Prefers metric units&quot;</td>
+<td>Key and value, documents, vector index</td>
+</tr>
+<tr>
+<td>Procedural</td>
+<td>How to do things</td>
+<td>Steps of the release process</td>
+<td>Instruction files, code</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A user tells a travel agent: &quot;I am allergic to nuts.&quot; The agent stores this as a fact with the date and the source. Three months later, it books a flight and adds the allergy to the meal request. When the user says &quot;that was a wrong diagnosis&quot;, the entry is replaced, not joined by a second one.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is a vector database required?&quot;</em> No. A file or a table is enough for a small memory, and it is easier to read and fix. Add search when it no longer fits into the context.</li>
+<li><em>&quot;What did MemGPT propose?&quot;</em> It treats the context window like the fast memory of an operating system. The model moves information between the window and outside storage with function calls.</li>
+<li><em>&quot;When should memory be written?&quot;</em> Either during the conversation through a tool, which is immediate but distracts, or afterwards in a separate step, which can look at the whole session.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://arxiv.org/abs/2304.03442">Generative Agents</a>, <a href="https://arxiv.org/abs/2310.08560">MemGPT</a>, <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence in LangGraph</a></p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Design a memory for an assistant that talks to the same person for months.</p>
+<p><strong>Candidate:</strong> First I would ask what it should remember. I see three things: stable facts and preferences, open tasks, and past conversations that the user may refer to.</p>
+<p><strong>Interviewer:</strong> Take the preferences.</p>
+<p><strong>Candidate:</strong> A small structured profile: a key, a value, when it was said, and in which conversation. It is short, so I can load it at the start of each session with no search.</p>
+<p><strong>Interviewer:</strong> And the past conversations?</p>
+<p><strong>Candidate:</strong> Too long to load. After each session, I store a summary and index it with the full text behind it. The assistant gets a search tool for it. If the user says &quot;the restaurant we talked about&quot;, it searches.</p>
+<p><strong>Interviewer:</strong> How do you rank what the search returns?</p>
+<p><strong>Candidate:</strong> By relevance to the current message first, then by age and importance. The Generative Agents paper adds up these three scores. For a personal assistant, I would mark importance with rules at first, for example health and money are high.</p>
+<p><strong>Interviewer:</strong> The user moved from Rome to Oslo. Your memory has both cities.</p>
+<p><strong>Candidate:</strong> That is an update problem. When I write a new fact, I look for existing entries with the same key. If they conflict, the newer statement by the user wins, and the old one is closed with an end date. Hmm, and &quot;I'm in Oslo this week&quot; is not a move, so the step that writes must tell a temporary state from a lasting fact. If unsure, it asks.</p>
+<p><strong>Interviewer:</strong> What can go wrong with memory that would not happen without it?</p>
+<p><strong>Candidate:</strong> Errors become permanent. A wrong guess in one chat affects all later ones. An attacker can also plant an instruction through a web page that the assistant reads and stores. So I store only facts from the user, not from tool results, unless the user confirms. The user can see, edit and delete everything, and one user's memory is never searched for another.</p>
+<p><strong>Interviewer:</strong> How do you evaluate it?</p>
+<p><strong>Candidate:</strong> With long scripted conversations and questions at the end: facts said once, facts that changed, facts that were never said. For the last group, the right answer is that it does not know. I also measure whether answers get worse when unrelated memories are loaded.</p>
+</details>
+<p><a href="../../#agent-memory">Mark done or take notes</a></p>
+</section>
+<section id="agent-long-running">
+<h2>How does an agent work for hours, over many context windows?</h2>
+<details><summary>Answer</summary>
+<p>Keep the state of the work outside the model, in a form that a fresh context can pick up. Each session reads the state, finishes one small piece, checks it, and writes down what changed. The model may forget everything between sessions, but the files, the task list and the version history do not.</p>
+<p>What to keep outside:</p>
+<ul>
+<li>A list of work items, each with a check that shows when it is done.</li>
+<li>A progress note: what was done, what failed, what comes next.</li>
+<li>The work itself, saved after each finished item, for example as commits.</li>
+<li>A script that starts the environment and runs a basic test.</li>
+</ul>
+<p><strong>Example:</strong> An agent has to move 120 pages to a new design. The list has 120 entries, all open. Each session takes the next open page, moves it, compares a screenshot, commits, and marks it. A crash on page 57 loses at most that one page.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Which failures are typical?&quot;</em> The agent tries to do everything at once and runs out of context half way, or a later session sees some progress and declares the whole job done. Small items with checks work against both.</li>
+<li><em>&quot;Who may mark an item as done?&quot;</em> Best the harness, after the check passes. If the agent does it, it should not be able to change the check.</li>
+<li><em>&quot;When should a person look in?&quot;</em> At milestones, and when the agent is blocked or its assumptions have changed. A short report with evidence is easier to review than a transcript.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a></p>
+</details>
+<p><a href="../../#agent-long-running">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

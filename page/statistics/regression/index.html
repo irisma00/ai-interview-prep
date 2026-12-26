@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regression: statistics interview questions | AI interview prep</title>
+<meta name="description" content="5 statistics interview questions on Regression, with answers and mock interviews: What is linear regression, and how is it fitted? What are residuals, and what do they tell you?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/regression/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Regression: statistics interview questions | AI interview prep">
+<meta property="og:description" content="5 statistics interview questions on Regression, with answers and mock interviews: What is linear regression, and how is it fitted? What are residuals, and what do they tell you?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/regression/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Regression: statistics interview questions</h1>
+<ul class="toc"><li><a href="#stat-linear-regression">What is linear regression, and how is it fitted?</a></li><li><a href="#stat-residuals">What are residuals, and what do they tell you?</a></li><li><a href="#stat-coefficients">How do you interpret regression coefficients?</a></li><li><a href="#stat-multicollinearity">What is multicollinearity, and what do you do about it?</a></li><li><a href="#stat-loss-function">What is a loss function?</a></li></ul>
+<section id="stat-linear-regression">
+<h2>What is linear regression, and how is it fitted?</h2>
+<details><summary>Answer</summary>
+<p>Regression models how a target changes with one or more inputs, to predict it or to explain it. Linear regression predicts a number as a weighted sum of the inputs plus an intercept. Ordinary least squares picks the weights that make the sum of squared errors as small as possible. With one input the solution is short:</p>
+<p><span class="tex" data-block="1">b = \frac{\text{cov}(x, y)}{\text{var}(x)}, \qquad a = \bar{y} - b\,\bar{x}</span></p>
+<p>The usual assumptions are a linear relationship, independent errors and errors with constant variance. For tests and confidence intervals of the coefficients, normal errors matter only in small samples. The usual prediction interval for a single new value needs normal errors at any sample size, because it has to cover one new error, and more data does not make that error normal.</p>
+<p><strong>Example:</strong> Hours <code>[1, 2, 3, 4, 5]</code> and scores <code>[52, 58, 61, 70, 74]</code> give score = 46.2 + 5.6 × hours, with R² = 0.98. The prediction for 6 hours is 79.8.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What do you do about a funnel in the residuals?&quot;</em> The coefficients are still unbiased, but the usual standard errors are wrong. Use robust standard errors, or model the log of the target.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Explain linear regression to me.</p>
+<p><strong>Candidate:</strong> I predict a number from inputs by multiplying each input by a weight, adding them up and adding an intercept. The weights are the ones that minimize the sum of squared errors on the training data.</p>
+<p><strong>Interviewer:</strong> Why squared errors?</p>
+<p><strong>Candidate:</strong> They are smooth, they have a closed-form solution, and if the noise is normal they give the maximum likelihood estimate. The cost is that one outlier can pull the line. If that is a problem, I use absolute or Huber loss.</p>
+<p><strong>Interviewer:</strong> What does an R² of 0.98 tell you?</p>
+<p><strong>Candidate:</strong> The line explains 98% of the variance in the target on this data. It does not prove that the model is right or that it will predict well. R² on the training data never goes down when I add inputs, so I would check it on held-out data.</p>
+<p><strong>Interviewer:</strong> How do you check the assumptions?</p>
+<p><strong>Candidate:</strong> I plot residuals against predictions. A curve means the relationship is not linear. A funnel means the variance is not constant. For data ordered in time, I also check whether nearby residuals are correlated.</p>
+</details>
+<p><a href="../../#stat-linear-regression">Mark done or take notes</a></p>
+</section>
+<section id="stat-residuals">
+<h2>What are residuals, and what do they tell you?</h2>
+<details><summary>Answer</summary>
+<p>A residual is the actual value minus the predicted value. Residuals show what the model missed. In a good fit they look like noise around zero. A pattern means there is still structure to model.</p>
+<p><strong>Example:</strong> For the line score = 46.2 + 5.6 × hours, the prediction at 3 hours is 63.0 and the actual score is 61, so the residual is -2.0. The five residuals are 0.2, 0.6, -2.0, 1.4 and -0.2, and they sum to 0.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is a sum of zero a sign of a good fit?&quot;</em> No. Least squares with an intercept always gives that on its training data. Look at the size and the pattern.</li>
+<li><em>&quot;What is the difference between a residual and an error?&quot;</em> The error is the distance from the true line, which is unknown. The residual is the distance from the fitted line.</li>
+<li><em>&quot;Is a point with a small residual harmless?&quot;</em> Not always. A point far out in x can pull the line towards itself and end up with a small residual. Check leverage or Cook's distance.</li>
+</ul>
+</details>
+<p><a href="../../#stat-residuals">Mark done or take notes</a></p>
+</section>
+<section id="stat-coefficients">
+<h2>How do you interpret regression coefficients?</h2>
+<details><summary>Answer</summary>
+<p>A coefficient is the change in the predicted target for a one-unit rise in that input, with the other inputs held fixed. The intercept is the prediction when all inputs are 0, which may have no real meaning. A category becomes 0/1 columns, and each coefficient compares that category with the one left out.</p>
+<p><strong>Example:</strong> In price = 50,000 + 1,500 × area + 20,000 × has_garage, one more square meter adds 1,500 to the predicted price. For two homes of the same area, the one with a garage is predicted 20,000 higher.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does the largest coefficient mark the most important input?&quot;</em> Not by itself. It depends on the units. Standardize the inputs before comparing.</li>
+<li><em>&quot;What if the target is a log?&quot;</em> A coefficient b multiplies the target by e^b per unit. For small b, that is about 100 × b percent.</li>
+<li><em>&quot;Does adding a garage raise the price by 20,000?&quot;</em> Not proven. The coefficient is an association. Homes with garages may differ in ways the model does not include.</li>
+</ul>
+</details>
+<p><a href="../../#stat-coefficients">Mark done or take notes</a></p>
+</section>
+<section id="stat-multicollinearity">
+<h2>What is multicollinearity, and what do you do about it?</h2>
+<details><summary>Answer</summary>
+<p>Multicollinearity means some inputs can be predicted well from the others. The model cannot tell which one deserves the credit, so the coefficients get large standard errors, can change sign and move a lot when the data changes slightly. Predictions on similar data are mostly unaffected.</p>
+<p>Detect it with the variance inflation factor (VIF). Regress one input on all the others and take the R² of that fit:</p>
+<p><span class="tex" data-block="1">\text{VIF}_j = \frac{1}{1 - R_j^2}</span></p>
+<p>A VIF above 5 or 10 is the usual warning level.</p>
+<p><strong>Example:</strong> Two inputs have correlation 0.95. The VIF is 1 / (1 - 0.95²) = 10.3, so each standard error is √10.3 = 3.2 times larger than with uncorrelated inputs.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why not use lasso?&quot;</em> Lasso tends to keep one of a correlated group and drop the rest, and the choice can change from sample to sample. That is fine for a compact model and bad for explaining which feature matters.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You add a feature and another coefficient flips its sign. What happened?</p>
+<p><strong>Candidate:</strong> The two features are probably correlated. When they carry the same information, many pairs of weights fit almost equally well, so the individual coefficients become unstable. I would check the VIF.</p>
+<p><strong>Interviewer:</strong> Isn't a correlation matrix enough?</p>
+<p><strong>Candidate:</strong> It shows pairs only. One feature can be a combination of three others with no large pairwise correlation. VIF catches that, because it regresses each feature on all the rest.</p>
+<p><strong>Interviewer:</strong> The VIF is 12. Do you have to fix it?</p>
+<p><strong>Candidate:</strong> It depends on the goal. For prediction on similar data, I might leave it. If someone will read the coefficients, I need to act.</p>
+<p><strong>Interviewer:</strong> What are the options?</p>
+<p><strong>Candidate:</strong> Drop one of the features, combine them into one, or use ridge regression, which shrinks correlated weights together. PCA also removes the correlation, but the components are harder to explain. More data helps too.</p>
+</details>
+<p><a href="../../#stat-multicollinearity">Mark done or take notes</a></p>
+</section>
+<section id="stat-loss-function">
+<h2>What is a loss function?</h2>
+<details><summary>Answer</summary>
+<p>A loss function turns the gap between predictions and true values into one number that training tries to make small. The choice says which mistakes are costly: squared error punishes large misses most, absolute error treats every unit of error the same, and cross-entropy punishes confident wrong probabilities.</p>
+<p><strong>Example:</strong> Errors of 1 and 10 have squared losses of 1 and 100, but absolute losses of 1 and 10. One outlier therefore dominates a squared loss.</p>
+<p>The common losses and when to use each are in the machine learning notes, under the id <code>ml-loss-functions</code>.</p>
+</details>
+<p><a href="../../#stat-loss-function">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model evaluation: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="8 machine learning interview questions on Model evaluation, with answers and mock interviews: What are the training, validation and test sets for? How does k-fold cross-validation work?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/evaluation/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Model evaluation: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="8 machine learning interview questions on Model evaluation, with answers and mock interviews: What are the training, validation and test sets for? How does k-fold cross-validation work?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/evaluation/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Model evaluation: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-data-splits">What are the training, validation and test sets for?</a></li><li><a href="#ml-cross-validation">How does k-fold cross-validation work?</a></li><li><a href="#ml-stratified-cv">What is stratified cross-validation, and when should you use it?</a></li><li><a href="#ml-split-bug">What is wrong with a new random split for each model?</a></li><li><a href="#ml-precision-recall">What are precision, recall and F1, and when is accuracy misleading?</a></li><li><a href="#ml-roc-auc">What is a ROC curve, and when would you use PR-AUC instead?</a></li><li><a href="#ml-class-imbalance">What can you do when one class is rare?</a></li><li><a href="#ml-data-leakage">How does data leakage happen, and how do you prevent it?</a></li></ul>
+<section id="ml-data-splits">
+<h2>What are the training, validation and test sets for?</h2>
+<details><summary>Answer</summary>
+<p>Each set answers a different question. Training data answers &quot;which parameters fit?&quot;. Validation data answers &quot;which version of the model should I keep?&quot;. Test data answers &quot;how well will the chosen version do on new cases?&quot;. The last answer is only fair if the test data had no influence on the first two.</p>
+<p><strong>Example:</strong> Thirty models guess yes or no at random, so each has a true accuracy of 50%. You score all of them on 200 validation rows and keep the winner. On average, the winner scores about 57%. Nothing was learned: the 7 extra points come only from picking the best of 30. On a fresh test set it falls back to about 50%.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A teammate reports the validation score of their best model as the expected performance. Any objection?</p>
+<p><strong>Candidate:</strong> Yes. That score helped to select the model, so it is probably a bit too high. The more versions they compared, the larger the effect. I would ask for a score on data that nobody used for a decision.</p>
+<p><strong>Interviewer:</strong> How large should the test set be?</p>
+<p><strong>Candidate:</strong> Large enough for the difference I care about. For an accuracy near 90%, 1,000 test rows give a standard error of about 1 point. That cannot settle a difference of half a point.</p>
+<p><strong>Interviewer:</strong> You predict the energy use of buildings, with hourly rows from 80 buildings. How do you split?</p>
+<p><strong>Candidate:</strong> It depends on the use. For buildings the model has never seen, I put whole buildings in one set. For future hours of the same buildings, I cut by date.</p>
+<p><strong>Interviewer:</strong> You look at the test result, do not like it, and change the model. What now?</p>
+<p><strong>Candidate:</strong> The test set has now guided a decision, so it works as validation data. I need new untouched data for the final number, or I must at least report what I did.</p>
+</details>
+<p><a href="../../#ml-data-splits">Mark done or take notes</a></p>
+</section>
+<section id="ml-cross-validation">
+<h2>How does k-fold cross-validation work?</h2>
+<details><summary>Answer</summary>
+<p>Cross-validation lets every row serve for both training and validation, but never in the same round. You divide the rows into k groups, called folds. In each of k rounds, one fold is held out for scoring and the model is trained on the rest. The mean of the round scores is the estimate. Use it when a single validation set would be too small to trust. Skip it when one training run is already very expensive.</p>
+<p><strong>Example:</strong> You have 240 apartments and use 4 folds, so every round trains on 180 and scores on 60. The mean absolute errors of the rent predictions are 31, 28, 35 and 30 euros. Their mean is 31 euros and their standard deviation is 2.9. A rival model with a mean of 30 is not clearly better.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Why not hold out 60 apartments once and be done?</p>
+<p><strong>Candidate:</strong> The result would depend on which 60 I happened to draw. In a set this small, a few unusual apartments can move the error a lot. With folds, all 240 get scored.</p>
+<p><strong>Interviewer:</strong> Then why not use 240 folds?</p>
+<p><strong>Candidate:</strong> That is leave-one-out. It is a valid choice, but it needs 240 training runs. With 5 or 10 folds I usually learn enough for far less compute.</p>
+<p><strong>Interviewer:</strong> Some apartments are in the same building. Does that matter?</p>
+<p><strong>Candidate:</strong> Yes. Neighbors have similar rents, so the model could look up the building instead of learning what drives the price. I assign whole buildings to folds.</p>
+<p><strong>Interviewer:</strong> You use the folds to tune 50 settings. Is the best mean score an honest estimate?</p>
+<p><strong>Candidate:</strong> It is a little optimistic, because I selected on it. I would keep a separate test set, or use nested cross-validation: inner folds tune, and outer folds only score.</p>
+<p><strong>Interviewer:</strong> What do you deploy in the end?</p>
+<p><strong>Candidate:</strong> One new model, fitted on all 240 rows with the settings I selected. The fold models only existed to measure.</p>
+</details>
+<p><a href="../../#ml-cross-validation">Mark done or take notes</a></p>
+</section>
+<section id="ml-stratified-cv">
+<h2>What is stratified cross-validation, and when should you use it?</h2>
+<details><summary>Answer</summary>
+<p>Stratified cross-validation builds folds that each keep the class ratio of the full dataset. Use it for classification, above all when a class is rare or the dataset is small. Plain random folds can leave a fold with very few or no examples of the rare class, and then its score means little.</p>
+<p><strong>Example:</strong> A dataset has 100 rows and 10 positives. With 5 stratified folds, every fold has 2 positives and 18 negatives. With plain folds, one could have 0 positives, so its recall is undefined.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Can you stratify a regression target?&quot;</em> Yes. Cut the target into bins, such as quintiles, and stratify on the bins.</li>
+<li><em>&quot;When is stratifying not enough?&quot;</em> When rows are related. Rows from one patient must stay in one fold, so you need grouped folds, and you can combine both.</li>
+</ul>
+</details>
+<p><a href="../../#ml-stratified-cv">Mark done or take notes</a></p>
+</section>
+<section id="ml-split-bug">
+<h2>What is wrong with a new random split for each model?</h2>
+<details><summary>Answer</summary>
+<p>Take this helper, called once before each model is trained:</p>
+<pre><code class="language-python">def split(df):
+    r = np.random.rand(len(df))
+    return df[r &lt; 0.8], df[r &gt;= 0.8 &amp; r &lt; 0.9], df[r &gt;= 0.9]
+</code></pre>
+<p>Each call draws new random numbers, so each model gets different training, validation and test rows. A score difference may come from the split and not from the model. Also, a row used to test the first model may be used to train the second, so the test set is no longer held out for the project.</p>
+<p>There is a second bug. In Python, <code>&amp;</code> binds more tightly than <code>&gt;=</code>, so the middle filter raises a <code>TypeError</code>. Each comparison needs its own parentheses.</p>
+<pre><code class="language-python">def split(df, seed=0):
+    r = np.random.default_rng(seed).random(len(df))
+    return df[r &lt; 0.8], df[(r &gt;= 0.8) &amp; (r &lt; 0.9)], df[r &gt;= 0.9]
+</code></pre>
+<p>The best fix is to split once, save the row ids, and use the same split for every model.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is a fixed seed enough?&quot;</em> Only while the rows and their order stay the same. If data is added, assign each row by a hash of its id, so old rows never move between sets.</li>
+<li><em>&quot;How else can you reduce luck in the comparison?&quot;</em> Use the same cross-validation folds for both models and compare them fold by fold.</li>
+</ul>
+</details>
+<p><a href="../../#ml-split-bug">Mark done or take notes</a></p>
+</section>
+<section id="ml-precision-recall">
+<h2>What are precision, recall and F1, and when is accuracy misleading?</h2>
+<details><summary>Answer</summary>
+<p>Precision is the share of the model's alarms that are real. Recall is the share of the real cases that got an alarm. F1 combines both into one number and is only high when both are high.</p>
+<p><span class="tex" data-block="1">P = \frac{TP}{TP + FP} \qquad R = \frac{TP}{TP + FN} \qquad F_1 = \frac{2PR}{P + R}</span></p>
+<p>Accuracy counts all correct answers, including the easy &quot;nothing here&quot; ones. When real cases are rare, those easy answers fill the score and hide the misses.</p>
+<ul>
+<li><strong>Precision comes first</strong> when acting on an alarm is expensive or harmful, such as locking a customer's account.</li>
+<li><strong>Recall comes first</strong> when a miss is dangerous, such as a gas leak detector.</li>
+</ul>
+<p><strong>Example:</strong> A factory checks 5,000 parts, and 50 are cracked. The model rejects 60 parts, 45 of them cracked.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Calculation</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision</td>
+<td>45 / 60</td>
+<td>0.75</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>45 / 50</td>
+<td>0.90</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>2 × 0.75 × 0.90 / 1.65</td>
+<td>0.82</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>(5,000 - 15 - 5) / 5,000</td>
+<td>0.996</td>
+</tr>
+</tbody>
+</table>
+<p>A model that never rejects a part has an accuracy of 0.990. By accuracy the two look almost equal, yet one finds 45 cracks and the other finds none.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> The factory manager asks if this model is good. What do you say?</p>
+<p><strong>Candidate:</strong> I put it in their terms. It catches 9 of 10 cracked parts, and 1 of 4 rejected parts was fine. Then I ask what a missed crack costs compared with a wasted part.</p>
+<p><strong>Interviewer:</strong> A missed crack costs 100 times more. What do you change?</p>
+<p><strong>Candidate:</strong> I reject parts at a lower score. That catches more cracks and wastes more good parts. I pick the threshold with the lowest total cost on validation data.</p>
+<p><strong>Interviewer:</strong> Can I get perfect recall?</p>
+<p><strong>Candidate:</strong> Yes, by rejecting everything. Precision is then 50 / 5,000, or 1%. So recall means little without precision next to it.</p>
+<p><strong>Interviewer:</strong> What would F1 be for that model?</p>
+<p><strong>Candidate:</strong> About 0.02. An ordinary average of 0.01 and 1 is about 0.5, which would make a useless model look mediocre. F1 is pulled down by the weaker of the two.</p>
+<p><strong>Interviewer:</strong> The supplier improves and only 10 of 5,000 parts are cracked. What happens to your metrics?</p>
+<p><strong>Candidate:</strong> If cracks look the same as before, recall should hold. Precision drops, because there are fewer cracks to find and about as many false alarms.</p>
+</details>
+<p><a href="../../#ml-precision-recall">Mark done or take notes</a></p>
+</section>
+<section id="ml-roc-auc">
+<h2>What is a ROC curve, and when would you use PR-AUC instead?</h2>
+<details><summary>Answer</summary>
+<p>A ROC curve shows what a classifier gives up as its threshold moves: recall on one axis, and the share of negatives that are wrongly flagged on the other. The area under it, the AUC, measures ranking. It is the fraction of positive and negative pairs in which the positive has the higher score, with ties counted as half. Coin-flip scores give about 0.5.</p>
+<p>Neither axis depends on how many negatives there are for each positive. PR-AUC uses precision, which does. Choose PR-AUC when positives are rare and people act on the flagged items.</p>
+<p><strong>Example:</strong> Three positives score 0.9, 0.6 and 0.4. Four negatives score 0.7, 0.5, 0.3 and 0.2. The positives win 4, 3 and 2 comparisons, so the AUC is 9 / 12 = 0.75. Now repeat every negative 100 times:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>4 negatives</th>
+<th>400 negatives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ROC-AUC</td>
+<td>0.75</td>
+<td>0.75</td>
+</tr>
+<tr>
+<td>Precision when all 3 positives are found</td>
+<td>3 / 5 = 0.60</td>
+<td>3 / 203 = 0.01</td>
+</tr>
+<tr>
+<td>PR-AUC, as average precision</td>
+<td>0.76</td>
+<td>0.34</td>
+</tr>
+</tbody>
+</table>
+<p>The ranking is equally good in both cases, but the second one is far harder to use.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You multiply all scores by 10. What happens to the AUC?</p>
+<p><strong>Candidate:</strong> Nothing. Only the order counts, and the order is the same. For that reason AUC also says nothing about whether the scores are good probabilities.</p>
+<p><strong>Interviewer:</strong> Model A has a higher AUC than model B. Do you always ship A?</p>
+<p><strong>Candidate:</strong> No. The curves can cross. If the team can review only the top 100 cases a day, I compare the models on their top 100. B may win there.</p>
+<p><strong>Interviewer:</strong> Is a PR-AUC of 0.30 bad?</p>
+<p><strong>Candidate:</strong> I compare it with the share of positives, which is what random scores get on average. With 1% positives, 0.30 is far above chance. With 30% positives, it is no better than guessing.</p>
+<p><strong>Interviewer:</strong> Your validation AUC is 0.08. What do you do?</p>
+<p><strong>Candidate:</strong> I look for a bug before anything else. The model separates the classes well but in the wrong direction. Often the code reads the probability of the wrong class.</p>
+</details>
+<p><a href="../../#ml-roc-auc">Mark done or take notes</a></p>
+</section>
+<section id="ml-class-imbalance">
+<h2>What can you do when one class is rare?</h2>
+<details><summary>Answer</summary>
+<p>First ask if there is a real problem. Imbalance hurts for two reasons: there are few examples of the class you care about, and an ordinary loss gives that class little influence. Start with a plain model and a metric that looks at the rare class. Then change one thing at a time.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lower the threshold</td>
+<td>Flags more cases, no retraining</td>
+<td>More false alarms</td>
+</tr>
+<tr>
+<td>Weight the loss</td>
+<td>Gives rare examples more influence</td>
+<td>Probabilities are no longer calibrated</td>
+</tr>
+<tr>
+<td>Drop common examples</td>
+<td>Faster training</td>
+<td>Loses information</td>
+</tr>
+<tr>
+<td>Repeat or synthesize rare examples</td>
+<td>More rare cases per batch</td>
+<td>Memorizing a few rows</td>
+</tr>
+<tr>
+<td>Label more rare cases</td>
+<td>Adds real information</td>
+<td>Cost</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Of 20,000 pump readings, 160 come shortly before a breakdown. The usual balanced weight is <span class="tex" data-block="0">n / (2 n_c)</span>, where <span class="tex" data-block="0">n_c</span> is the size of the class. It gives 62.5 to a breakdown reading and 0.504 to a normal one, a ratio of 124. Each class then adds the same total weight of 10,000 to the loss.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Your pump model never predicts a breakdown. Is it broken?</p>
+<p><strong>Candidate:</strong> Maybe not. With so few breakdowns, its probabilities may all be below 0.5 and still rank the pumps well. I would check the ranking first and then set a lower threshold.</p>
+<p><strong>Interviewer:</strong> How do you choose that threshold?</p>
+<p><strong>Candidate:</strong> From the workload. If technicians can inspect 20 pumps a week, I set it so that about 20 are flagged, and I report how many breakdowns that catches.</p>
+<p><strong>Interviewer:</strong> You keep all breakdowns but only 5% of the normal readings for training. The model now says 50%. What is the real probability?</p>
+<p><strong>Candidate:</strong> Much lower. The odds in the sample are 1 to 1. In reality there are 20 times as many normal readings, so the odds are 1 to 20, which is about 4.8%.</p>
+<p><strong>Interviewer:</strong> Do you apply the same 5% sampling to the test data?</p>
+<p><strong>Candidate:</strong> No. I test on the mix the pumps really produce. Otherwise I would report far fewer false alarms per breakdown than the technicians will see.</p>
+<p><strong>Interviewer:</strong> What if you have only 8 breakdowns in total?</p>
+<p><strong>Candidate:</strong> Then no trick will give a reliable classifier. I would treat it as anomaly detection on normal readings, and collect more breakdown data.</p>
+</details>
+<p><a href="../../#ml-class-imbalance">Mark done or take notes</a></p>
+</section>
+<section id="ml-data-leakage">
+<h2>How does data leakage happen, and how do you prevent it?</h2>
+<details><summary>Answer</summary>
+<p>A model has leakage when it was built or scored with knowledge it cannot have in real use. The offline score is then too high, and nobody notices until launch. For every input, ask: at the moment of the prediction, would I know this value?</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>How it happens</th>
+<th>Prevention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target</td>
+<td>An input is recorded after the outcome, or because of it</td>
+<td>Check the time stamp of each input</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>The model trains on days later than those it is scored on</td>
+<td>Split by date</td>
+</tr>
+<tr>
+<td>Group</td>
+<td>Records of one person or device are in several sets</td>
+<td>Split by person or device</td>
+</tr>
+<tr>
+<td>Preparation</td>
+<td>Imputing, scaling or selecting used the held-out rows</td>
+<td>Fit these steps inside each training fold</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Take 80 rows with 3,000 random features and random labels, so no model can beat 50%. Someone picks the 15 features that differ most between the classes, using all rows, and then runs 5-fold cross-validation. In 200 simulated runs, the average accuracy was 88%. With the selection done inside each fold, it was 49%. <a href="https://hastie.su.domains/ElemStatLearn/">The Elements of Statistical Learning</a>, section 7.10.2, describes the same trap.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You forecast the daily sales of an ice cream shop. One input is a 7-day average of sales, centered on the day. Is that fine?</p>
+<p><strong>Candidate:</strong> No. A centered window contains the day itself and the three days after it. I would use only the days before the forecast is made.</p>
+<p><strong>Interviewer:</strong> Is the day's temperature a safe input?</p>
+<p><strong>Candidate:</strong> Only in the form I will have. In the morning I have a forecast and not the measured value. So I should train on old forecasts, or the model will trust the temperature too much.</p>
+<p><strong>Interviewer:</strong> The offline error is 5% and the live error is 15%. How do you find out if leakage is the cause?</p>
+<p><strong>Candidate:</strong> I rebuild the inputs for some past days using only what was stored at that time, and compare them with the training table. Any column that differs is a suspect. If all match, I look at whether customers or prices changed.</p>
+<p><strong>Interviewer:</strong> How would you stop this from happening again?</p>
+<p><strong>Candidate:</strong> I would store the time at which each value became known and have the training code reject anything later than the prediction time. The preparation steps go into the same pipeline object as the model.</p>
+</details>
+<p><a href="../../#ml-data-leakage">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

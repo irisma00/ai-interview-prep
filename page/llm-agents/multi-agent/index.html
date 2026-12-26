@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-agent systems: LLM agent interview questions | AI interview prep</title>
+<meta name="description" content="4 LLM agent interview questions on Multi-agent systems, with answers and mock interviews: When do several agents work better than one? How can agents be organized, and what is a handoff?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm-agents/multi-agent/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multi-agent systems: LLM agent interview questions | AI interview prep">
+<meta property="og:description" content="4 LLM agent interview questions on Multi-agent systems, with answers and mock interviews: When do several agents work better than one? How can agents be organized, and what is a handoff?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm-agents/multi-agent/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Multi-agent systems: LLM agent interview questions</h1>
+<ul class="toc"><li><a href="#agent-multi-agent-when">When do several agents work better than one?</a></li><li><a href="#agent-multi-agent-patterns">How can agents be organized, and what is a handoff?</a></li><li><a href="#agent-multi-agent-failures">Why do multi-agent systems fail?</a></li><li><a href="#agent-a2a">What is the A2A protocol, and how does it relate to MCP?</a></li></ul>
+<section id="agent-multi-agent-when">
+<h2>When do several agents work better than one?</h2>
+<details><summary>Answer</summary>
+<p>Use several agents when the task splits into independent parts that can run in parallel, when the material is too large for one context, or when parts need different tools or rights. Use one agent when the steps depend on each other or on shared details, as in most coding tasks. Start with one agent and split only when a measurement shows the need.</p>
+<table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>One agent</th>
+<th>Several agents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structure</td>
+<td>Each step builds on the last</td>
+<td>Parts do not need each other</td>
+</tr>
+<tr>
+<td>Main work</td>
+<td>Writing one consistent result</td>
+<td>Reading and searching widely</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Fits into one window</td>
+<td>Far larger than one window</td>
+</tr>
+<tr>
+<td>Value of the task</td>
+<td>Low or medium</td>
+<td>High enough to pay for many more tokens</td>
+</tr>
+</tbody>
+</table>
+<p>Published results support both sides. Anthropic reports that a lead agent with subagents beat a single agent by 90.2% on its internal research test, and that its multi-agent systems use about 15 times the tokens of a chat. A study with 260 configurations found changes from +80.8% on financial reasoning that splits well to −70.0% on sequential planning, compared with one agent.</p>
+<p><strong>Example:</strong> &quot;Find the opening hours and ticket prices of 60 museums&quot; splits into 60 lookups, so parallel agents help. &quot;Refactor this module&quot; does not: two agents that edit related functions make choices that do not fit together.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does adding a stronger model beat adding agents?&quot;</em> Often it is the simpler thing to try first. The study above also found that coordination brings less once a single agent is already good at the task.</li>
+<li><em>&quot;What do subagents protect the main agent from?&quot;</em> From noise. Failed searches and long pages stay in the subagent's context.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a>, <a href="https://arxiv.org/abs/2512.08296">Towards a science of scaling agent systems</a>, <a href="https://cognition.com/blog/dont-build-multi-agents">Don't build multi-agents</a></p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A team shows you a design with a planner, a coder, a tester and a reviewer agent. What do you say?</p>
+<p><strong>Candidate:</strong> I ask what a single agent with the same tools achieves. The roles copy a human team, but people split work because each knows and can do only so much. One model can do all four jobs. The split only adds places where information gets lost.</p>
+<p><strong>Interviewer:</strong> So there is no use for the reviewer?</p>
+<p><strong>Candidate:</strong> That one I might keep. A reviewer with a fresh context has not seen the reasoning of the coder, so it is less likely to accept a mistake for the same reason. It reads the result and the requirements and returns comments. It does not need to edit anything.</p>
+<p><strong>Interviewer:</strong> When would you use parallel agents?</p>
+<p><strong>Candidate:</strong> For reading. If a question needs 50 documents, five agents read ten each and return short findings. The lead agent sees five summaries and not 50 documents. Reading in parallel is safe because nobody changes anything. Writing in parallel is where conflicts start.</p>
+<p><strong>Interviewer:</strong> What do you lose?</p>
+<p><strong>Candidate:</strong> Details and money. The lead sees only what the others report, so each must return sources, and I let it open the original when something matters. The token cost is a multiple. For a question worth a few cents, that makes no sense.</p>
+<p><strong>Interviewer:</strong> How would you decide it with data?</p>
+<p><strong>Candidate:</strong> Same tasks, same tools and, this matters, the same token budget. Otherwise I only show that more tokens help. I compare success, cost and time, and split the results by task type.</p>
+</details>
+<p><a href="../../#agent-multi-agent-when">Mark done or take notes</a></p>
+</section>
+<section id="agent-multi-agent-patterns">
+<h2>How can agents be organized, and what is a handoff?</h2>
+<details><summary>Answer</summary>
+<p>The main choice is who owns the conversation. With a manager, one agent stays in charge and calls the others like tools. With a handoff, control moves to another agent, which then talks to the user itself. A manager gives one consistent answer. A handoff keeps each agent's instructions short.</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Control</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Manager with specialists as tools</td>
+<td>Stays with the manager</td>
+<td>One answer from several results</td>
+</tr>
+<tr>
+<td>Handoff</td>
+<td>Moves to the specialist</td>
+<td>Support with separate topics</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>Fixed order in code</td>
+<td>Stages that never change</td>
+</tr>
+<tr>
+<td>Parallel with merge</td>
+<td>Code or a lead agent</td>
+<td>Independent parts</td>
+</tr>
+<tr>
+<td>Shared board</td>
+<td>Agents read and write common state</td>
+<td>Open-ended work, hard to predict</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A triage agent finds out that the user wants a refund and hands off to the refund agent. The handoff contains the order number, the reason and what the user has already tried, so that nobody asks twice.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What must a task for a subagent contain?&quot;</em> The goal, what is out of scope, which sources and tools to use, the format of the result, and a budget. &quot;Research the chip market&quot; is too vague: two agents will do the same work.</li>
+<li><em>&quot;How do agents share large results?&quot;</em> Through files or a database, and they pass a reference. Text that is retold by each agent on the way loses details.</li>
+<li><em>&quot;What prevents endless handoffs?&quot;</em> A limit on their number, and a rule that an agent may not hand back without new information. After that, a person takes over.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://openai.github.io/openai-agents-python/multi_agent/">Orchestrating multiple agents, OpenAI Agents SDK</a>, <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a></p>
+</details>
+<p><a href="../../#agent-multi-agent-patterns">Mark done or take notes</a></p>
+</section>
+<section id="agent-multi-agent-failures">
+<h2>Why do multi-agent systems fail?</h2>
+<details><summary>Answer</summary>
+<p>Mostly because of the system around the models: unclear tasks, information that is not passed on, and missing checks of the result. A study of more than 1,600 annotated runs from seven frameworks groups the failures into 14 types in three categories.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Typical failures</th>
+<th>What helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System design</td>
+<td>Ignores the task or role, repeats steps, does not know when to stop</td>
+<td>Clear task text, limits, stop conditions in code</td>
+</tr>
+<tr>
+<td>Agents work against each other</td>
+<td>Wrong assumptions instead of questions, withheld information, drifting off topic</td>
+<td>Structured messages, shared facts, a way to ask</td>
+</tr>
+<tr>
+<td>Checking the result</td>
+<td>Stops too early, no check, wrong check</td>
+<td>Tests or a checker that looks at the goal, not only at the form</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> One agent books a room for an event and reads that the building closes at 18:00. It reports only &quot;room booked&quot;. Another agent plans the closing talk for 18:30. Each agent looks fine alone. The failure is only visible in the full trace.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you find the agent that caused a failure?&quot;</em> Trace the whole run with parent and child steps. Go back from the wrong result to the first step whose input was right and whose output was wrong.</li>
+<li><em>&quot;Will a better model fix it?&quot;</em> Only in part. A missing message or a missing check stays missing.</li>
+<li><em>&quot;How do errors spread?&quot;</em> If agents only pass on results, a mistake is taken as fact by the next one. A central check before merging catches more.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://arxiv.org/abs/2503.13657">Why do multi-agent LLM systems fail?</a>, <a href="https://arxiv.org/abs/2512.08296">Towards a science of scaling agent systems</a></p>
+</details>
+<p><a href="../../#agent-multi-agent-failures">Mark done or take notes</a></p>
+</section>
+<section id="agent-a2a">
+<h2>What is the A2A protocol, and how does it relate to MCP?</h2>
+<details><summary>Answer</summary>
+<p>Agent2Agent (A2A) is an open protocol with which agents from different teams or vendors find each other and exchange tasks. MCP connects one agent to tools and data. A2A connects an agent to another agent that keeps its own tools, memory and reasoning private. A system can use both.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MCP</th>
+<th>A2A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Other side</td>
+<td>Tool or data source</td>
+<td>Independent agent</td>
+</tr>
+<tr>
+<td>Unit of work</td>
+<td>A request, such as one tool call</td>
+<td>A task with an id and a state</td>
+</tr>
+<tr>
+<td>Discovery</td>
+<td>List of tools</td>
+<td>Agent card: a JSON file with skills, address and login method</td>
+</tr>
+<tr>
+<td>Long work and questions back</td>
+<td>Through extra requests and an extension for tasks</td>
+<td>Built in: a task can wait for input, stream updates, or fail</td>
+</tr>
+</tbody>
+</table>
+<p>As of December 2026, the released version of the A2A specification is 1.0.</p>
+<p><strong>Example:</strong> A travel agent books hotels through its own MCP tools. For the visa, it sends a task to the agent of a visa service. That agent answers &quot;input required: passport number&quot;. The travel agent asks the user and continues the same task.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Could you offer the other agent as a tool?&quot;</em> Yes, and for a short call with one answer that is simpler. A2A pays off for long tasks, questions back and agents that you do not control.</li>
+<li><em>&quot;Do agents inside one application need A2A?&quot;</em> Usually not. Function calls or a queue do the job.</li>
+<li><em>&quot;What about trust?&quot;</em> An answer from another agent is untrusted input. Check it, limit what it can trigger, and use normal service authentication.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://a2a-protocol.org/latest/specification/">A2A specification</a>, <a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/">A2A and MCP</a></p>
+</details>
+<p><a href="../../#agent-a2a">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

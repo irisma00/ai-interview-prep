@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tables and events: data coding interview questions | AI interview prep</title>
+<meta name="description" content="5 data coding interview questions on Tables and events, with answers and mock interviews: How do you join two tables by a key? How do you keep only the newest row per key?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/tables-and-events/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tables and events: data coding interview questions | AI interview prep">
+<meta property="og:description" content="5 data coding interview questions on Tables and events, with answers and mock interviews: How do you join two tables by a key? How do you keep only the newest row per key?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/tables-and-events/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Tables and events: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-join">How do you join two tables by a key?</a></li><li><a href="#dc-keep-newest">How do you keep only the newest row per key?</a></li><li><a href="#dc-sessions">How do you group events into sessions?</a></li><li><a href="#dc-group-mean">How do you compute one number per group from a list of rows?</a></li><li><a href="#dc-analyze-table">How do you turn raw predictions into a finding?</a></li></ul>
+<section id="dc-join">
+<h2>How do you join two tables by a key?</h2>
+<p>Two tables are lists of dictionaries. For each row of the left table, add the fields of the matching rows of the right table. Keep left rows without a match.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def left_join(left, right, key):
+    by_key = {}
+    for row in right:
+        by_key.setdefault(row[key], []).append(row)
+    nothing = {field: None for row in right for field in row}
+    joined = []
+    for row in left:
+        for match in by_key.get(row[key], [nothing]):
+            # listed twice: left fields come first and also win a name clash
+            joined.append({**row, **match, **row})
+    return joined
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; loans = [{&quot;book&quot;: 7, &quot;days&quot;: 12}, {&quot;book&quot;: 9, &quot;days&quot;: 3}, {&quot;book&quot;: 7, &quot;days&quot;: 30}]
+&gt;&gt;&gt; books = [{&quot;book&quot;: 7, &quot;title&quot;: &quot;Emma&quot;}, {&quot;book&quot;: 8, &quot;title&quot;: &quot;Ulysses&quot;}]
+&gt;&gt;&gt; for row in left_join(loans, books, &quot;book&quot;):
+...     print(row)
+{'book': 7, 'days': 12, 'title': 'Emma'}
+{'book': 9, 'days': 3, 'title': None}
+{'book': 7, 'days': 30, 'title': 'Emma'}
+</code></pre>
+<p><strong>How it works:</strong> This is a hash join. Put one table into a dictionary by key, then look up each row of the other. For n and m rows it costs O(n + m) plus the size of the result. Comparing every pair costs O(n * m).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A key that occurs twice on the right produces two result rows. A sum over the left fields then counts that row twice.</li>
+<li>Text and numbers never match: 7 and &quot;7&quot; are different keys. Convert both sides first. Numbers match by value, so 7 finds 7.0, and 1 even finds <code>True</code>.</li>
+<li>An empty right table has no rows to read field names from. The left rows then come back unchanged, without <code>None</code> fields.</li>
+<li><code>None</code> equals <code>None</code> here, so rows with missing keys match each other. In SQL they do not.</li>
+<li>Both tables may have a field of the same name. Here the left value wins without a warning, so rename such fields before the join.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you notice duplicate rows after a join?</em> Compare the number of rows before and after. If the right key should be unique, check that first. pandas does it with <code>validate=&quot;many_to_one&quot;</code>.</li>
+<li><em>Both tables are too large for memory. What now?</em> Sort both by the key and walk through them together, or split both by a hash of the key and join part by part.</li>
+<li><em>How do you get an inner join?</em> Use an empty list in place of <code>[nothing]</code>, and rows without a match disappear.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Add the book title to each loan. The titles are in a second table.</p>
+<p><strong>Candidate:</strong> Can a loan have a book that is not in the second table? And is each book listed once?</p>
+<p><strong>Interviewer:</strong> Some are missing. Each book should be listed once.</p>
+<p><strong>Candidate:</strong> I build a dictionary from book number to rows, then go through the loans. A loan without a match stays, with <code>None</code> as its title.</p>
+<p><strong>Interviewer:</strong> &quot;Should be listed once&quot;, I said. Your code keeps a list per key.</p>
+<p><strong>Candidate:</strong> On purpose. If a book is listed twice, a plain dictionary would silently keep the last one. With the list, the loan appears twice, and a check of the row count shows it.</p>
+<p><strong>Interviewer:</strong> After the join, the total of loan days went up. Why?</p>
+<p><strong>Candidate:</strong> That is the duplicate. A loan of 30 days that matches two rows adds 60. I would find the repeated keys on the right, decide which row is valid, and join again.</p>
+<p><strong>Interviewer:</strong> 10 million loans and 5,000 books: which table goes into the dictionary?</p>
+<p><strong>Candidate:</strong> The books. The dictionary must fit in memory, and the loans can be read one at a time from disk.</p>
+</details>
+<p><a href="../../#dc-join">Mark done or take notes</a></p>
+</section>
+<section id="dc-keep-newest">
+<h2>How do you keep only the newest row per key?</h2>
+<p>A table holds several versions of the same customer. Return the latest version of each.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def keep_newest(rows, key, time):
+    newest = {}
+    for row in rows:
+        held = newest.get(row[key])
+        if held is None or row[time] &gt;= held[time]:
+            newest[row[key]] = row
+    return list(newest.values())
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; versions = [
+...     {&quot;id&quot;: &quot;a&quot;, &quot;city&quot;: &quot;Lyon&quot;, &quot;at&quot;: &quot;2024-03-01&quot;},
+...     {&quot;id&quot;: &quot;b&quot;, &quot;city&quot;: &quot;Oslo&quot;, &quot;at&quot;: &quot;2024-01-15&quot;},
+...     {&quot;id&quot;: &quot;a&quot;, &quot;city&quot;: &quot;Nice&quot;, &quot;at&quot;: &quot;2024-06-20&quot;},
+...     {&quot;id&quot;: &quot;a&quot;, &quot;city&quot;: &quot;Metz&quot;, &quot;at&quot;: &quot;2024-02-11&quot;},
+... ]
+&gt;&gt;&gt; for row in keep_newest(versions, &quot;id&quot;, &quot;at&quot;):
+...     print(row)
+{'id': 'a', 'city': 'Nice', 'at': '2024-06-20'}
+{'id': 'b', 'city': 'Oslo', 'at': '2024-01-15'}
+</code></pre>
+<p><strong>How it works:</strong> The dictionary holds the best row seen so far for each key. A row replaces it if it is at least as new. One pass, O(n) time, and memory for one row per key. Sorting by time first also works, but costs O(n log n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>On a tie the later row in the file wins, because of <code>&gt;=</code>. Decide this together with the data owner.</li>
+<li>Dates as text compare correctly only in the form year, month, day with leading zeros. &quot;9 May&quot; comes after &quot;10 May&quot; as text.</li>
+<li>Times from different time zones must be converted to one zone first.</li>
+<li>The result follows the first appearance of each key, not the time.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you write it in SQL?</em> Number the rows with <code>ROW_NUMBER() OVER (PARTITION BY id ORDER BY at DESC)</code> and keep number 1.</li>
+<li><em>And in pandas?</em> <code>df.sort_values(&quot;at&quot;).drop_duplicates(&quot;id&quot;, keep=&quot;last&quot;)</code>.</li>
+<li><em>What if the newest row has an empty city?</em> Then &quot;newest row&quot; and &quot;newest known value per field&quot; are different tasks. For the second, update field by field and skip empty values.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> The customer table has duplicates. Keep the current row for each.</p>
+<p><strong>Candidate:</strong> What makes a row current: the largest timestamp, or the position in the file?</p>
+<p><strong>Interviewer:</strong> The timestamp.</p>
+<p><strong>Candidate:</strong> I go through the rows with a dictionary from customer to best row so far. If a row is newer than the one I hold, it takes the place.</p>
+<p><strong>Interviewer:</strong> The file is already sorted by time. Can you simplify?</p>
+<p><strong>Candidate:</strong> Yes, <code>{row[&quot;id&quot;]: row for row in rows}</code> keeps the last row per key. It depends on the order, though. One late row would break it without an error, so I prefer the comparison.</p>
+<p><strong>Interviewer:</strong> Two rows of one customer have the same time and different cities.</p>
+<p><strong>Candidate:</strong> The timestamp cannot decide. My code takes the later one in the file. If there is a version number, I compare the pair of time and version. I would also count such cases, since they can point to a problem upstream.</p>
+<p><strong>Interviewer:</strong> We train a model on these customers to predict who left in April.</p>
+<p><strong>Candidate:</strong> Then the newest row is the wrong one. A row from June knows things that nobody knew in April. I need the newest row before the prediction date, so I filter by time first.</p>
+</details>
+<p><a href="../../#dc-keep-newest">Mark done or take notes</a></p>
+</section>
+<section id="dc-sessions">
+<h2>How do you group events into sessions?</h2>
+<p>Each event is a user and a minute. A user's session ends when nothing happens for more than 30 minutes. Return user, start, end and number of events for each session.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def sessions(events, max_gap=30):
+    result = []
+    for user, minute in sorted(events):
+        last = result[-1] if result else None
+        if last and last[0] == user and minute - last[2] &lt;= max_gap:
+            last[2] = minute
+            last[3] += 1
+        else:
+            result.append([user, minute, minute, 1])
+    return [tuple(session) for session in result]
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; clicks = [(&quot;kim&quot;, 5), (&quot;lee&quot;, 8), (&quot;kim&quot;, 20), (&quot;kim&quot;, 50), (&quot;kim&quot;, 95), (&quot;lee&quot;, 9)]
+&gt;&gt;&gt; sessions(clicks)
+[('kim', 5, 50, 3), ('kim', 95, 95, 1), ('lee', 8, 9, 2)]
+</code></pre>
+<p><strong>How it works:</strong> Sorting puts the events of one user next to each other, in order of time. Then each event only has to be compared with the one before it: same user and a small gap extends the session, anything else opens a new one. The sort costs O(n log n), the loop O(n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The gap counts from the last event, not from the start. The first session above lasts 45 minutes, although the limit is 30.</li>
+<li>A gap of exactly 30 minutes still belongs to the session here. Write down which side the limit is on.</li>
+<li>A session with one event has length 0. The real time on the page is unknown.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you do it in SQL?</em> Get the previous time with <code>LAG</code> per user, mark a row with 1 if the gap is too large, and take a running sum of the marks. The sum is the session number.</li>
+<li><em>Events arrive live. How do you know that a session is over?</em> Only after 30 quiet minutes. Keep the open session per user and close it with a timer. Late events need an extra waiting time.</li>
+<li><em>Why 30 minutes?</em> It is a convention in web analytics. Plot the gaps between events: often there is a valley between short and long gaps, and the limit belongs there.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> From click logs, compute the number of sessions per user.</p>
+<p><strong>Candidate:</strong> What ends a session?</p>
+<p><strong>Interviewer:</strong> 30 minutes without a click.</p>
+<p><strong>Candidate:</strong> I sort by user and time. Then I compare each click with the previous one. If the user is the same and the gap is at most 30 minutes, the click belongs to the open session. If not, a new one starts.</p>
+<p><strong>Interviewer:</strong> Kim clicks at 5, 20, 50 and 95.</p>
+<p><strong>Candidate:</strong> The gaps are 15, 30 and 45. The first two stay within the limit, the third does not. So there are two sessions, 5 to 50 and 95 alone.</p>
+<p><strong>Interviewer:</strong> What if you forget to compare the user?</p>
+<p><strong>Candidate:</strong> Then Lee's first click could be added to Kim's session. In this data the time jumps back from 95 to 8, so the gap is negative and passes the check. A test with two users finds it.</p>
+<p><strong>Interviewer:</strong> We changed the limit to 60 minutes, and the average session got longer. Do people like the site more?</p>
+<p><strong>Candidate:</strong> No, the definition changed. Longer gaps now join sessions, so there are fewer and longer ones. Before comparing months I would recompute both with the same limit.</p>
+</details>
+<p><a href="../../#dc-sessions">Mark done or take notes</a></p>
+</section>
+<section id="dc-group-mean">
+<h2>How do you compute one number per group from a list of rows?</h2>
+<p>Given a list of dictionaries, return the mean of one field for each value of another field.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def average_by(rows, group, field):
+    running = {}
+    for row in rows:
+        entry = running.setdefault(row[group], [0, 0])
+        entry[0] += row[field]
+        entry[1] += 1
+    return {name: total / count for name, (total, count) in running.items()}
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; visits = [
+...     {&quot;clinic&quot;: &quot;north&quot;, &quot;wait&quot;: 12}, {&quot;clinic&quot;: &quot;south&quot;, &quot;wait&quot;: 30},
+...     {&quot;clinic&quot;: &quot;north&quot;, &quot;wait&quot;: 21}, {&quot;clinic&quot;: &quot;north&quot;, &quot;wait&quot;: 6},
+... ]
+&gt;&gt;&gt; average_by(visits, &quot;clinic&quot;, &quot;wait&quot;)
+{'north': 13.0, 'south': 30.0}
+</code></pre>
+<p><strong>How it works:</strong> One dictionary entry per group stores a sum and a count. <code>setdefault</code> creates the entry when a group appears for the first time. One pass over the rows, and memory grows with the number of groups only.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A row without a value (<code>None</code>) breaks the addition. If you skip it, skip it in the count as well.</li>
+<li>No rows give an empty dictionary, not an error.</li>
+<li>A group with one row gets a mean that looks as solid as the others. Return the counts too if people will compare groups.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What is the mean over all visits?</em> 17.25, from 69 minutes in 4 visits. The mean of the two clinic means is 21.5, which gives the single southern visit as much weight as three northern ones.</li>
+<li><em>How would you get a median per group?</em> Collect the values of each group in a list. A sum and a count do not contain it.</li>
+<li><em>And in pandas?</em> <code>df.groupby(&quot;clinic&quot;)[&quot;wait&quot;].mean()</code>. In SQL it is <code>AVG(wait)</code> with <code>GROUP BY clinic</code>.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Average waiting time per clinic, please. Each visit is a dictionary.</p>
+<p><strong>Candidate:</strong> Does every visit have a waiting time?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> I go through the rows once. For each clinic I keep a sum and a count. At the end I divide. For the four visits I get 13 for north and 30 for south.</p>
+<p><strong>Interviewer:</strong> So south is worse?</p>
+<p><strong>Candidate:</strong> That is one visit. I would show the count beside the average and wait for more data.</p>
+<p><strong>Interviewer:</strong> The visits are in 200 files on several machines.</p>
+<p><strong>Candidate:</strong> Each machine returns its sums and counts per clinic. Those can be added. Averages cannot be averaged, unless each has its count.</p>
+<p><strong>Interviewer:</strong> Now I want the average per clinic and per weekday.</p>
+<p><strong>Candidate:</strong> The key becomes a pair, such as <code>(&quot;north&quot;, &quot;Mon&quot;)</code>. The rest stays the same. There are more groups with fewer rows each, so the counts matter even more.</p>
+</details>
+<p><a href="../../#dc-group-mean">Mark done or take notes</a></p>
+</section>
+<section id="dc-analyze-table">
+<h2>How do you turn raw predictions into a finding?</h2>
+<p>A model looks at leaf photos and says if the plant is sick (1) or healthy (0). Photos come from three kinds of camera. Report the errors per camera and say what they mean.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">LEAF_CHECKS = [     # camera, sick in truth, sick by the model
+    (&quot;phone&quot;, 1, 1), (&quot;drone&quot;, 0, 1), (&quot;tripod&quot;, 0, 0), (&quot;drone&quot;, 1, 1),
+    (&quot;phone&quot;, 0, 0), (&quot;drone&quot;, 0, 1), (&quot;phone&quot;, 1, 0), (&quot;tripod&quot;, 1, 1),
+    (&quot;drone&quot;, 0, 0), (&quot;tripod&quot;, 0, 0), (&quot;phone&quot;, 0, 0), (&quot;drone&quot;, 0, 1),
+]
+
+
+def error_report(checks):
+    &quot;&quot;&quot;Per group: name, rows, share correct, misses, false alarms. Worst share
+    first.&quot;&quot;&quot;
+    groups = {}
+    for name, truth, guess in checks:
+        groups.setdefault(name, []).append((truth, guess))
+    report = []
+    for name, pairs in groups.items():
+        misses, false_alarms = pairs.count((1, 0)), pairs.count((0, 1))
+        share = 1 - (misses + false_alarms) / len(pairs)
+        report.append((name, len(pairs), share, misses, false_alarms))
+    report.sort(key=lambda line: line[2])
+    return report
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; for line in error_report(LEAF_CHECKS):
+...     print(line)
+('drone', 5, 0.4, 0, 3)
+('phone', 4, 0.75, 1, 0)
+('tripod', 3, 1.0, 0, 0)
+&gt;&gt;&gt; sum(truth == guess for _, truth, guess in LEAF_CHECKS), len(LEAF_CHECKS)
+(8, 12)
+&gt;&gt;&gt; sum(truth for _, truth, _ in LEAF_CHECKS)
+4
+</code></pre>
+<p><strong>How it works:</strong> Collect the (truth, guess) pairs per camera. A pair (1, 0) is a miss and a pair (0, 1) is a false alarm. Sort by the share of correct answers. The cost is O(n) plus the sort of the few groups.</p>
+<p><strong>What the result says:</strong></p>
+<ul>
+<li>The model is right on 8 of 12 photos. But only 4 plants are sick, so a model that always says &quot;healthy&quot; is also right on 8 of 12.</li>
+<li>3 of the 4 errors are false alarms, and all 3 come from the drone. The remaining error is a sick plant that was missed on a phone photo.</li>
+<li>Two problems of a different kind are hidden in one accuracy number. The groups have 3 to 5 photos, so this is a lead to follow, not a proof.</li>
+</ul>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Print the group size. A share of 1.0 from 3 photos says little.</li>
+<li><code>pairs.count</code> reads the list several times. That is fine for a report, and a <code>Counter</code> avoids it for large data.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What would you check next?</em> The three drone photos. Shadows, blur or height could look like spots on a leaf. Then check how many drone photos the training data had.</li>
+<li><em>What would you change first?</em> It depends on the cost. If a false alarm means an unneeded trip to the field, a higher threshold for drone photos may help at once.</li>
+<li><em>How do you report uncertainty?</em> Add an interval for each share, for example a Wilson interval or a bootstrap over photos.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Here are twelve predictions of a plant disease model. Tell me what you see.</p>
+<p><strong>Candidate:</strong> First the base rate. 4 of the 12 plants are sick. The model gets 8 right. Always answering &quot;healthy&quot; also gets 8 right, so accuracy alone does not show any value.</p>
+<p><strong>Interviewer:</strong> So the model is useless?</p>
+<p><strong>Candidate:</strong> No. It finds 3 of the 4 sick plants, and the constant answer finds none. Accuracy hides that. I would look at the kinds of errors and split them by camera.</p>
+<p><strong>Interviewer:</strong> Go on.</p>
+<p><strong>Candidate:</strong> The drone has 2 of 5 right, with 3 false alarms. The phone has 3 of 4 right, with 1 miss. The tripod has 3 of 3 right. So the false alarms come from one source.</p>
+<p><strong>Interviewer:</strong> Would you stop using the drone?</p>
+<p><strong>Candidate:</strong> Not after five photos. I would open those three photos, look for a common cause, and label maybe a hundred more drone photos. If the pattern stays, I would add drone photos to the training data.</p>
+<p><strong>Interviewer:</strong> You have one sentence for the farm manager.</p>
+<p><strong>Candidate:</strong> &quot;The model finds most sick plants, but on drone photos it raises too many false alarms, so please confirm those by eye for now.&quot;</p>
+</details>
+<p><a href="../../#dc-analyze-table">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

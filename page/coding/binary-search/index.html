@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary search: coding interview questions | AI interview prep</title>
+<meta name="description" content="3 coding interview questions on Binary search, with answers and mock interviews: 4. Median of Two Sorted Arrays. 35. Search Insert Position. 410. Split Array Largest Sum.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/binary-search/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Binary search: coding interview questions | AI interview prep">
+<meta property="og:description" content="3 coding interview questions on Binary search, with answers and mock interviews: 4. Median of Two Sorted Arrays. 35. Search Insert Position. 410. Split Array Largest Sum.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/binary-search/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Binary search: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-4">4. Median of Two Sorted Arrays</a></li><li><a href="#lc-35">35. Search Insert Position</a></li><li><a href="#lc-410">410. Split Array Largest Sum</a></li></ul>
+<section id="lc-4">
+<h2>4. Median of Two Sorted Arrays <small>Hard</small></h2>
+<p>Given two sorted lists with m and n numbers, return the median of all numbers together. The solution should run in O(log(m + n)). <a href="https://leetcode.com/problems/median-of-two-sorted-arrays/">Full problem on LeetCode</a>.</p>
+<p>Example: <code>[10, 20]</code> and <code>[1, 5, 9, 12]</code> give 9.5. Together they are 1, 5, 9, 10, 12, 20, and the two middle values are 9 and 10.</p>
+<p>Limits: up to 1000 numbers per list, at least one number in total.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can one list be empty?</td>
+<td>Yes, but not both.</td>
+</tr>
+<tr>
+<td>Can values repeat?</td>
+<td>Yes. The comparisons must accept equal values.</td>
+</tr>
+<tr>
+<td>What is the median for an even total?</td>
+<td>The average of the two middle values, so the result is a float.</td>
+</tr>
+<tr>
+<td>Is logarithmic time required?</td>
+<td>Yes. With at most 2000 numbers a merge would be fast enough, so the limit asks for a technique, not for speed.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Cut both lists into a left and a right part, so that the two left parts together hold half of all numbers. The cut is correct when every number on the left is at most every number on the right. Then the median depends only on the four numbers next to the cuts.</p>
+<p>Because the lists are sorted, two comparisons are enough:</p>
+<ul>
+<li><code>a_left &lt;= b_right</code></li>
+<li><code>b_left &lt;= a_right</code></li>
+</ul>
+<p>If <code>i</code> numbers of <code>a</code> are on the left, <code>b</code> must give <code>half - i</code>. So there is only one unknown, and it can be found by binary search.</p>
+<pre><code>a:              | 10 20        i = 0
+b:   1  5  9    | 12           j = 3
+     left half  | right half   median = (9 + 10) / 2
+</code></pre>
+<h3>Approaches</h3>
+<p>Code: <code>median_of_two_sorted_arrays.py</code></p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Idea</th>
+<th>Time</th>
+<th>Extra space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find_median_merge</code></td>
+<td>Merge, but only up to the middle</td>
+<td>O(m + n)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>find_median_kth</code></td>
+<td>Find the k-th smallest, drop about k / 2 numbers per step</td>
+<td>O(log(m + n))</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td><code>find_median</code></td>
+<td>Binary search for the cut in the shorter list</td>
+<td>O(log(min(m, n)))</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Details of <code>find_median</code>:</strong></p>
+<ul>
+<li><code>half = (m + n + 1) // 2</code>. For an odd total the left half gets the extra number, so the median is the largest number on the left.</li>
+<li>For an even total it is the average of the largest on the left and the smallest on the right.</li>
+<li>If <code>a_left &gt; b_right</code>, the cut in <code>a</code> is too far right, so <code>high = i - 1</code>. If <code>b_left &gt; a_right</code>, it is too far left, so <code>low = i + 1</code>.</li>
+<li>A missing neighbor becomes minus or plus infinity, so an empty part never breaks a comparison.</li>
+</ul>
+<p><strong>Why <code>find_median_kth</code> may drop numbers.</strong> Compare the (k // 2)-th remaining number of each list. Take the smaller one. Fewer than k // 2 numbers of each list can stand before it in the merged order, so its rank is at most k - 1. It and everything before it in its list can be dropped, and k shrinks by their count.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>Searching the longer list.</strong> Then <code>half - i</code> can become negative or larger than the other list.</li>
+<li><strong>Mixing two conventions.</strong> With <code>half = (total + 1) // 2</code> the odd median is the largest on the left. With <code>half = total // 2</code> it is the smallest on the right.</li>
+<li><strong>Using <code>&lt;</code> where <code>&lt;=</code> is needed.</strong> Equal values on both sides of the cut are fine.</li>
+<li><strong>Setting <code>high = len(a) - 1</code>.</strong> All of <code>a</code> can be on the left, so <code>i</code> must be able to reach <code>len(a)</code>.</li>
+</ul>
+<h3>Follow-ups</h3>
+<ul>
+<li><strong>What if the lists are not sorted?</strong> Join them and use quickselect: O(m + n) on average.</li>
+<li><strong>What if the lists are on two machines?</strong> Binary search sends only a few numbers per step, so about log(min(m, n)) messages are enough.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You get two sorted lists. Return the median of both lists combined.</p>
+<p><strong>Candidate:</strong> Can one of the lists be empty?</p>
+<p><strong>Interviewer:</strong> One of them, but not both.</p>
+<p><strong>Candidate:</strong> Are they sorted in ascending order, and can values repeat?</p>
+<p><strong>Interviewer:</strong> Ascending, and yes, values can repeat.</p>
+<p><strong>Candidate:</strong> If the total count is even, the median is the average of the two middle values, so I return a float?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> How long are the lists?</p>
+<p><strong>Interviewer:</strong> Up to a thousand numbers each. I would like O(log(m + n)) time.</p>
+<p><strong>Candidate:</strong> With two thousand numbers, a linear merge would be instant. So the bound is about the technique. I will still start with the merge as a baseline.</p>
+<p>Both lists are sorted, so I can walk through them with two pointers, as in merge sort. I do not have to store the merged list. I stop at the middle and remember the last two values. That is O(m + n) time and O(1) space.</p>
+<p><strong>Interviewer:</strong> Correct, but linear.</p>
+<p><strong>Candidate:</strong> Right. To be faster, I must not touch every number. I only need to know where the middle is.</p>
+<p>Imagine a cut in each list. The left parts together hold half of all numbers. If every number on the left is at most every number on the right, the median is right at the cut. For an even total it is the average of the largest number on the left and the smallest on the right. For an odd total I give the extra number to the left, and the median is the largest on the left.</p>
+<p><strong>Interviewer:</strong> How do you find the cuts?</p>
+<p><strong>Candidate:</strong> I only choose the cut in one list. If i numbers of the first list are on the left, the second list must provide half minus i. So I can binary search for i. I search in the shorter list, which takes O(log(min(m, n))) steps. It also keeps the second cut inside its list.</p>
+<p><strong>Interviewer:</strong> How do you know which way to go?</p>
+<p><strong>Candidate:</strong> Inside each list the order is already right. So I only compare across the lists. If the last left number of <code>a</code> is larger than the first right number of <code>b</code>, I took too many from <code>a</code>, and I go left. If the last left number of <code>b</code> is larger than the first right number of <code>a</code>, I took too few, and I go right. Otherwise the cut is correct.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def find_median(a, b):
+    if len(a) &gt; len(b):
+        a, b = b, a
+    half = (len(a) + len(b) + 1) // 2  # size of the left half
+    low, high = 0, len(a)
+    while low &lt;= high:
+        i = (low + high) // 2  # elements of a in the left half
+        j = half - i
+        a_left = a[i - 1] if i &gt; 0 else float(&quot;-inf&quot;)
+        a_right = a[i] if i &lt; len(a) else float(&quot;inf&quot;)
+        b_left = b[j - 1] if j &gt; 0 else float(&quot;-inf&quot;)
+        b_right = b[j] if j &lt; len(b) else float(&quot;inf&quot;)
+        if a_left &gt; b_right:
+            high = i - 1
+        elif b_left &gt; a_right:
+            low = i + 1
+        elif (len(a) + len(b)) % 2:
+            return float(max(a_left, b_left))
+        else:
+            return (max(a_left, b_left) + min(a_right, b_right)) / 2
+    raise ValueError(&quot;inputs must be sorted and not both empty&quot;)
+</code></pre>
+<p><code>i</code> is a count, not a position. So the last left number of <code>a</code> is <code>a[i - 1]</code>, and the first right number is <code>a[i]</code>.</p>
+<p><strong>Interviewer:</strong> Why the infinities?</p>
+<p><strong>Candidate:</strong> A cut can be at the very beginning or end of a list, so one side can be empty. If there is no left number, it must never be too large, so I use minus infinity. If there is no right number, it must never be too small, so I use plus infinity. Then the comparisons need no special cases.</p>
+<p><strong>Interviewer:</strong> Walk through an example.</p>
+<p><strong>Candidate:</strong> <code>a = [10, 20]</code> and <code>b = [1, 5, 9, 12]</code>. The total is 6, so half is 3.</p>
+<table>
+<thead>
+<tr>
+<th>low, high</th>
+<th>i</th>
+<th>j</th>
+<th>a_left, a_right</th>
+<th>b_left, b_right</th>
+<th>decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 2</td>
+<td>1</td>
+<td>2</td>
+<td>10, 20</td>
+<td>5, 9</td>
+<td>10 &gt; 9, go left: high = 0</td>
+</tr>
+<tr>
+<td>0, 0</td>
+<td>0</td>
+<td>3</td>
+<td>-inf, 10</td>
+<td>9, 12</td>
+<td>correct cut</td>
+</tr>
+</tbody>
+</table>
+<p>The total is even. The largest on the left is 9, and the smallest on the right is 10. The median is 9.5. The merged list 1, 5, 9, 10, 12, 20 confirms it.</p>
+<p><strong>Interviewer:</strong> And an odd total?</p>
+<p><strong>Candidate:</strong> <code>[4]</code> and <code>[1, 6]</code>. The total is 3 and half is 2. First i is 0 and j is 2. The last left number of <code>b</code> is 6, and the first right number of <code>a</code> is 4, so 6 &gt; 4 and I go right. Then i is 1 and j is 1. The left side is 4 and 1, the right side is 6. The median is the largest on the left, which is 4.</p>
+<p><strong>Interviewer:</strong> Which edge cases worry you?</p>
+<p><strong>Candidate:</strong> One empty list: <code>a</code> is empty after the swap, i is 0, and the infinities cover it. For <code>[]</code> and <code>[7]</code> I get 7. Very different lengths are fine, because I search the shorter list. Equal values are fine, because the cut is rejected only for strictly larger values. If all numbers of one list are smaller than the other list, the cut lies at an end of the shorter list.</p>
+<p><strong>Interviewer:</strong> What is the complexity?</p>
+<p><strong>Candidate:</strong> O(log(min(m, n))) time, because each step halves the range in the shorter list. O(1) space.</p>
+<p><strong>Interviewer:</strong> Do you know another logarithmic solution?</p>
+<p><strong>Candidate:</strong> Yes. The median is the k-th smallest number, or the average of two neighbors. To find the k-th smallest, I compare the numbers at distance k // 2 in both lists. The smaller one, and everything before it in its list, cannot come after the k-th smallest. I drop them and reduce k by that count. When k is 1, the answer is the smaller of the two first numbers. That takes O(log(m + n)) steps. It is easier to extend to any k, but the bound is slightly weaker. The cut version can also find the k-th smallest: I set <code>half = k</code> and limit <code>i</code> so that <code>j</code> stays inside the second list.</p>
+<p><strong>Interviewer:</strong> What if there are k sorted lists?</p>
+<p><strong>Candidate:</strong> The cut trick does not carry over directly. It works because one cut fixes the other, and that needs exactly two lists. I would merge with a heap that holds the first number of each list, and stop at the middle. That is O(N log k) for N numbers in total. If the values are integers in a known range, I could also binary search on the value, and count in each list how many numbers are not larger.</p>
+<p><strong>Interviewer:</strong> That is what I was looking for.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Median of Two Sorted Arrays:
+https://leetcode.com/problems/median-of-two-sorted-arrays/
+
+m and n are the lengths of the two arrays. At least one is not empty.
+&quot;&quot;&quot;
+
+
+def find_median_merge(a, b):
+    &quot;&quot;&quot;Merge up to the middle. O(m + n) time, O(1) extra space.&quot;&quot;&quot;
+    total = len(a) + len(b)
+    i = j = 0
+    previous = current = 0
+    for _ in range(total // 2 + 1):
+        previous = current
+        if j == len(b) or (i &lt; len(a) and a[i] &lt;= b[j]):
+            current = a[i]
+            i += 1
+        else:
+            current = b[j]
+            j += 1
+    return float(current) if total % 2 else (previous + current) / 2
+
+
+def find_median_kth(a, b):
+    &quot;&quot;&quot;Drop about k / 2 elements that cannot be the k-th smallest.
+    O(log(m + n)) time.&quot;&quot;&quot;
+    def kth(k):  # k counts from 1
+        i = j = 0
+        while True:
+            if i == len(a):
+                return b[j + k - 1]
+            if j == len(b):
+                return a[i + k - 1]
+            if k == 1:
+                return min(a[i], b[j])
+            next_i = min(i + k // 2, len(a))
+            next_j = min(j + k // 2, len(b))
+            if a[next_i - 1] &lt;= b[next_j - 1]:
+                k -= next_i - i
+                i = next_i
+            else:
+                k -= next_j - j
+                j = next_j
+
+    total = len(a) + len(b)
+    if total % 2:
+        return float(kth(total // 2 + 1))
+    return (kth(total // 2) + kth(total // 2 + 1)) / 2
+
+
+def find_median(a, b):
+    &quot;&quot;&quot;Binary search the cut in the shorter array.
+    O(log(min(m, n))) time, O(1) space.&quot;&quot;&quot;
+    if len(a) &gt; len(b):
+        a, b = b, a
+    half = (len(a) + len(b) + 1) // 2  # size of the left half
+    low, high = 0, len(a)
+    while low &lt;= high:
+        i = (low + high) // 2  # elements of a in the left half
+        j = half - i
+        a_left = a[i - 1] if i &gt; 0 else float(&quot;-inf&quot;)
+        a_right = a[i] if i &lt; len(a) else float(&quot;inf&quot;)
+        b_left = b[j - 1] if j &gt; 0 else float(&quot;-inf&quot;)
+        b_right = b[j] if j &lt; len(b) else float(&quot;inf&quot;)
+        if a_left &gt; b_right:
+            high = i - 1
+        elif b_left &gt; a_right:
+            low = i + 1
+        elif (len(a) + len(b)) % 2:
+            return float(max(a_left, b_left))
+        else:
+            return (max(a_left, b_left) + min(a_right, b_right)) / 2
+    raise ValueError(&quot;inputs must be sorted and not both empty&quot;)
+</code></pre></details>
+<p><a href="../../#lc-4">Mark done or take notes</a></p>
+</section>
+<section id="lc-35">
+<h2>35. Search Insert Position <small>Easy</small></h2>
+<p>Find a target in a sorted array, or the position where it would go. <a href="https://leetcode.com/problems/search-insert-position/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-35">Mark done or take notes</a></p>
+</section>
+<section id="lc-410">
+<h2>410. Split Array Largest Sum <small>Hard</small></h2>
+<p>Cut an array into k contiguous parts so that the largest part sum is as small as possible. <a href="https://leetcode.com/problems/split-array-largest-sum/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-410">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

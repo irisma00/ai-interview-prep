@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayesian and causal reasoning: statistics interview questions | AI interview prep</title>
+<meta name="description" content="5 statistics interview questions on Bayesian and causal reasoning, with answers and mock interviews: How do Bayesian and frequentist statistics differ? What is Markov chain Monte Carlo?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/bayesian-and-causal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bayesian and causal reasoning: statistics interview questions | AI interview prep">
+<meta property="og:description" content="5 statistics interview questions on Bayesian and causal reasoning, with answers and mock interviews: How do Bayesian and frequentist statistics differ? What is Markov chain Monte Carlo?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/bayesian-and-causal/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Bayesian and causal reasoning: statistics interview questions</h1>
+<ul class="toc"><li><a href="#stat-bayesian-vs-frequentist">How do Bayesian and frequentist statistics differ?</a></li><li><a href="#stat-mcmc">What is Markov chain Monte Carlo?</a></li><li><a href="#stat-correlation-causation">Why is correlation not causation?</a></li><li><a href="#stat-causal-inference">What is causal inference?</a></li><li><a href="#stat-sem">What is structural equation modeling?</a></li></ul>
+<section id="stat-bayesian-vs-frequentist">
+<h2>How do Bayesian and frequentist statistics differ?</h2>
+<details><summary>Answer</summary>
+<p>A frequentist treats the unknown parameter as a fixed number and probability as a long-run frequency. Uncertainty comes from imagining repeated samples. A Bayesian describes the parameter itself with a probability distribution: start with a prior belief, multiply by the likelihood of the data and get a posterior.</p>
+<p><span class="tex" data-block="1">\text{posterior} \propto \text{likelihood} \times \text{prior}</span></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Frequentist</th>
+<th>Bayesian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameter</td>
+<td>Fixed, unknown</td>
+<td>Has a distribution</td>
+</tr>
+<tr>
+<td>Prior</td>
+<td>Not used</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Estimate, p-value, confidence interval</td>
+<td>Posterior, credible interval</td>
+</tr>
+<tr>
+<td>95% interval means</td>
+<td>95% of such intervals contain the truth</td>
+<td>95% probability that the parameter is inside, given the model and prior</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A coin lands heads 7 times in 10. The frequentist estimate is 0.7, and the two-sided p-value for a fair coin is 0.34, so there is no evidence of bias. A Bayesian with a flat prior gets a Beta(8, 4) posterior: mean 0.67, 95% credible interval 0.39 to 0.89, and an 89% probability that the coin favors heads.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A coin gives 7 heads in 10 flips. How would a frequentist and a Bayesian describe it?</p>
+<p><strong>Candidate:</strong> The frequentist estimates 0.7 and asks how odd 7 of 10 is for a fair coin. The p-value is 0.34, so there is no evidence against fairness. The Bayesian starts with a prior, say flat, and gets a posterior with mean 0.67. From it I can say there is an 89% probability the coin favors heads.</p>
+<p><strong>Interviewer:</strong> Those sound like opposite conclusions.</p>
+<p><strong>Candidate:</strong> They answer different questions. The first is how surprising the data is if the coin is fair. The second is how plausible each bias is. With a flat prior, I also said that a fair coin is nothing special. For a real coin, I would use a prior centered tightly on 0.5, and the posterior would barely move.</p>
+<p><strong>Interviewer:</strong> Isn't the prior just a way to get the answer you want?</p>
+<p><strong>Candidate:</strong> It can be abused, so I would state it and show the result under a few priors. With plenty of data the prior matters little.</p>
+<p><strong>Interviewer:</strong> When would you choose Bayesian methods?</p>
+<p><strong>Candidate:</strong> With little data and real prior knowledge, with many small groups that should share information, or when a decision needs a direct probability. For a standard large A/B test, the frequentist route is simple and well understood.</p>
+</details>
+<p><a href="../../#stat-bayesian-vs-frequentist">Mark done or take notes</a></p>
+</section>
+<section id="stat-mcmc">
+<h2>What is Markov chain Monte Carlo?</h2>
+<details><summary>Answer</summary>
+<p>MCMC draws samples from a distribution you can score but cannot sample directly. It is mostly used for Bayesian posteriors, where the normalizing constant is too hard to compute. It builds a random walk whose long-run visits match the target distribution. Then any quantity, such as a mean or an interval, is computed from the samples.</p>
+<p>The Metropolis algorithm is the simplest version, for a symmetric proposal:</p>
+<ol>
+<li>From the current point, propose a random nearby point.</li>
+<li>If the target density is higher there, move.</li>
+<li>If it is lower, move with probability equal to the ratio of the two densities. Otherwise stay and count the current point again.</li>
+</ol>
+<p>Only the ratio is needed, so the unknown constant cancels.</p>
+<p><strong>Example:</strong> The posterior for a coin with 7 heads in 10 flips and a flat prior is proportional to p⁷(1 - p)³. A Metropolis run of 100,000 steps on that expression gives a mean of about 0.667. The exact answer is 8 / 12 = 0.667.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is burn-in?&quot;</em> The first samples depend on the starting point, so they are thrown away.</li>
+<li><em>&quot;How do you know it converged?&quot;</em> Run several chains from different starts and compare them. The R-hat statistic should be close to 1. Also check the effective sample size, because neighboring samples are correlated.</li>
+<li><em>&quot;What is used in practice?&quot;</em> Hamiltonian Monte Carlo and its NUTS variant, in tools such as Stan and PyMC. They use gradients and take longer, better steps.</li>
+</ul>
+</details>
+<p><a href="../../#stat-mcmc">Mark done or take notes</a></p>
+</section>
+<section id="stat-correlation-causation">
+<h2>Why is correlation not causation?</h2>
+<details><summary>Answer</summary>
+<p>Two variables are correlated when knowing one helps to predict the other along a line. That can happen without any effect between them. Among children, shoe size goes with reading skill, because age raises both. A cause means more: if you changed one variable yourself, the other would change. The most convincing evidence comes from an experiment where chance decides who gets the treatment.</p>
+<p>The reverse trap exists too. A correlation near 0 does not rule out a strong link. Energy use is high on very cold and very hot days, so its correlation with temperature can be close to 0 over a year.</p>
+<p><strong>Example:</strong> People who own a running watch run more each week than people who do not. The watch may motivate them. But keen runners are also the ones who buy such watches. To separate the two, hand out watches by lottery and compare the winners with the losers.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Pearson or Spearman?&quot;</em> Pearson asks how close the points are to a line. Spearman applies the same formula to ranks, so any relationship that never changes direction scores high, and outliers matter less. For x from 1 to 10 and y = x³, Pearson is 0.93 and Spearman is exactly 1.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Employees with a fitness watch walk 2,000 more steps a day. Should the company buy one for everybody?</p>
+<p><strong>Candidate:</strong> The gap alone does not support that. People who like to move are more likely to buy a watch, so motivation could explain all of it. It is a confounder: it affects both owning a watch and walking.</p>
+<p><strong>Interviewer:</strong> What evidence would convince you?</p>
+<p><strong>Candidate:</strong> A lottery. Offer watches to a random half of the volunteers and measure everyone's steps the same way, for example with their phones. Chance spreads motivated people over both halves, so a remaining gap comes from the watch.</p>
+<p><strong>Interviewer:</strong> The watches are already ordered, and offices get them in different months.</p>
+<p><strong>Candidate:</strong> That helps. I can compare how steps change in the offices that got watches with the change in offices still waiting. It assumes that both would have followed the same trend, so I would check that they did in the months before.</p>
+<p><strong>Interviewer:</strong> Suppose motivation is not the reason. What else could create the gap?</p>
+<p><strong>Candidate:</strong> The direction could be reversed: someone starts walking more and then buys a watch to track it. The data could be selected: people who stopped wearing their watch may be missing. Or it could be noise, if someone compared dozens of gadgets and showed me the best one.</p>
+</details>
+<p><a href="../../#stat-correlation-causation">Mark done or take notes</a></p>
+</section>
+<section id="stat-causal-inference">
+<h2>What is causal inference?</h2>
+<details><summary>Answer</summary>
+<p>Causal inference estimates what an action changes. For each unit there are two possible outcomes, with and without the action, and only one is ever seen. The work is to find a fair stand-in for the missing one.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+<th>Main assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Randomized experiment</td>
+<td>Chance decides who is treated</td>
+<td>Units do not affect each other</td>
+</tr>
+<tr>
+<td>Regression or matching</td>
+<td>Compare units with the same confounders</td>
+<td>All confounders are measured</td>
+</tr>
+<tr>
+<td>Difference-in-differences</td>
+<td>Compare changes over time in two groups</td>
+<td>Trends would have been parallel</td>
+</tr>
+<tr>
+<td>Instrumental variable</td>
+<td>Use an outside push that affects only the treatment</td>
+<td>The push affects the outcome only through the treatment</td>
+</tr>
+<tr>
+<td>Regression discontinuity</td>
+<td>Compare units just above and below a cutoff</td>
+<td>Units cannot fine-tune their side of the cutoff</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A free shipping rule starts at 50 dollars. Customers just above and just below that amount are alike, so comparing their return rate estimates the effect of free shipping near the cutoff. If customers add small items to reach 50 dollars, the comparison breaks.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Should you control for every variable you have?&quot;</em> No. Controlling for something the treatment changes hides part of the effect. Controlling for a common result of treatment and outcome (a collider) creates a false link.</li>
+<li><em>&quot;What is Simpson's paradox?&quot;</em> A trend in every group that reverses when the groups are pooled, because the group sizes differ. The causal story tells you which view is right.</li>
+</ul>
+</details>
+<p><a href="../../#stat-causal-inference">Mark done or take notes</a></p>
+</section>
+<section id="stat-sem">
+<h2>What is structural equation modeling?</h2>
+<details><summary>Answer</summary>
+<p>Structural equation modeling (SEM) fits several linked regression equations at once. It has two parts. A measurement model ties hidden concepts, such as satisfaction, to the items that measure them. A structural model describes how those concepts affect each other. The fit is judged by how well the model reproduces the observed covariances.</p>
+<p><strong>Example:</strong> Three survey items measure &quot;ease of use&quot; and three measure &quot;satisfaction&quot;. An SEM estimates how well each item reflects its concept, and how strongly ease of use predicts satisfaction, with measurement noise taken into account.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does a good fit prove the arrows are causal?&quot;</em> No. Different arrow directions can fit the same data equally well. The direction comes from theory or design.</li>
+<li><em>&quot;How does it differ from ordinary regression?&quot;</em> A variable can be an outcome in one equation and an input in another, and concepts can be hidden. Ordinary regression has one outcome and treats inputs as measured without error.</li>
+</ul>
+</details>
+<p><a href="../../#stat-sem">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General patterns: data coding interview questions | AI interview prep</title>
+<meta name="description" content="4 data coding interview questions on General patterns, with answers and mock interviews: Where does a value first occur in a sorted list? How do you point to the first wrong bracket in a text?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/general-patterns/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="General patterns: data coding interview questions | AI interview prep">
+<meta property="og:description" content="4 data coding interview questions on General patterns, with answers and mock interviews: Where does a value first occur in a sorted list? How do you point to the first wrong bracket in a text?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/general-patterns/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>General patterns: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-binary-search">Where does a value first occur in a sorted list?</a></li><li><a href="#dc-balanced-brackets">How do you point to the first wrong bracket in a text?</a></li><li><a href="#dc-top-k-words">How do you rank words by how often they occur?</a></li><li><a href="#dc-matmul">How do you multiply tables of numbers, row by row?</a></li></ul>
+<section id="dc-binary-search">
+<h2>Where does a value first occur in a sorted list?</h2>
+<p>A sorted list may contain repeats. Find where the target first occurs. Return -1 if it is not there.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def find_first(values, target):
+    # the answer is in values[low:high], or low is the end
+    low, high = 0, len(values)
+    while low &lt; high:
+        middle = (low + high) // 2
+        if values[middle] &lt; target:
+            low = middle + 1
+        else:
+            high = middle
+    return low if low &lt; len(values) and values[low] == target else -1
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; ages = [2, 4, 4, 4, 9, 12]
+&gt;&gt;&gt; find_first(ages, 4), find_first(ages, 12)
+(1, 5)
+&gt;&gt;&gt; find_first(ages, 5), find_first(ages, 20)
+(-1, -1)
+</code></pre>
+<p><strong>How it works:</strong> The loop does not look for the target. It looks for the border between &quot;smaller than the target&quot; and &quot;not smaller&quot;. If the middle value is smaller, the border is to its right. Otherwise it is at the middle or to its left. When <code>low</code> and <code>high</code> meet, that is the border, and one comparison tells if the target stands there. The range halves each time: O(log n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li><code>high</code> starts at <code>len(values)</code>, one past the end, because the border can be there. Before reading <code>values[low]</code>, check that <code>low</code> is a valid index.</li>
+<li><code>high = middle - 1</code> would be wrong here: the middle itself may be the first match.</li>
+<li>On an unsorted list the function returns something without complaint. Checking the order costs O(n) and would cancel the gain.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you count how often the target occurs?</em> Find the first value that is not below it and the first value that is above it. The difference is the count. In Python: <code>bisect_right(ages, 4) - bisect_left(ages, 4)</code>.</li>
+<li><em>Where can you use this without a list?</em> Wherever an answer switches once from no to yes: the smallest number of servers that handles a load, or the first bad version of a program.</li>
+<li><em>When is a dictionary better?</em> For exact lookups in data that stays in memory. Binary search also answers &quot;the next larger value&quot; and &quot;how many are below&quot;.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A sorted list of ages with repeats. Where does age 4 start?</p>
+<p><strong>Candidate:</strong> I could scan from the left, but the order allows a binary search. I look for the first value that is not smaller than 4.</p>
+<p><strong>Interviewer:</strong> Run it on 2, 4, 4, 4, 9, 12.</p>
+<p><strong>Candidate:</strong> <code>low</code> is 0 and <code>high</code> is 6. The middle is 3, with value 4. That is not smaller, so <code>high</code> becomes 3. The middle is 1, again 4, so <code>high</code> is 1. The middle is 0, with value 2, which is smaller, so <code>low</code> is 1. They meet at index 1, and the value there is 4.</p>
+<p><strong>Interviewer:</strong> You saw a 4 in the first step. Why not stop?</p>
+<p><strong>Candidate:</strong> It could have been any of the 4s. If I stopped and walked left, a list full of 4s would cost O(n). By going on, I stay at O(log n).</p>
+<p><strong>Interviewer:</strong> And for 20?</p>
+<p><strong>Candidate:</strong> Every value is smaller, so <code>low</code> moves to 6, the end. I check that before I read the list, and return -1.</p>
+<p><strong>Interviewer:</strong> How many comparisons for a billion entries?</p>
+<p><strong>Candidate:</strong> About 30, plus the last one, because 2 to the power 30 is just above a billion.</p>
+</details>
+<p><a href="../../#dc-binary-search">Mark done or take notes</a></p>
+</section>
+<section id="dc-balanced-brackets">
+<h2>How do you point to the first wrong bracket in a text?</h2>
+<p>Decide if round, square and curly brackets in a text match. If not, return the position of the problem.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">CLOSER = {&quot;(&quot;: &quot;)&quot;, &quot;[&quot;: &quot;]&quot;, &quot;{&quot;: &quot;}&quot;}
+
+
+def bracket_error(text):
+    &quot;&quot;&quot;Return the index of the first bracket that breaks the rules, or None.&quot;&quot;&quot;
+    # (closer we need, index of its opener)
+    waiting = []
+    for i, char in enumerate(text):
+        if char in CLOSER:
+            waiting.append((CLOSER[char], i))
+        elif char in CLOSER.values():
+            if not waiting or waiting.pop()[0] != char:
+                return i
+    return waiting[0][1] if waiting else None
+
+
+def is_balanced(text):
+    return bracket_error(text) is None
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; is_balanced(&quot;f(a[0], {b})&quot;)
+True
+&gt;&gt;&gt; bracket_error(&quot;(a[0)]&quot;), bracket_error(&quot;x)&quot;), bracket_error(&quot;{(a)&quot;)
+(4, 1, 0)
+</code></pre>
+<p><strong>How it works:</strong> For each opener, note the closer that must follow, and put it on a stack. The most recent opener has to be closed first, so each closer in the text must equal the note on top. If notes are left at the end, those openers were never closed, and the function reports the first of them. The text is read once, O(n), and the stack is as large as the deepest nesting.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>A closer with nothing open: the empty stack must be checked before <code>pop</code>.</li>
+<li>Text without brackets, also the empty text, is fine.</li>
+<li>Compare the result with <code>None</code>. Position 0 is a real error position and counts as false in an <code>if</code>.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Can you do it with three counters?</em> No. In <code>(a[0)]</code> each type is opened once and closed once, but they cross. Counters do not see the order.</li>
+<li><em>When is one counter enough?</em> With a single bracket type. It must never go below 0 and must end at 0.</li>
+<li><em>What would a real code editor add?</em> It skips brackets inside strings and comments.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> An editor should mark the first wrong bracket. Write the check.</p>
+<p><strong>Candidate:</strong> Which brackets, and what should I return if all is well?</p>
+<p><strong>Interviewer:</strong> The three usual kinds. Return <code>None</code> if there is no error.</p>
+<p><strong>Candidate:</strong> I use a stack. For an opener I push the closer I now expect, along with its position. For a closer I pop and compare. If they differ, or if nothing was open, I return the current position.</p>
+<p><strong>Interviewer:</strong> Try <code>(a[0)]</code>.</p>
+<p><strong>Candidate:</strong> The round opener: I expect <code>)</code>. The square one: I now expect <code>]</code> first. Then <code>)</code> comes at position 4. It does not match, so I return 4.</p>
+<p><strong>Interviewer:</strong> And <code>{(a)</code>?</p>
+<p><strong>Candidate:</strong> The round pair is fine. At the end the stack still holds the note from position 0, so I return 0. A caller must not write <code>if bracket_error(text)</code>, because 0 would look like &quot;no error&quot;. <code>is None</code> is the safe test.</p>
+<p><strong>Interviewer:</strong> The file has 10 GB.</p>
+<p><strong>Candidate:</strong> I read it in pieces. The state is only the stack, so memory depends on the nesting depth and not on the file size.</p>
+</details>
+<p><a href="../../#dc-balanced-brackets">Mark done or take notes</a></p>
+</section>
+<section id="dc-top-k-words">
+<h2>How do you rank words by how often they occur?</h2>
+<p>Return the k most frequent words with their counts. Ignore case and punctuation. On a tie, the word that comes first in the alphabet wins.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import re
+from collections import Counter
+
+
+def top_words(text, k):
+    tally = Counter(re.findall(r&quot;\w+&quot;, text.lower()))
+    ranking = sorted(tally, key=lambda word: (-tally[word], word))
+    return [(word, tally[word]) for word in ranking[:k]]
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; top_words(&quot;Tea or coffee? Coffee first, tea later. More coffee!&quot;, 3)
+[('coffee', 3), ('tea', 2), ('first', 1)]
+</code></pre>
+<p><strong>How it works:</strong> <code>\w+</code> picks runs of letters, digits and underscores, so &quot;coffee?&quot; and &quot;coffee!&quot; become the same word. Count them, then sort the distinct words by two things: the negative count, so large counts come first, and the word itself. For n words with u distinct ones, that is O(n + u log u).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li><code>\w+</code> splits &quot;don't&quot; into &quot;don&quot; and &quot;t&quot;. Decide what a word is before you count.</li>
+<li>Fewer than k distinct words: the slice returns what there is.</li>
+<li><code>lower()</code> is enough for English. For comparing words in many languages, <code>casefold()</code> is safer.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>You only need the top 10 of 5 million distinct words. Do you sort all?</em> No. <code>heapq.nsmallest(10, tally, key=...)</code> keeps 10 candidates while it reads: O(u log 10).</li>
+<li><em>Does <code>Counter.most_common(k)</code> do the same?</em> Almost. It breaks ties by first appearance, not by the alphabet.</li>
+<li><em>The top words are &quot;or&quot; and &quot;the&quot;. What now?</em> Drop very common words with a list, or weight counts with TF-IDF, which favors words that are typical for one document.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> What do people write about most? Give me the top words of these comments.</p>
+<p><strong>Candidate:</strong> Should &quot;Coffee&quot; and &quot;coffee!&quot; count as one word? And what do we do with ties?</p>
+<p><strong>Interviewer:</strong> Yes, one word. Alphabetical order for ties.</p>
+<p><strong>Candidate:</strong> I lowercase the text, extract the words with a regular expression, and count them. Then I sort by count from high to low, and by word within equal counts.</p>
+<p><strong>Interviewer:</strong> How do you sort one part down and the other up?</p>
+<p><strong>Candidate:</strong> The key is a pair: minus the count, then the word. Python compares the first parts, and looks at the second only if they are equal.</p>
+<p><strong>Interviewer:</strong> What comes out for the sentence about tea and coffee?</p>
+<p><strong>Candidate:</strong> Coffee 3 times, tea twice, and then four words with one each. For k = 3 the third is &quot;first&quot;, ahead of &quot;later&quot;, &quot;more&quot; and &quot;or&quot;.</p>
+<p><strong>Interviewer:</strong> The comments arrive as an endless stream.</p>
+<p><strong>Candidate:</strong> The counter grows with the number of distinct words, and that can become a lot over months. If approximate counts are enough, I would use a count-min sketch with a small heap of the current leaders. Or I count per day and merge the days I need.</p>
+</details>
+<p><a href="../../#dc-top-k-words">Mark done or take notes</a></p>
+</section>
+<section id="dc-matmul">
+<h2>How do you multiply tables of numbers, row by row?</h2>
+<p>Multiply two matrices that are stored as lists of rows.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">def matmul(left, right):
+    inner = len(right)
+    if not left or not right or any(len(row) != inner for row in left):
+        raise ValueError(&quot;each row of left needs one value per row of right&quot;)
+    width = len(right[0])
+    product = []
+    for row in left:
+        out = [0] * width
+        for weight, right_row in zip(row, right):
+            for j in range(width):
+                out[j] += weight * right_row[j]
+        product.append(out)
+    return product
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; prices = [[2, 0, 1], [1, 3, -1]]
+&gt;&gt;&gt; amounts = [[1, 2], [0, 1], [4, -2]]
+&gt;&gt;&gt; matmul(prices, amounts)
+[[6, 2], [-3, 7]]
+</code></pre>
+<p><strong>How it works:</strong> Row i of the result is a weighted sum of the rows of <code>right</code>, with the weights in row i of <code>left</code>. The first row here is 2 * (1, 2) + 0 * (0, 1) + 1 * (4, -2) = (6, 2). This gives the same numbers as &quot;row times column&quot;, in another loop order. For shapes (n, m) and (m, p) it takes n * m * p multiplications.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>The width of <code>left</code> must equal the height of <code>right</code>. Check each row, since lists of lists can be ragged.</li>
+<li>Create a fresh <code>out</code> list for each row. If all result rows were the same list object, which is what <code>[[0] * width] * n</code> gives, a write to one row would change all of them.</li>
+<li>Swapping the factors changes the result, and often the shapes do not even fit.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Why this loop order?</em> The inner loop walks along rows. In languages with flat arrays, neighboring values are then already in the CPU cache.</li>
+<li><em>How do you swap rows and columns?</em> <code>zip(*matrix)</code> hands out the first items of all rows, then the second items, and so on:</li>
+</ul>
+<pre><code class="language-python">def transpose(matrix):
+    return [list(column) for column in zip(*matrix)]
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; transpose(prices)
+[[2, 1], [0, 3], [1, -1]]
+</code></pre>
+<ul>
+<li><em>What does NumPy do better?</em> <code>left @ right</code> runs compiled code that works on blocks that fit the cache, with vector instructions and often several threads.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Multiply a 2 by 3 matrix with a 3 by 2 matrix, both given as lists of rows.</p>
+<p><strong>Candidate:</strong> The inner sizes match, 3 and 3, so the result is 2 by 2. I check that in the code and raise an error otherwise.</p>
+<p><strong>Interviewer:</strong> How do you organize the loops?</p>
+<p><strong>Candidate:</strong> For each row on the left, I start with a row of zeros. Then I go through its weights, and for each weight I add that multiple of the matching right row.</p>
+<p><strong>Interviewer:</strong> Give me the second row of the example.</p>
+<p><strong>Candidate:</strong> The weights are 1, 3 and -1. So (1, 2) plus 3 times (0, 1) minus (4, -2). That is 1 + 0 - 4 = -3 and 2 + 3 + 2 = 7.</p>
+<p><strong>Interviewer:</strong> What would you test besides that?</p>
+<p><strong>Candidate:</strong> Multiplying by the identity matrix returns the same matrix. Shapes that do not fit raise an error. And I use shapes with three different sizes, because square examples can pass with swapped indices.</p>
+<p><strong>Interviewer:</strong> I need A times B times a vector, all of size 1,000.</p>
+<p><strong>Candidate:</strong> I multiply from the right. B times the vector takes a million steps, and A times that takes another million. A times B first would take a billion steps for the same result.</p>
+</details>
+<p><a href="../../#dc-matmul">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

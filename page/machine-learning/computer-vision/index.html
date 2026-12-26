@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer vision: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="11 machine learning interview questions on Computer vision, with answers and mock interviews: How does a convolution layer work, and what sets its output shape?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/computer-vision/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Computer vision: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="11 machine learning interview questions on Computer vision, with answers and mock interviews: How does a convolution layer work, and what sets its output shape?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/computer-vision/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Computer vision: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-convolution">How does a convolution layer work, and what sets its output shape?</a></li><li><a href="#ml-conv-vs-fc">Why use convolutions for images instead of fully connected layers?</a></li><li><a href="#ml-translation-invariance">Are CNNs translation invariant?</a></li><li><a href="#ml-max-pooling">Why do classification CNNs use max pooling?</a></li><li><a href="#ml-small-kernels">Why use many 3x3 kernels instead of a few large ones?</a></li><li><a href="#ml-encoder-decoder">Why do segmentation networks use an encoder and a decoder?</a></li><li><a href="#ml-rcnn">How do R-CNN detectors work?</a></li><li><a href="#ml-ransac">How do you fit a plane to noisy points that contain outliers?</a></li><li><a href="#ml-image-retrieval">How does content-based image retrieval work?</a></li><li><a href="#ml-image-registration">What is image registration, and how do sparse and dense optical flow differ?</a></li><li><a href="#ml-3d-reconstruction">How would you build a 3D model of an object from color and depth images?</a></li></ul>
+<section id="ml-convolution">
+<h2>How does a convolution layer work, and what sets its output shape?</h2>
+<details><summary>Answer</summary>
+<p>A small filter slides over the image. At each position it multiplies its weights with the pixels below it and adds the results to give one output number. Each filter covers all input channels, so a 5x5 filter has shape 5x5x1 on a grayscale image and 5x5x3 on an RGB image. The number of output channels is the number of filters. It does not depend on the number of input channels.</p>
+<p>For input size n, kernel k, padding p and stride s, the output size is:</p>
+<p><span class="tex" data-block="1">\left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1</span></p>
+<p><strong>Example:</strong> A 32x32x3 image goes through 16 filters of size 5x5, with stride 1 and no padding. The output is 28x28x16. The layer has 16 × (5 × 5 × 3 + 1) = 1,216 parameters, bias included.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> What changes when the input is RGB instead of grayscale?</p>
+<p><strong>Candidate:</strong> Each filter gets a depth of 3 instead of 1. It sums over the three channels, so one filter still gives one output map.</p>
+<p><strong>Interviewer:</strong> How do you keep the output the same size as the input?</p>
+<p><strong>Candidate:</strong> With stride 1 and an odd kernel, I pad by (k - 1) / 2 on each side. For a 3x3 kernel that is 1 pixel.</p>
+<p><strong>Interviewer:</strong> What does a 1x1 convolution do?</p>
+<p><strong>Candidate:</strong> It mixes the channels at each pixel without looking at neighbors. It is a cheap way to change the number of channels.</p>
+<p><strong>Interviewer:</strong> Is it really a convolution in the mathematical sense?</p>
+<p><strong>Candidate:</strong> Most libraries compute cross-correlation, because they do not flip the kernel. The weights are learned, so it makes no difference.</p>
+</details>
+<p><a href="../../#ml-convolution">Mark done or take notes</a></p>
+</section>
+<section id="ml-conv-vs-fc">
+<h2>Why use convolutions for images instead of fully connected layers?</h2>
+<details><summary>Answer</summary>
+<p>Convolutions use two facts about images. Nearby pixels belong together, so each output looks only at a small window. A useful pattern can appear anywhere, so the same weights are shared across all positions. This needs far fewer parameters, keeps the spatial layout and overfits less.</p>
+<p><strong>Example:</strong> Take a 224x224x3 image. A fully connected layer with 1,000 units needs about 150.5 million weights. A convolution layer with 64 filters of size 3x3 needs 1,792 parameters.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;When is weight sharing a bad fit?&quot;</em> When position has a fixed meaning, such as aligned face photos where the eyes are always in the same place, or tables whose columns have no spatial order.</li>
+<li><em>&quot;Do vision transformers use convolutions?&quot;</em> Mostly no. They split the image into patches and use attention. They have fewer built-in assumptions, so they usually need more data or pretraining.</li>
+</ul>
+</details>
+<p><a href="../../#ml-conv-vs-fc">Mark done or take notes</a></p>
+</section>
+<section id="ml-translation-invariance">
+<h2>Are CNNs translation invariant?</h2>
+<details><summary>Answer</summary>
+<p>Only roughly. Two properties are often mixed up:</p>
+<ul>
+<li><strong>Equivariance:</strong> if the object moves, the feature map moves in the same way. Convolution has this, because the same filter is used everywhere.</li>
+<li><strong>Invariance:</strong> if the object moves, the output stays the same. Pooling adds this for small shifts, and global pooling at the end adds much more.</li>
+</ul>
+<p>Striding and edge effects break both properties a little, so a shift of one pixel can still change a prediction.</p>
+<p><strong>Example:</strong> A cat moves 20 pixels to the right. The &quot;cat ear&quot; activation also moves to the right in the feature map. Global average pooling then removes the position, so the class score stays about the same.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Are CNNs invariant to rotation and scale?&quot;</em> No. Augmentation with rotated and resized images is the usual way to teach this.</li>
+<li><em>&quot;Which tasks need equivariance and not invariance?&quot;</em> Detection and segmentation, because the answer includes the position.</li>
+</ul>
+</details>
+<p><a href="../../#ml-translation-invariance">Mark done or take notes</a></p>
+</section>
+<section id="ml-max-pooling">
+<h2>Why do classification CNNs use max pooling?</h2>
+<details><summary>Answer</summary>
+<p>Max pooling keeps the largest value in each small window. It shrinks the feature map, so later layers cost less and see a larger part of the image. It also keeps the strongest response while ignoring small shifts. It has no parameters.</p>
+<p><strong>Example:</strong> 2x2 max pooling with stride 2 turns the block <code>[[1, 3], [2, 9]]</code> into 9. A 28x28 map becomes 14x14, a quarter of the values.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Max or average pooling?&quot;</em> Max asks if a feature is present. Average asks how strong it is overall. Global average pooling is common just before the classifier.</li>
+<li><em>&quot;What replaces pooling in many newer networks?&quot;</em> Convolutions with stride 2, which shrink the map with learned weights.</li>
+<li><em>&quot;What is the drawback?&quot;</em> Exact position is lost, which hurts segmentation.</li>
+</ul>
+</details>
+<p><a href="../../#ml-max-pooling">Mark done or take notes</a></p>
+</section>
+<section id="ml-small-kernels">
+<h2>Why use many 3x3 kernels instead of a few large ones?</h2>
+<details><summary>Answer</summary>
+<p>A stack of small kernels sees the same area with fewer weights and more non-linear steps. Two 3x3 layers cover 5x5, and three cover 7x7. The <a href="https://arxiv.org/abs/1409.1556">VGG paper</a> made this design popular.</p>
+<p><strong>Example:</strong> With C input and output channels and no bias, three 3x3 layers have 3 × 9C² = 27C² weights. One 7x7 layer has 49C². The stack uses 45% fewer weights and has three activations instead of one.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does the stack use less memory?&quot;</em> Not always. Each extra layer stores activations for backpropagation.</li>
+<li><em>&quot;Are large kernels ever used?&quot;</em> Yes. Many networks start with a 7x7 layer, and some newer designs use large depthwise kernels, which are cheap because each one works on a single channel.</li>
+</ul>
+</details>
+<p><a href="../../#ml-small-kernels">Mark done or take notes</a></p>
+</section>
+<section id="ml-encoder-decoder">
+<h2>Why do segmentation networks use an encoder and a decoder?</h2>
+<details><summary>Answer</summary>
+<p>Segmentation gives a class to every pixel, so it needs both meaning and exact position. The encoder shrinks the image step by step and learns what is present, with a wide view and low cost. The decoder scales the features back up to full size to say where it is. Skip connections pass fine detail from the encoder to the decoder.</p>
+<p><strong>Example:</strong> <a href="https://arxiv.org/abs/1505.04597">U-Net</a> joins each encoder feature map to the decoder level with the same number of channels. The original network uses convolutions without padding, which lose border pixels, so the encoder map is larger. It is cropped before it is copied: at the deepest skip, from 64x64 to 56x56. Many later versions pad the convolutions, so no crop is needed. Without these copies, the borders of objects come out blurry.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How does the decoder scale up?&quot;</em> With interpolation followed by a convolution, or with a transposed convolution. The second can leave checkerboard patterns.</li>
+<li><em>&quot;Is there another way?&quot;</em> Dilated convolutions widen the view without shrinking the map, but they need more memory.</li>
+<li><em>&quot;Which loss do you use?&quot;</em> Cross-entropy per pixel. If the object is tiny, add Dice loss, which measures overlap.</li>
+</ul>
+</details>
+<p><a href="../../#ml-encoder-decoder">Mark done or take notes</a></p>
+</section>
+<section id="ml-rcnn">
+<h2>How do R-CNN detectors work?</h2>
+<details><summary>Answer</summary>
+<p>R-CNN stands for &quot;regions with CNN features&quot;. It finds objects in two stages: propose regions that may hold an object, then classify each region and refine its box. Each later version removed the slowest part of the one before.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/abs/1311.2524">R-CNN</a></td>
+<td>About 2,000 proposals from a separate algorithm, and one CNN pass for each</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/1504.08083">Fast R-CNN</a></td>
+<td>One CNN pass per image, then features are cut out for each region (RoI pooling)</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/1506.01497">Faster R-CNN</a></td>
+<td>A small network inside the model proposes the regions</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/1703.06870">Mask R-CNN</a></td>
+<td>Adds a pixel mask for each object</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> For a street photo, the first stage may propose 300 boxes. The second stage labels them &quot;car&quot;, &quot;person&quot; or &quot;background&quot;, shifts the edges, and non-maximum suppression removes duplicates.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do one-stage detectors differ?&quot;</em> YOLO and SSD predict boxes and classes in one pass, without a proposal stage. They are usually faster, and early versions were weaker on small objects.</li>
+<li><em>&quot;How is detection scored?&quot;</em> With mean average precision (mAP). A box counts as correct if its overlap with the true box (IoU) passes a threshold such as 0.5.</li>
+<li><em>&quot;Is R-CNN a recurrent network?&quot;</em> No. The R stands for region.</li>
+</ul>
+</details>
+<p><a href="../../#ml-rcnn">Mark done or take notes</a></p>
+</section>
+<section id="ml-ransac">
+<h2>How do you fit a plane to noisy points that contain outliers?</h2>
+<details><summary>Answer</summary>
+<p>Use RANSAC (random sample consensus). A least squares fit uses every point, so a few bad ones can tilt the plane. RANSAC fits many planes to tiny random samples and keeps the one that most points agree with.</p>
+<ol>
+<li>Pick 3 random points and compute their plane.</li>
+<li>Count the points closer to the plane than a threshold. These are the inliers.</li>
+<li>Repeat, and keep the plane with the most inliers.</li>
+<li>Refit with least squares on those inliers only.</li>
+</ol>
+<p>To see at least one clean sample with probability <span class="tex" data-block="0">p</span>, when a share <span class="tex" data-block="0">w</span> of the points are inliers:</p>
+<p><span class="tex" data-block="1">N = \frac{\log(1 - p)}{\log(1 - w^3)}</span></p>
+<p><strong>Example:</strong> With 70% inliers and <span class="tex" data-block="0">p = 0.99</span>, N is 11 tries. With 50% inliers it is 35.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you set the threshold?&quot;</em> From the sensor noise. About 2 to 3 standard deviations of the noise is a common choice.</li>
+<li><em>&quot;What is the alternative?&quot;</em> A robust loss such as Huber, which works when outliers are few and not extreme.</li>
+<li><em>&quot;What if there are several planes?&quot;</em> Find one, remove its inliers, and run again.</li>
+</ul>
+</details>
+<p><a href="../../#ml-ransac">Mark done or take notes</a></p>
+</section>
+<section id="ml-image-retrieval">
+<h2>How does content-based image retrieval work?</h2>
+<details><summary>Answer</summary>
+<p>It searches images by what they show and not by tags or file names. Each image becomes a feature vector. The query image gets a vector in the same way, and the system returns the images with the nearest vectors.</p>
+<ol>
+<li><strong>Describe:</strong> a CNN or vision transformer embedding. Older systems used local descriptors such as SIFT, grouped into &quot;visual words&quot;.</li>
+<li><strong>Index:</strong> store the vectors in an approximate nearest neighbor index.</li>
+<li><strong>Search:</strong> embed the query and get the top matches.</li>
+<li><strong>Re-rank:</strong> check the best matches more carefully, for example with matching keypoints.</li>
+</ol>
+<p><strong>Example:</strong> A shopper uploads a photo of a chair. The system embeds it, finds the 100 nearest catalog images by cosine similarity, and shows the best 10.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you train the embedding?&quot;</em> With a contrastive or triplet loss that pulls images of the same item together and pushes others apart.</li>
+<li><em>&quot;How do you evaluate it?&quot;</em> With recall at k and mean average precision on queries with known matches.</li>
+</ul>
+</details>
+<p><a href="../../#ml-image-retrieval">Mark done or take notes</a></p>
+</section>
+<section id="ml-image-registration">
+<h2>What is image registration, and how do sparse and dense optical flow differ?</h2>
+<details><summary>Answer</summary>
+<p>Registration aligns two images of the same scene so that matching points have the same coordinates. The feature-based way is:</p>
+<ol>
+<li>Find keypoints in both images and describe them (SIFT, ORB or a learned method).</li>
+<li>Match the descriptors.</li>
+<li>Estimate the transform with RANSAC, which ignores wrong matches.</li>
+<li>Warp one image onto the other.</li>
+</ol>
+<p>Optical flow estimates how pixels move between two frames, usually assuming that a point keeps its brightness and moves only a little.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sparse flow</th>
+<th>Dense flow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tracks</td>
+<td>Selected corners</td>
+<td>Every pixel</td>
+</tr>
+<tr>
+<td>Classic method</td>
+<td>Lucas-Kanade</td>
+<td>Horn-Schunck, Farnebäck</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Low</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Use</td>
+<td>Tracking, video stabilization</td>
+<td>Motion segmentation, frame interpolation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> To build a panorama, match keypoints in two overlapping photos, estimate a homography and blend the warped images. A homography has 8 degrees of freedom, so it needs at least 4 point pairs.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is the aperture problem?&quot;</em> In a small window on a straight edge, you see only the motion across the edge. That is why sparse methods track corners.</li>
+<li><em>&quot;How do you handle large motion?&quot;</em> Use an image pyramid: estimate on a small version first, then refine at higher resolution.</li>
+<li><em>&quot;When is a homography not enough?&quot;</em> When the scene has depth and the camera moves sideways. Near and far points then shift by different amounts.</li>
+</ul>
+</details>
+<p><a href="../../#ml-image-registration">Mark done or take notes</a></p>
+</section>
+<section id="ml-3d-reconstruction">
+<h2>How would you build a 3D model of an object from color and depth images?</h2>
+<details><summary>Answer</summary>
+<p>The main work is to put all views in one coordinate system and then merge them.</p>
+<ol>
+<li><strong>Calibrate:</strong> find the camera intrinsics and the transform between the color and depth sensors.</li>
+<li><strong>Clean:</strong> remove depth noise, and remove the background, for example by fitting the table plane with RANSAC.</li>
+<li><strong>Make point clouds:</strong> turn each depth pixel into a 3D point.</li>
+<li><strong>Align neighbors:</strong> get a rough pose from matching features, then refine it with ICP (iterative closest point).</li>
+<li><strong>Align globally:</strong> small errors add up around the object. Optimize all poses together so that the last view meets the first.</li>
+<li><strong>Merge:</strong> fuse the depth maps into a volume of signed distances (TSDF).</li>
+<li><strong>Extract and color:</strong> get a mesh with marching cubes and project the color images on it.</li>
+</ol>
+<p>For a depth pixel <span class="tex" data-block="0">(u, v)</span> with depth <span class="tex" data-block="0">z</span>, focal lengths <span class="tex" data-block="0">f_x, f_y</span> and image center <span class="tex" data-block="0">(c_x, c_y)</span>:</p>
+<p><span class="tex" data-block="1">X = \frac{(u - c_x)\,z}{f_x} \qquad Y = \frac{(v - c_y)\,z}{f_y} \qquad Z = z</span></p>
+<p><strong>Example:</strong> With <span class="tex" data-block="0">f_x = 500</span>, <span class="tex" data-block="0">c_x = 320</span>, a pixel at <span class="tex" data-block="0">u = 420</span> and a depth of 2 m, X is 100 × 2 / 500 = 0.4 m.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How does ICP work?&quot;</em> It pairs each point with its closest point in the other cloud, solves for the best rigid motion, and repeats. It needs a good starting pose or it ends in a wrong local minimum.</li>
+<li><em>&quot;What if the object is shiny or transparent?&quot;</em> Depth sensors fail on such surfaces. Rely more on the color images, or coat the surface with matte spray if allowed.</li>
+<li><em>&quot;What if you have no depth sensor?&quot;</em> Use structure from motion to get the camera poses and multi-view stereo for dense points. The scale is then unknown unless you have a reference length.</li>
+</ul>
+</details>
+<p><a href="../../#ml-3d-reconstruction">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

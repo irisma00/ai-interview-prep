@@ -82,7 +82,7 @@ The harness is the program around the model. Its core is the [agent loop](basics
 
 **Sources:** [Scaling Managed Agents](https://www.anthropic.com/engineering/managed-agents), [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), [SWE-agent](https://arxiv.org/abs/2405.15793)
 
-## Workflow, router, single agent or orchestrator: how do you choose the architecture?
+## How do you choose an agent architecture?
 <!-- id: agent-arch-choose | related: agent-what-is, agent-workflow-patterns, agent-multi-agent-when, agent-arch-parts, agent-arch-model-routing -->
 
 Ask three questions in order. Are the steps known ahead? Then write a workflow. Do requests fall into groups that need different handling? Put a router in front. Does the work split into independent parts that only become clear at run time? Then use an orchestrator with workers. In all other cases, use a single agent with good tools. Move to the next shape only when tests show that the current one fails.

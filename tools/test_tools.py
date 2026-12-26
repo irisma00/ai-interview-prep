@@ -7,6 +7,7 @@ import pytest
 import add_question
 import build_index
 import build_page
+import build_site
 from add_question import Problem, add
 
 
@@ -19,8 +20,10 @@ def repo(tmp_path, monkeypatch):
     (tmp_path / "llm/basics.md").write_text(
         "# Basics\n\n## What is a token?\n<!-- id: llm-token -->\n\nA piece of text.\n")
     (tmp_path / "README.md").write_text(f"{build_index.START}\n{build_index.END}\n")
-    for module in (add_question, build_index, build_page):
+    for module in (add_question, build_index, build_page, build_site):
         monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setattr(build_site, "PAGE", tmp_path / "page")
+    monkeypatch.setattr(build_site, "SITEMAP", tmp_path / "sitemap.xml")
     return tmp_path
 
 
@@ -105,3 +108,28 @@ def test_reads_text_and_json_files(tmp_path):
 def test_command_lists_groups():
     out = subprocess.run([sys.executable, add_question.__file__, "--groups"], capture_output=True, text=True)
     assert "coding/graphs" in out.stdout.split() and "llm/applications" in out.stdout.split()
+
+
+def test_group_pages_and_sitemap(repo):
+    rows = build_page.build_rows()
+    assert "page/llm/basics/index.html" in build_site.main(rows)
+    text = (repo / "page/llm/basics/index.html").read_text()
+    assert "<h1>Basics: LLM interview questions</h1>" in text and 'id="llm-token"' in text
+    assert f"<loc>{build_site.SITE}page/llm/basics/</loc>" in (repo / "sitemap.xml").read_text()
+    assert build_site.main(rows, check=True) == []
+    (repo / "llm/basics.md").rename(repo / "llm/tokens.md")
+    build_site.main(build_page.build_rows())
+    assert not (repo / "page/llm/basics").exists() and (repo / "page/llm/tokens/index.html").exists()
+
+
+def test_group_page_markdown():
+    out = build_site.markdown(
+        "## Key idea\n\nCost $a < b$, `x $1$`, [other](#q-2).\n\n<script>alert(1)</script>\n\n```math\nx^2\n```\n", lambda t: f"../{t}")
+    assert "<h3>Key idea</h3>" in out and 'href="../q-2"' in out
+    assert '<span class="tex" data-block="0">a &lt; b</span>' in out and '<span class="tex" data-block="1">x^2</span>' in out
+    assert "<code>x $1$</code>" in out and "<script>" not in out
+
+
+def test_private_questions_get_no_group_page(repo):
+    add([{"question": "How does beam search work?", "group": "llm", "private": True}])
+    assert not any("beam" in t for t in build_site.files(build_page.build_rows()).values())

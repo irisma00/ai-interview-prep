@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entropy and loss: data coding interview questions | AI interview prep</title>
+<meta name="description" content="3 data coding interview questions on Entropy and loss, with answers and mock interviews: How do you compute softmax and log loss without overflow? How do you choose a split by information gain?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/data-coding/entropy-and-loss/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Entropy and loss: data coding interview questions | AI interview prep">
+<meta property="og:description" content="3 data coding interview questions on Entropy and loss, with answers and mock interviews: How do you compute softmax and log loss without overflow? How do you choose a split by information gain?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/data-coding/entropy-and-loss/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Entropy and loss: data coding interview questions</h1>
+<ul class="toc"><li><a href="#dc-softmax">How do you compute softmax and log loss without overflow?</a></li><li><a href="#dc-information-gain">How do you choose a split by information gain?</a></li><li><a href="#dc-bug-softmax">What is wrong with this softmax function?</a></li></ul>
+<section id="dc-softmax">
+<h2>How do you compute softmax and log loss without overflow?</h2>
+<p>Turn a list of scores into probabilities, and compute the loss for the true class. It must work for scores of any size.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">import math
+
+
+def log_softmax(scores):
+    top = max(scores)
+    log_total = math.log(sum(math.exp(s - top) for s in scores))
+    return [s - top - log_total for s in scores]
+
+
+def softmax(scores):
+    return [math.exp(v) for v in log_softmax(scores)]
+
+
+def log_loss(scores, target):
+    &quot;&quot;&quot;Loss for one example. target is the position of the true class.&quot;&quot;&quot;
+    if not 0 &lt;= target &lt; len(scores):
+        raise ValueError(&quot;target must be a position in scores&quot;)
+    return -log_softmax(scores)[target]
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; [round(p, 3) for p in softmax([2, 1, 0])]
+[0.665, 0.245, 0.09]
+&gt;&gt;&gt; softmax([1002, 1001, 1000]) == softmax([2, 1, 0])
+True
+&gt;&gt;&gt; round(log_loss([2, 1, 0], 0), 3), log_loss([800, 0], 1)
+(0.408, 800.0)
+</code></pre>
+<p><strong>How it works:</strong> Softmax raises e to each score and divides by the total. <code>math.exp(1002)</code> is too large for a float. Subtracting the same number from all scores does not change the result, because it cancels in the fraction. After subtracting the largest score, every exponent is 0 or less, so nothing overflows. O(c) for c classes.</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Do not compute the softmax first and the logarithm after it. For the scores 800 and 0, the second probability is e^-800, which a float stores as 0, and log(0) fails. Working in logs gives the right loss, 800.</li>
+<li>An empty list has no largest score, and <code>max</code> raises an error.</li>
+<li>A target of -1 would silently pick the last class, since Python counts from the end. Reject it.</li>
+<li>One infinite score gives <code>nan</code>, since infinity minus infinity is undefined.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>What is the version for a yes/no model?</em> One score, where the sigmoid gives the chance of yes. This form of the loss is safe on both sides:</li>
+</ul>
+<pre><code class="language-python">def binary_log_loss(score, label):
+    return max(score, 0) - score * label + math.log1p(math.exp(-abs(score)))
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; round(binary_log_loss(0, 1), 3), binary_log_loss(-900, 1), binary_log_loss(900, 1)
+(0.693, 900.0, 0.0)
+</code></pre>
+<ul>
+<li><em>What is the gradient of the loss with respect to the scores?</em> Probability minus target: p for each wrong class and p - 1 for the true one.</li>
+<li><em>What does a temperature do?</em> It divides the scores before the softmax. Above 1 the probabilities become more even, below 1 the largest one grows.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Write softmax.</p>
+<p><strong>Candidate:</strong> How large can the scores be?</p>
+<p><strong>Interviewer:</strong> Assume anything.</p>
+<p><strong>Candidate:</strong> Then I cannot use <code>exp</code> on them directly, since it overflows a little above 709. I subtract the maximum first. The scores 1002, 1001 and 1000 become 0, -1 and -2, and the result is 0.665, 0.245 and 0.09.</p>
+<p><strong>Interviewer:</strong> Why is that allowed?</p>
+<p><strong>Candidate:</strong> Subtracting c divides the numerator and the denominator by e to the c. It cancels.</p>
+<p><strong>Interviewer:</strong> Now the loss. I take minus the log of the probability.</p>
+<p><strong>Candidate:</strong> On paper yes. In floats a confident mistake gives a probability of exactly 0, and the log fails or returns infinity. I compute the log directly: score minus maximum minus the log of the sum. For 800 against 0 with the second class true, the loss is 800.</p>
+<p><strong>Interviewer:</strong> Some people add a small number such as 1e-12 inside the log.</p>
+<p><strong>Candidate:</strong> That stops the crash, but it caps the loss at about 27.6. Near the cap the gradient almost vanishes, so the worst mistakes are no longer corrected. The log version has neither problem. Libraries offer it as one function that takes raw scores.</p>
+<p><strong>Interviewer:</strong> What loss do you expect before training, with 10 classes?</p>
+<p><strong>Candidate:</strong> With roughly equal scores each class gets 0.1, so the loss is the log of 10, about 2.3. If the first value is far from that, I check the initialization or the labels.</p>
+</details>
+<p><a href="../../#dc-softmax">Mark done or take notes</a></p>
+</section>
+<section id="dc-information-gain">
+<h2>How do you choose a split by information gain?</h2>
+<p>Compute the entropy of a list of labels, and how much a feature lowers it. A decision tree uses this to choose its next question.</p>
+
+<details><summary>Answer</summary>
+<pre><code class="language-python">from collections import Counter
+
+
+def entropy(labels):
+    &quot;&quot;&quot;Average surprise in bits: 0 if all labels are the same.&quot;&quot;&quot;
+    n = len(labels)
+    return sum(c / n * math.log2(n / c) for c in Counter(labels).values())
+
+
+def information_gain(labels, feature):
+    if not labels or len(labels) != len(feature):
+        raise ValueError(&quot;need one feature value per label&quot;)
+    groups = {}
+    for label, value in zip(labels, feature):
+        groups.setdefault(value, []).append(label)
+    after = sum(len(g) / len(labels) * entropy(g) for g in groups.values())
+    return entropy(labels) - after
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; late    = [1, 1, 1, 0, 0, 0, 0, 0]
+&gt;&gt;&gt; snow    = [&quot;y&quot;, &quot;y&quot;, &quot;y&quot;, &quot;y&quot;, &quot;n&quot;, &quot;n&quot;, &quot;n&quot;, &quot;n&quot;]
+&gt;&gt;&gt; weekday = [&quot;mo&quot;, &quot;tu&quot;, &quot;mo&quot;, &quot;tu&quot;, &quot;mo&quot;, &quot;tu&quot;, &quot;mo&quot;, &quot;tu&quot;]
+&gt;&gt;&gt; round(entropy(late), 3)
+0.954
+&gt;&gt;&gt; round(information_gain(late, snow), 3), round(information_gain(late, weekday), 3)
+(0.549, 0.049)
+</code></pre>
+<p><strong>How it works:</strong> Entropy is the average of log2(1 / share). It is 0 for one class and 1 bit for two equal classes. After a split, average the entropy of the groups, weighted by their size. The gain is the drop. Snow leaves one pure group and one with 3 of 4 late, so it tells much more than the weekday. One pass, O(n).</p>
+<p><strong>Edge cases:</strong></p>
+<ul>
+<li>Writing c / n * log2(n / c) avoids a result of -0.0, and classes with count 0 never appear, so log(0) cannot occur.</li>
+<li>A feature that is different in every row, such as an order number, gets the full gain and is useless for new rows.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>How do you split on a number?</em> Try a threshold between each pair of neighboring values and keep the best:</li>
+</ul>
+<pre><code class="language-python">def best_threshold(numbers, labels):
+    &quot;&quot;&quot;Return (gain, threshold) of the best rule `number &lt;= threshold`.&quot;&quot;&quot;
+    levels = sorted(set(numbers))
+    if len(levels) &lt; 2:
+        raise ValueError(&quot;need at least two different numbers&quot;)
+    middles = [(a + b) / 2 for a, b in zip(levels, levels[1:])]
+    return max((information_gain(labels, [x &lt;= m for x in numbers]), m)
+               for m in middles)
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; km = [40, 35, 28, 30, 12, 9, 15, 4]
+&gt;&gt;&gt; gain, threshold = best_threshold(km, late)
+&gt;&gt;&gt; round(gain, 3), threshold
+(0.549, 21.5)
+</code></pre>
+<ul>
+<li><em>What does that cost?</em> O(n) per threshold, so O(n²). Real libraries sort once and move one row at a time from right to left while they update the counts, O(n log n).</li>
+<li><em>Is Gini impurity better?</em> It is 1 minus the sum of the squared shares. It needs no logarithm and mostly picks the same splits.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Eight deliveries, three were late. Which question should a tree ask first: snow or weekday?</p>
+<p><strong>Candidate:</strong> The one after which the groups are purest. I measure that with entropy. For 3 of 8 it is 0.954 bits.</p>
+<p><strong>Interviewer:</strong> Go on with snow.</p>
+<p><strong>Candidate:</strong> With snow, 3 of 4 were late: 0.811 bits. Without snow, none were late: 0 bits. Each group has half of the rows, so the average is 0.406, and the gain is 0.549.</p>
+<p><strong>Interviewer:</strong> And the weekday?</p>
+<p><strong>Candidate:</strong> Monday has 2 of 4 late, which is 1 bit. Tuesday has 1 of 4, 0.811. The average is 0.906, so the gain is 0.049. Snow wins.</p>
+<p><strong>Interviewer:</strong> The customer number has a gain of 0.954. Even better?</p>
+<p><strong>Candidate:</strong> No. Each customer appears once, so every group is pure by accident. For new customers the split says nothing. I would leave out ids, or use the gain ratio, which divides by the entropy of the split itself.</p>
+<p><strong>Interviewer:</strong> Can a split have a gain of 0 and still be useful?</p>
+<p><strong>Candidate:</strong> Yes, when two features only work together. If the label is 1 exactly when two switches differ, each switch alone has a gain of 0, but both together decide the label. A tree that stops at zero gain never finds that. So trees are often grown deep first and pruned later.</p>
+</details>
+<p><a href="../../#dc-information-gain">Mark done or take notes</a></p>
+</section>
+<section id="dc-bug-softmax">
+<h2>What is wrong with this softmax function?</h2>
+<p>This function gets one row of scores per example and should return one row of probabilities per example. The loss computed from it is sometimes infinite. Find every bug.</p>
+<pre><code class="language-python">import math
+
+
+def softmax(rows):
+    total = sum(math.exp(score) for row in rows for score in row)
+    return [[round(math.exp(score) / total, 2) for score in row]
+            for row in rows]
+</code></pre>
+
+<details><summary>Answer</summary>
+<p><strong>Bugs:</strong></p>
+<ol>
+<li><code>total</code> adds up the whole batch. Each row needs its own total, or the result depends on which other examples are in the batch.</li>
+<li><code>round</code> belongs in the display, not in the function. A probability of 0.004 becomes 0, and its logarithm is infinite.</li>
+<li><code>math.exp</code> overflows for scores above about 709.</li>
+</ol>
+<p><strong>How to show it:</strong> Two rows, of which the second has equal scores:</p>
+<pre><code class="language-pycon">&gt;&gt;&gt; softmax([[2, 1, 0], [0, 0, 0]])
+[[0.52, 0.19, 0.07], [0.07, 0.07, 0.07]]
+</code></pre>
+<p>The second row should be one third everywhere. No row adds up to 1. The fixed code uses the safe <code>softmax</code> for a single list from the first question of this page:</p>
+<pre><code class="language-python">def softmax_rows(rows):
+    return [softmax(row) for row in rows]
+</code></pre>
+<pre><code class="language-pycon">&gt;&gt;&gt; [[round(p, 3) for p in row] for row in softmax_rows([[2, 1, 0], [0, 0, 0]])]
+[[0.665, 0.245, 0.09], [0.333, 0.333, 0.333]]
+</code></pre>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>Why did a test with one row pass?</em> With one row, the total of the batch is the total of the row.</li>
+<li><em>What is the same bug in NumPy?</em> <code>np.exp(x) / np.exp(x).sum()</code> on a matrix. It needs <code>sum(axis=1, keepdims=True)</code>.</li>
+<li><em>Does the accuracy show the wrong total?</em> No. Dividing a row by any positive number keeps its largest entry in place. Rounding is different: it can make two entries equal, and then the predicted class can change.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> The loss of our classifier is infinite from time to time.</p>
+<p><strong>Candidate:</strong> Infinite means the log of 0, so some probability is exactly 0. I see a <code>round</code> to two digits. Everything below 0.005 becomes 0.</p>
+<p><strong>Interviewer:</strong> I removed it. The loss is finite now and the accuracy is fine, but the loss grows with the batch size.</p>
+<p><strong>Candidate:</strong> A loss per example should not depend on the batch size. What does the function divide by? The total goes over all rows. With twice the rows, each probability is about half as large.</p>
+<p><strong>Interviewer:</strong> How would you prove it?</p>
+<p><strong>Candidate:</strong> I check that each row adds up to 1. For the rows 2, 1, 0 and 0, 0, 0 the first adds up to 0.78 and the second to 0.21.</p>
+<p><strong>Interviewer:</strong> Why did the accuracy not suffer?</p>
+<p><strong>Candidate:</strong> Within a row, all values are divided by the same number, so the largest stays the largest. With the rounding still in place, small values could tie, and the accuracy could suffer too.</p>
+<p><strong>Interviewer:</strong> Anything else before we ship?</p>
+<p><strong>Candidate:</strong> Large scores. At 1,000 the exponential overflows. I subtract the maximum of each row first. As tests I would keep three: rows add up to 1, adding 1,000 to all scores changes nothing, and a row gives the same result alone and in a batch.</p>
+</details>
+<p><a href="../../#dc-bug-softmax">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

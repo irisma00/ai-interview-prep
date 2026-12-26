@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphs: coding interview questions | AI interview prep</title>
+<meta name="description" content="5 coding interview questions on Graphs, with answers and mock interviews: 200. Number of Islands. 207. Course Schedule. 743. Network Delay Time. 778. Swim in Rising Water.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/coding/graphs/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Graphs: coding interview questions | AI interview prep">
+<meta property="og:description" content="5 coding interview questions on Graphs, with answers and mock interviews: 200. Number of Islands. 207. Course Schedule. 743. Network Delay Time. 778. Swim in Rising Water.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/coding/graphs/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Graphs: coding interview questions</h1>
+<ul class="toc"><li><a href="#lc-200">200. Number of Islands</a></li><li><a href="#lc-207">207. Course Schedule</a></li><li><a href="#lc-743">743. Network Delay Time</a></li><li><a href="#lc-778">778. Swim in Rising Water</a></li><li><a href="#lc-1970">1970. Last Day Where You Can Still Cross</a></li></ul>
+<section id="lc-200">
+<h2>200. Number of Islands <small>Medium</small></h2>
+<p>A grid holds <code>&quot;1&quot;</code> for land and <code>&quot;0&quot;</code> for water. Count the groups of land cells that are connected up, down, left or right. The grid is at most 300 by 300. <a href="https://leetcode.com/problems/number-of-islands/">Full problem on LeetCode</a>.</p>
+<p>Example: this grid has 2 islands. The bottom right cell touches the other island only at a corner.</p>
+<pre><code>1 1 0
+0 1 0
+0 0 1
+</code></pre>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Are the cells strings or integers?</td>
+<td><code>&quot;1&quot; == 1</code> is <code>False</code> in Python, and the count would silently be 0.</td>
+</tr>
+<tr>
+<td>Do diagonal cells connect?</td>
+<td>Not here. With diagonals the example has 1 island.</td>
+</tr>
+<tr>
+<td>May I change the grid?</td>
+<td>If yes, visited land can be turned into water. If no, a separate set is needed.</td>
+</tr>
+<tr>
+<td>How large is the grid?</td>
+<td>90,000 cells. Linear time is easy. Recursion can go 90,000 calls deep.</td>
+</tr>
+<tr>
+<td>Can the grid be empty?</td>
+<td>Not here. The code returns 0 for it.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>This counts connected components. Land cells are the nodes, and neighboring land cells share an edge. Scan the grid. Each land cell that has not been visited starts a new island: count it, then visit the whole island so that none of its cells is counted again.</p>
+<h3>Approaches</h3>
+<p>The grid has m rows and n columns.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Function</th>
+<th>Time</th>
+<th>Space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explore again from every land cell</td>
+<td>not in the file</td>
+<td>O((m n)^2)</td>
+<td>O(m n)</td>
+</tr>
+<tr>
+<td>BFS with a visited set</td>
+<td><code>num_islands</code></td>
+<td>O(m n)</td>
+<td>O(m n)</td>
+</tr>
+<tr>
+<td>Turn visited land into water</td>
+<td><code>num_islands_sink</code></td>
+<td>O(m n)</td>
+<td>O(m n) for the stack</td>
+</tr>
+<tr>
+<td>Union-find</td>
+<td>snippet below</td>
+<td>close to O(m n)</td>
+<td>O(m n)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The slow version.</strong> Explore the full island from every land cell, and count it only if the start is its first cell in reading order. This is correct, but an island of k cells is explored k times. A full 300 by 300 grid needs 90,000 * 90,000 = 8.1 billion steps. One shared set of visited cells removes the repeated work.</p>
+<p><strong>BFS or DFS.</strong> Both work, because only the set of visited cells matters, not the order. The recursive version is shorter, but on a large island it passes Python's recursion limit. Both functions here use an explicit queue or stack.</p>
+<p><strong>How large does the queue get?</strong> O(m n) is the safe answer. In an open rectangle the BFS front is a diagonal and holds only about min(m, n) cells, but that does not hold for every island shape.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Comparing with <code>1</code> instead of <code>&quot;1&quot;</code>.</li>
+<li>Leaving out the <code>0 &lt;=</code> part of the bounds check. In Python <code>grid[-1]</code> is the last row, so the top edge would connect to the bottom edge without any error.</li>
+<li>Marking a cell when it leaves the queue. Several neighbors can add it before that.</li>
+<li>Building a visited table with <code>[[False] * cols] * rows</code>. All rows are then the same list.</li>
+<li>Changing the input without asking.</li>
+</ul>
+<h3>Follow-ups</h3>
+<p><strong>Return the largest island.</strong> (<a href="https://leetcode.com/problems/max-area-of-island/">LeetCode 695</a>) Count the cells during each BFS and keep the maximum.</p>
+<p><strong>Split the work across machines.</strong> Cut the grid into tiles, solve each tile, then join the groups that touch along the tile borders with union-find.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You get a grid of the characters <code>&quot;1&quot;</code> for land and <code>&quot;0&quot;</code> for water. Return the number of islands. Land cells are connected horizontally and vertically.</p>
+<p><strong>Candidate:</strong> So I count groups of land cells that are connected in four directions. The cells are strings, not integers?</p>
+<p><strong>Interviewer:</strong> Strings.</p>
+<p><strong>Candidate:</strong> Two land cells that touch only at a corner are separate islands?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> And everything outside the grid is water, so the right edge does not connect to the left edge?</p>
+<p><strong>Interviewer:</strong> Correct.</p>
+<p><strong>Candidate:</strong> How large is the grid?</p>
+<p><strong>Interviewer:</strong> Between 1 by 1 and 300 by 300.</p>
+<p><strong>Candidate:</strong> May I change the grid?</p>
+<p><strong>Interviewer:</strong> What would you do in each case?</p>
+<p><strong>Candidate:</strong> If I may, I turn visited land into water and need no extra table. If not, I keep a set of visited cells. The time is the same.</p>
+<p><strong>Interviewer:</strong> Leave the input unchanged.</p>
+<p><strong>Candidate:</strong> Fine. The grid has at most 90,000 cells. I have to read all of them, so linear time is the best I can hope for. Anything quadratic in the number of cells is about 8 billion steps, which is too slow. In Python I will also avoid recursion, because one island can have 90,000 cells and the default limit is 1000 calls.</p>
+<p><strong>Interviewer:</strong> How would you start?</p>
+<p><strong>Candidate:</strong> I see it as counting connected components. A simple version explores the island from every land cell and counts it only if the start is the first cell of that island in reading order. Each island is counted once. But an island with k cells is explored k times, so a grid full of land costs O((m n)^2).</p>
+<p><strong>Interviewer:</strong> How do you remove that waste?</p>
+<p><strong>Candidate:</strong> I share the visited set across the whole scan. When I meet a land cell that is not visited, it must belong to a new island. I add 1 and visit the whole island. Later cells of the same island are skipped. Each cell is handled a constant number of times, so it is O(m n).</p>
+<p><strong>Interviewer:</strong> BFS or DFS?</p>
+<p><strong>Candidate:</strong> Either one. I only need every cell of the island marked, in any order. I will use BFS with a deque.</p>
+<pre><code class="language-python">def num_islands(grid):
+    if not grid:
+        return 0
+    rows, cols = len(grid), len(grid[0])
+    visited = set()
+    islands = 0
+    for start_row in range(rows):
+        for start_col in range(cols):
+            if (grid[start_row][start_col] != &quot;1&quot;
+                    or (start_row, start_col) in visited):
+                continue
+            islands += 1
+            visited.add((start_row, start_col))
+            queue = deque([(start_row, start_col)])
+            while queue:
+                row, col = queue.popleft()
+                for dr, dc in DIRECTIONS:
+                    r, c = row + dr, col + dc
+                    if (0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols
+                            and grid[r][c] == &quot;1&quot; and (r, c) not in visited):
+                        # mark when queued, or a cell can be queued twice
+                        visited.add((r, c))
+                        queue.append((r, c))
+    return islands
+</code></pre>
+<p><code>DIRECTIONS</code> holds the four steps <code>(1, 0), (-1, 0), (0, 1), (0, -1)</code>. The <code>0 &lt;= r</code> check matters in Python, because a negative index reads from the end of the list and gives no error.</p>
+<p><strong>Interviewer:</strong> Why do you mark a cell when you add it, and not when you remove it?</p>
+<p><strong>Candidate:</strong> Two neighbors can both see the same cell before it is removed. It would then be in the queue twice. The count would still be right, but there would be extra work.</p>
+<p><strong>Interviewer:</strong> Run it on a small grid.</p>
+<p><strong>Candidate:</strong> I take these rows: <code>110</code>, <code>010</code>, <code>001</code>.</p>
+<ul>
+<li>(0,0) is new land. Islands = 1. BFS adds (0,1), and from there (1,1).</li>
+<li>From (1,1), the cells (2,1) and (1,2) are water, so the queue runs empty.</li>
+<li>The scan skips (0,1) and (1,1), which are visited.</li>
+<li>(2,2) is new land. Islands = 2. Its neighbors (1,2) and (2,1) are water.</li>
+</ul>
+<p>The answer is 2. The cells (1,1) and (2,2) touch only at a corner.</p>
+<p><strong>Interviewer:</strong> What is the complexity?</p>
+<p><strong>Candidate:</strong> O(m n) time: one scan, and each land cell enters the queue once and looks at four neighbors. O(m n) space for the set and the queue.</p>
+<p><strong>Interviewer:</strong> I have heard that the BFS queue needs only O(min(m, n)).</p>
+<p><strong>Candidate:</strong> That is true for an open rectangle, where the front is a diagonal line. An island with many branches can have more cells at the same distance. I would state O(m n) as the worst case. The visited set needs that much anyway.</p>
+<p><strong>Interviewer:</strong> Which tests would you run?</p>
+<p><strong>Candidate:</strong> One land cell gives 1, one water cell gives 0. All water gives 0. All land at 300 by 300 gives 1 and shows that there is no recursion problem. A checkerboard gives the largest count, half of the cells rounded up when a corner is land. I would add a single row, and islands that touch every edge, to test the bounds.</p>
+<p><strong>Interviewer:</strong> What changes if you may modify the grid?</p>
+<p><strong>Candidate:</strong> I drop the set. When I add a cell, I set it to <code>&quot;0&quot;</code>. The bounds check and the test for <code>&quot;1&quot;</code> stay the same.</p>
+<p><strong>Interviewer:</strong> Now the grid starts as all water. I turn cells into land one at a time and want the count after each step.</p>
+<p><strong>Candidate:</strong> Running BFS after each of k steps costs O(k m n). Union-find is better. A new cell adds 1 to the count. Then I join it with its land neighbors, at most four. Each join of two different groups subtracts 1. With path compression and union by size, each step is almost constant. I also need to ignore a cell that was already added.</p>
+<pre><code class="language-python">def count_after_each_add(rows, cols, additions):
+    parent, count, result = {}, 0, []
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for cell in additions:
+        if cell not in parent:
+            parent[cell] = cell
+            count += 1
+            for dr, dc in DIRECTIONS:
+                other = (cell[0] + dr, cell[1] + dc)
+                if other in parent and find(other) != find(cell):
+                    parent[find(other)] = find(cell)
+                    count -= 1
+        result.append(count)
+    return result
+</code></pre>
+<p>This version shortens paths in <code>find</code>. I would add union by size for the better bound. The problem is <a href="https://leetcode.com/problems/number-of-islands-ii/">LeetCode 305</a>.</p>
+<p><strong>Interviewer:</strong> Last one. The grid is a huge image that does not fit in memory. It arrives one row at a time.</p>
+<p><strong>Candidate:</strong> Connections only cross between neighboring rows, so I keep just the previous row with a group label for each land cell. For the new row, I join each land cell with its left neighbor and with the cell above. The number of islands is the number of land cells minus the number of successful joins. After each row I renumber the labels, so that only those of the current row remain, and memory stays O(n) for n columns.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Number of Islands: https://leetcode.com/problems/number-of-islands/
+
+Cells are the strings &quot;1&quot; (land) and &quot;0&quot; (water). m x n grid.
+&quot;&quot;&quot;
+from collections import deque
+
+DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def num_islands(grid):
+    &quot;&quot;&quot;BFS from each unvisited land cell.
+    O(m * n) time, O(m * n) space. Leaves the grid unchanged.&quot;&quot;&quot;
+    if not grid:
+        return 0
+    rows, cols = len(grid), len(grid[0])
+    visited = set()
+    islands = 0
+    for start_row in range(rows):
+        for start_col in range(cols):
+            if (grid[start_row][start_col] != &quot;1&quot;
+                    or (start_row, start_col) in visited):
+                continue
+            islands += 1
+            visited.add((start_row, start_col))
+            queue = deque([(start_row, start_col)])
+            while queue:
+                row, col = queue.popleft()
+                for dr, dc in DIRECTIONS:
+                    r, c = row + dr, col + dc
+                    if (0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols
+                            and grid[r][c] == &quot;1&quot; and (r, c) not in visited):
+                        # mark when queued, or a cell can be queued twice
+                        visited.add((r, c))
+                        queue.append((r, c))
+    return islands
+
+
+def num_islands_sink(grid):
+    &quot;&quot;&quot;Turn visited land into water instead of using a set. Changes the input.
+    O(m * n) time.&quot;&quot;&quot;
+    if not grid:
+        return 0
+    rows, cols = len(grid), len(grid[0])
+    islands = 0
+    for start_row in range(rows):
+        for start_col in range(cols):
+            if grid[start_row][start_col] != &quot;1&quot;:
+                continue
+            islands += 1
+            grid[start_row][start_col] = &quot;0&quot;
+            stack = [(start_row, start_col)]
+            while stack:
+                row, col = stack.pop()
+                for dr, dc in DIRECTIONS:
+                    r, c = row + dr, col + dc
+                    if 0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols and grid[r][c] == &quot;1&quot;:
+                        grid[r][c] = &quot;0&quot;
+                        stack.append((r, c))
+    return islands
+</code></pre></details>
+<p><a href="../../#lc-200">Mark done or take notes</a></p>
+</section>
+<section id="lc-207">
+<h2>207. Course Schedule <small>Medium</small></h2>
+<p>There are V courses, numbered from 0, and E pairs. The pair <code>[a, b]</code> means that course b must be taken before course a. Decide whether all courses can be finished. V is at most 2,000 and E at most 5,000. <a href="https://leetcode.com/problems/course-schedule/">Full problem on LeetCode</a>.</p>
+<p>Example: with 5 courses and the pairs <code>[1,4], [2,4], [0,1], [0,2]</code> the answer is true. One order is 3, 4, 1, 2, 0. If the pair <code>[4,0]</code> is added, the answer is false.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does <code>[a, b]</code> mean b comes first?</td>
+<td>It sets the direction of the edges.</td>
+</tr>
+<tr>
+<td>Only true or false, or also the order?</td>
+<td>The order is a common follow-up.</td>
+</tr>
+<tr>
+<td>Do courses without any pair count?</td>
+<td>Yes. The code must loop over all courses, not only those in pairs.</td>
+</tr>
+<tr>
+<td>Can a pair be <code>[3, 3]</code>?</td>
+<td>Then the answer is false. Both solutions handle it without a special case.</td>
+</tr>
+<tr>
+<td>How many courses and pairs?</td>
+<td>The graph is sparse, so use lists of neighbors. A chain of 2,000 is too deep for recursion with Python's default limit.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>Draw an edge from each prerequisite to the course that needs it. All courses can be finished exactly when this directed graph has no cycle. On a cycle, every course waits for another one, so none can start first.</p>
+<h3>Approaches</h3>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Function</th>
+<th>Time</th>
+<th>Space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scan all courses again and again, take what is possible</td>
+<td>not in the file</td>
+<td>O(V (V + E))</td>
+<td>O(V + E)</td>
+</tr>
+<tr>
+<td>DFS with three states</td>
+<td><code>can_finish</code></td>
+<td>O(V + E)</td>
+<td>O(V + E)</td>
+</tr>
+<tr>
+<td>Kahn's algorithm</td>
+<td><code>can_finish_kahn</code></td>
+<td>O(V + E)</td>
+<td>O(V + E)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>From scanning to Kahn.</strong> The scan checks the same courses many times. But a course becomes available at one moment only: when its last open prerequisite is taken. Kahn's algorithm counts the open prerequisites of each course and puts the course in a queue when its count reaches 0.</p>
+<p><strong>Why Kahn is correct.</strong></p>
+<ul>
+<li><em>There is a cycle.</em> Look at the first course of the cycle that would be taken. The course before it on the cycle would have to be taken even earlier. That is a contradiction, so no course on the cycle is taken, and <code>taken &lt; num_courses</code>.</li>
+<li><em>There is no cycle.</em> The courses that are left never form a cycle either. So one of them has no open prerequisite: otherwise one could walk backward forever, and with finitely many courses that means a cycle. So the queue does not run empty before all courses are taken.</li>
+</ul>
+<p><strong>Why DFS needs three states.</strong> A course can be reached twice without a cycle. In the example, course 0 is needed by 1 and by 2. A single &quot;visited&quot; mark would report a cycle there. A cycle exists only if DFS meets a course that is still in progress.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+<th>Met again</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEW</code></td>
+<td>not visited yet</td>
+<td>visit it</td>
+</tr>
+<tr>
+<td><code>IN_PROGRESS</code></td>
+<td>on the current path</td>
+<td>cycle</td>
+</tr>
+<tr>
+<td><code>DONE</code></td>
+<td>finished, no cycle behind it</td>
+<td>skip it</td>
+</tr>
+</tbody>
+</table>
+<h3>Pitfalls</h3>
+<ul>
+<li>One visited set for DFS in a directed graph. A shared prerequisite then looks like a cycle.</li>
+<li>Using union-find. It finds cycles in undirected graphs only.</li>
+<li>Starting only from course 0. A cycle can sit in another part of the graph.</li>
+<li>Forgetting the <code>DONE</code> state. Shared prerequisites are then explored again and again, which can take exponential time.</li>
+<li>Recursion depth. <code>can_finish</code> uses two Python frames per course, one for <code>dfs</code> and one for the generator inside <code>all</code>. With the default limit of 1000, a chain of about 500 courses already fails. Use <code>can_finish_kahn</code> or raise the limit.</li>
+<li><code>[[]] * n</code> for the neighbor lists. All entries are the same list.</li>
+</ul>
+<h3>Follow-ups</h3>
+<p><strong>How many semesters are needed if there is no limit per semester?</strong> Process the queue level by level, as in BFS, and count the levels. This equals the number of courses on the longest chain.</p>
+<p><strong>Return the smallest order in dictionary order.</strong> Replace the queue with a min-heap. O((V + E) log V).</p>
+<p><strong>Answer many questions of the form &quot;is x needed before y&quot;?</strong> For a small V, compute all reachable pairs once, for example with Floyd-Warshall in O(V^3). Each question is then O(1).</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> There are n courses, numbered from 0 to n - 1. You also get pairs <code>[a, b]</code>, which mean that b must be taken before a. Can all courses be finished?</p>
+<p><strong>Candidate:</strong> I model it as a directed graph. Each course is a node, and each pair is an edge from b to a. A valid order exists exactly when the graph has no directed cycle, because every course on a cycle waits for another one on the same cycle. Do you want only true or false, or the order as well?</p>
+<p><strong>Interviewer:</strong> True or false for now.</p>
+<p><strong>Candidate:</strong> Courses that appear in no pair can be taken at any time, and they still count?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Can a pair name the same course twice, like <code>[3, 3]</code>?</p>
+<p><strong>Interviewer:</strong> What would you return?</p>
+<p><strong>Candidate:</strong> False, since a course cannot come before itself. Are the pairs unique and the numbers in range?</p>
+<p><strong>Interviewer:</strong> Yes to both. There are up to 2,000 courses and 5,000 pairs.</p>
+<p><strong>Candidate:</strong> So the graph is sparse: 5,000 edges out of about 4 million possible ones. I will use lists of neighbors and aim for O(V + E). One note about Python: a chain can be 2,000 courses long, and the default recursion limit is 1000. I will keep that in mind.</p>
+<p><strong>Interviewer:</strong> What is the simplest solution?</p>
+<p><strong>Candidate:</strong> Simulate it. Scan all courses and take each one whose prerequisites are all taken. Repeat until a full scan takes nothing new. Then check whether every course was taken. One scan costs O(V + E). In the worst case each scan takes only one course, for example a chain that is listed in the wrong direction. So it is O(V (V + E)), about 14 million steps here.</p>
+<p><strong>Interviewer:</strong> That might even pass. Can you do better?</p>
+<p><strong>Candidate:</strong> Yes. Most of that work checks courses again when nothing has changed. A course becomes available only when its last open prerequisite is taken. So I count the open prerequisites of each course. All courses with count 0 go into a queue. When I take a course, I lower the count of every course it unlocks. When a count reaches 0, that course joins the queue. At the end I compare the number of taken courses with n. This is Kahn's algorithm.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def can_finish_kahn(num_courses, prerequisites):
+    unlocks = [[] for _ in range(num_courses)]
+    open_needs = [0] * num_courses
+    for course, prerequisite in prerequisites:
+        unlocks[prerequisite].append(course)
+        open_needs[course] += 1
+
+    queue = deque(c for c in range(num_courses) if open_needs[c] == 0)
+    taken = 0
+    while queue:
+        taken += 1
+        for course in unlocks[queue.popleft()]:
+            open_needs[course] -= 1
+            if open_needs[course] == 0:
+                queue.append(course)
+    return taken == num_courses
+</code></pre>
+<p><code>unlocks[b]</code> lists the courses that need b. <code>open_needs[a]</code> is the number of prerequisites of a that are not taken yet.</p>
+<p><strong>Interviewer:</strong> Try it on an example with a cycle.</p>
+<p><strong>Candidate:</strong> Four courses with the pairs <code>[1,0], [2,1], [3,2], [1,3]</code>. The edges are 0 to 1, 1 to 2, 2 to 3, and 3 to 1.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Queue</th>
+<th>Taken</th>
+<th>open_needs of 0, 1, 2, 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>[0]</td>
+<td>0</td>
+<td>0, 2, 1, 1</td>
+</tr>
+<tr>
+<td>take 0</td>
+<td>[]</td>
+<td>1</td>
+<td>0, 1, 1, 1</td>
+</tr>
+</tbody>
+</table>
+<p>The queue is empty and 1 is not 4, so the answer is false. The courses 1, 2 and 3 are left, and they form the cycle. For a pair <code>[0,0]</code>, the count of course 0 starts at 1 and never drops, so that is false as well.</p>
+<p><strong>Interviewer:</strong> Why does taking all n courses prove that there is no cycle, and the other way around?</p>
+<p><strong>Candidate:</strong> Suppose there is a cycle. For the first course on it to be taken, the course before it on the cycle must be taken earlier, which contradicts &quot;first&quot;. So no course on a cycle is ever taken, and the count stays below n. Now suppose there is no cycle. Among the courses that are left, one has no open prerequisite. If each had one, I could walk backward forever, and I would have to repeat a course, which is a cycle. So the queue never runs empty too early, and all n are taken.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> O(V + E) time. Each course enters and leaves the queue once, and each pair is used twice: once to build the lists and once to lower a count. The lists take O(V + E) space, and the counts and the queue take O(V).</p>
+<p><strong>Interviewer:</strong> Could you use DFS instead?</p>
+<p><strong>Candidate:</strong> Yes. From each course I follow its prerequisites. If I come back to a course that is on the current path, there is a cycle.</p>
+<p><strong>Interviewer:</strong> Is one visited set enough for that?</p>
+<p><strong>Candidate:</strong> No. Say course 3 needs 1 and 2, and both need 0. DFS goes 3, 1, 0, finishes 0 and 1, then goes to 2 and meets 0 again. Course 0 was visited, but it is not on the current path. It is a shared prerequisite, not a cycle. So I use three states: new, in progress and done. Only &quot;in progress&quot; means a cycle.</p>
+<pre><code class="language-python">def can_finish(num_courses, prerequisites):
+    needs = [[] for _ in range(num_courses)]
+    for course, prerequisite in prerequisites:
+        needs[course].append(prerequisite)
+
+    NEW, IN_PROGRESS, DONE = 0, 1, 2
+    state = [NEW] * num_courses
+
+    def dfs(course):
+        if state[course] != NEW:
+            return state[course] == DONE
+        state[course] = IN_PROGRESS
+        if not all(dfs(prerequisite) for prerequisite in needs[course]):
+            return False
+        state[course] = DONE
+        return True
+
+    return all(dfs(course) for course in range(num_courses))
+</code></pre>
+<p><strong>Interviewer:</strong> What does the done state give you besides correctness?</p>
+<p><strong>Candidate:</strong> Speed. Each course is explored once. Without it, shared prerequisites would be explored again on every path, which can grow exponentially.</p>
+<p><strong>Interviewer:</strong> Any problem with this version in Python?</p>
+<p><strong>Candidate:</strong> The depth. On a chain, each course adds two frames, one for <code>dfs</code> and one for the generator inside <code>all</code>. A chain of about 500 courses reaches the default limit. I would use Kahn's algorithm, or raise the limit.</p>
+<p><strong>Interviewer:</strong> Which tests would you run?</p>
+<p><strong>Candidate:</strong> One course and no pairs gives true. A pair <code>[0,0]</code> gives false. Two courses that need each other give false. Four courses with <code>[1,0], [3,2], [2,3]</code> give false, and the cycle is not reachable from course 0. The shared prerequisite case gives true. Chains of 2,000 courses in both directions check the depth, because only one direction is deep for DFS.</p>
+<p><strong>Interviewer:</strong> Now I want the order itself.</p>
+<p><strong>Candidate:</strong> With Kahn's algorithm I store each course when I take it, and return the list if it has n entries. This is <a href="https://leetcode.com/problems/course-schedule-ii/">LeetCode 210</a>.</p>
+<pre><code class="language-python">def find_order(num_courses, prerequisites):
+    unlocks = [[] for _ in range(num_courses)]
+    open_needs = [0] * num_courses
+    for course, prerequisite in prerequisites:
+        unlocks[prerequisite].append(course)
+        open_needs[course] += 1
+    order = [c for c in range(num_courses) if open_needs[c] == 0]
+    # the list grows while it is read, so it acts as the queue
+    for taken in order:
+        for course in unlocks[taken]:
+            open_needs[course] -= 1
+            if open_needs[course] == 0:
+                order.append(course)
+    return order if len(order) == num_courses else []
+</code></pre>
+<p>With DFS I add a course to the list when it is done. My DFS follows edges from a course to its prerequisites, so everything it needs is already in the list, and I do not have to reverse it. If the edges pointed the other way, I would reverse the list.</p>
+<p><strong>Interviewer:</strong> Is the order unique?</p>
+<p><strong>Candidate:</strong> Usually not. If 1 and 2 both need only 0, then 0, 1, 2 and 0, 2, 1 are both valid. It is unique only if the queue never holds more than one course.</p>
+<p><strong>Interviewer:</strong> Last question. The pairs arrive one at a time. I want the first pair that makes the plan impossible.</p>
+<p><strong>Candidate:</strong> A direct way: before adding the edge from b to a, check whether a already reaches b. That is one search per pair, so O(E (V + E)), about 35 million steps here. It is faster to use the fact that a cycle never goes away when pairs are added. So &quot;the first k pairs contain a cycle&quot; is false up to some k and true from then on. I binary search for that k and run Kahn on the first k pairs. That is about 13 runs, O((V + E) log E). If the pairs come in live, there are algorithms that keep an order up to date after each new edge.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Course Schedule: https://leetcode.com/problems/course-schedule/
+
+A pair [a, b] means that b must be taken before a. V courses, E pairs.
+&quot;&quot;&quot;
+from collections import deque
+
+
+def can_finish(num_courses, prerequisites):
+    &quot;&quot;&quot;DFS with three states. A course met again while in progress means a
+    cycle. O(V + E) time and space.
+
+    Recursive: a chain of about 500 courses hits Python&#x27;s default recursion
+    limit. Use can_finish_kahn there.
+    &quot;&quot;&quot;
+    needs = [[] for _ in range(num_courses)]
+    for course, prerequisite in prerequisites:
+        needs[course].append(prerequisite)
+
+    NEW, IN_PROGRESS, DONE = 0, 1, 2
+    state = [NEW] * num_courses
+
+    def dfs(course):
+        if state[course] != NEW:
+            return state[course] == DONE
+        state[course] = IN_PROGRESS
+        if not all(dfs(prerequisite) for prerequisite in needs[course]):
+            return False
+        state[course] = DONE
+        return True
+
+    return all(dfs(course) for course in range(num_courses))
+
+
+def can_finish_kahn(num_courses, prerequisites):
+    &quot;&quot;&quot;Kahn&#x27;s algorithm: keep taking courses with no open prerequisites.
+    O(V + E) time and space.&quot;&quot;&quot;
+    unlocks = [[] for _ in range(num_courses)]
+    open_needs = [0] * num_courses
+    for course, prerequisite in prerequisites:
+        unlocks[prerequisite].append(course)
+        open_needs[course] += 1
+
+    queue = deque(c for c in range(num_courses) if open_needs[c] == 0)
+    taken = 0
+    while queue:
+        taken += 1
+        for course in unlocks[queue.popleft()]:
+            open_needs[course] -= 1
+            if open_needs[course] == 0:
+                queue.append(course)
+    return taken == num_courses
+</code></pre></details>
+<p><a href="../../#lc-207">Mark done or take notes</a></p>
+</section>
+<section id="lc-743">
+<h2>743. Network Delay Time <small>Medium</small></h2>
+<p>Find how long a signal needs to reach every node of a directed graph with travel times. <a href="https://leetcode.com/problems/network-delay-time/">Full problem on LeetCode</a>.</p>
+
+<p>No answer yet.</p>
+<p><a href="../../#lc-743">Mark done or take notes</a></p>
+</section>
+<section id="lc-778">
+<h2>778. Swim in Rising Water <small>Hard</small></h2>
+<p>An n by n grid holds the heights 0 to n^2 - 1, each once. At time t, every cell of height t or less is under water. You can swim between neighboring cells that are both under water, and swimming takes no time. Return the earliest time at which you can get from the top left cell to the bottom right cell. n is at most 50. <a href="https://leetcode.com/problems/swim-in-rising-water/">Full problem on LeetCode</a>.</p>
+<p>Example: the answer is 4. The path 0, 1, 2, 3, 4 never goes above 4.</p>
+<pre><code>0 1 2
+8 7 3
+6 5 4
+</code></pre>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Must the start cell be under water too?</td>
+<td>Yes. If the start has height 5, the answer is at least 5.</td>
+</tr>
+<tr>
+<td>Does moving take time?</td>
+<td>No. Only the highest cell on the path counts, not its length.</td>
+</tr>
+<tr>
+<td>Are the heights exactly 0 to n^2 - 1, each once?</td>
+<td>Yes. That limits the answer, and one new cell floods at each time step.</td>
+</tr>
+<tr>
+<td>Is there always an answer?</td>
+<td>Yes. At time n^2 - 1 every cell is under water.</td>
+</tr>
+<tr>
+<td>Are diagonal moves allowed?</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>May I change the grid?</td>
+<td>Safer not to. The code uses a separate <code>seen</code> set.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p>The path length does not matter. The cost of a path is its highest cell. So the task is: find the path from corner to corner whose highest cell is as low as possible. This is called a minimax or bottleneck path.</p>
+<p>Another useful fact: more water never blocks a path. If the target can be reached at time t, it can be reached at every later time.</p>
+<h3>Approaches</h3>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Function</th>
+<th>Time</th>
+<th>Space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raise the water step by step, search each time</td>
+<td><code>swim_brute</code></td>
+<td>O(n^4)</td>
+<td>O(n^2)</td>
+</tr>
+<tr>
+<td>Binary search on the water level</td>
+<td><code>swim_binary_search</code></td>
+<td>O(n^2 log n)</td>
+<td>O(n^2)</td>
+</tr>
+<tr>
+<td>Flood cells in height order, union-find</td>
+<td><code>swim_union_find</code></td>
+<td>almost O(n^2), see below</td>
+<td>O(n^2)</td>
+</tr>
+<tr>
+<td>Dijkstra with a min-heap</td>
+<td><code>swim_in_water</code></td>
+<td>O(n^2 log n)</td>
+<td>O(n^2)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why Dijkstra works with a maximum.</strong> Extending a path can only keep or raise its highest cell. So the values that leave the heap never go down. When the target leaves the heap, no other path can be better.</p>
+<p><strong>Why a cell can be marked when it is added.</strong> The first neighbor that leaves the heap next to a cell has the lowest value of all its neighbors. The value <code>max(highest, grid[r][c])</code> is then already the best one for that cell.</p>
+<p><strong>Why a plain queue is wrong.</strong> A queue removes cells in order of the number of moves, but moves are free here. In the example, the 8 below the start is one move away, so it is handled early. It passes the value 8 on to its neighbors, those cells are marked as seen, and the answer becomes 8 instead of 4. A visited set is only safe if cells leave the queue in order of the cost that is minimized.</p>
+<p><strong>Binary search on the example.</strong> <code>can_reach</code> gives false for 0 to 3 and true from 4 on.</p>
+<table>
+<thead>
+<tr>
+<th>low</th>
+<th>high</th>
+<th>middle</th>
+<th>reachable</th>
+<th>next range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>4</td>
+<td>yes</td>
+<td>0 to 4</td>
+</tr>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+<td>no</td>
+<td>3 to 4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>no</td>
+<td>4 to 4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Union-find.</strong> Each time step floods one cell. Join it with its flooded neighbors and stop when the two corners are in one group. The heights are 0 to n^2 - 1, so no sorting is needed. The function shortens paths in <code>find</code> but does not join by size. That gives O(log n) per step on average over the whole run. Joining by size as well makes a step almost constant.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li>Starting at 0 instead of <code>grid[0][0]</code>.</li>
+<li>Adding heights instead of taking the maximum. That solves a different problem.</li>
+<li>Using a queue with a visited set in a single pass.</li>
+<li>In union-find, joining a neighbor that is not flooded yet.</li>
+<li>Recursive DFS. A long winding path can have more than 1000 cells.</li>
+</ul>
+<h3>Follow-ups</h3>
+<p><strong>The heights go up to 10^9 and can repeat.</strong> Dijkstra does not change. Binary search runs over the sorted different heights, or over the full range in about 30 steps. Union-find must sort the cells first.</p>
+<p><strong>Can the log factor go away?</strong> Yes. The values are integers below n^2, so an array of n^2 lists can replace the heap. Go through the times in increasing order. Each cell is added and removed once, so O(n^2) in total.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> You have an n by n grid of heights. At time t, all cells of height at most t are under water. You can swim up, down, left and right between cells under water, in no time. When can you first get from the top left to the bottom right?</p>
+<p><strong>Candidate:</strong> Moving is free, so the length of the path does not matter. Only its highest cell does. I am looking for the path whose highest cell is as low as possible. Is that right?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Does the start cell also have to be under water? If it has height 5, is the answer at least 5?</p>
+<p><strong>Interviewer:</strong> Yes, both corners must be under water.</p>
+<p><strong>Candidate:</strong> What are the limits on n and on the heights?</p>
+<p><strong>Interviewer:</strong> n is at most 50. The heights are the numbers 0 to n^2 - 1, each used once.</p>
+<p><strong>Candidate:</strong> So at time n^2 - 1 everything is flooded, and an answer always exists. Also, exactly one cell floods at each step. May I change the grid?</p>
+<p><strong>Interviewer:</strong> Please leave it as it is.</p>
+<p><strong>Candidate:</strong> Then I start simple. More water never blocks a path, so I can test t = 0, 1, 2 and so on, and return the first time when the target can be reached. The test is a search that uses only cells of height at most t.</p>
+<pre><code class="language-python">def can_reach(grid, water):
+    n = len(grid)
+    if grid[0][0] &gt; water:
+        return False
+    seen = {(0, 0)}
+    stack = [(0, 0)]
+    while stack:
+        row, col = stack.pop()
+        if row == col == n - 1:
+            return True
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if (0 &lt;= r &lt; n and 0 &lt;= c &lt; n
+                    and (r, c) not in seen and grid[r][c] &lt;= water):
+                seen.add((r, c))
+                stack.append((r, c))
+    return False
+</code></pre>
+<p>One test costs O(n^2), and there are up to n^2 times, so O(n^4). For n = 50 that is about 6 million cell visits.</p>
+<p><strong>Interviewer:</strong> How would you make it faster?</p>
+<p><strong>Candidate:</strong> The test gives false up to some time and true from then on. So I can binary search for the first true. That is about 12 tests for n = 50, and O(n^2 log n) in total.</p>
+<p>I can also do it in one pass with Dijkstra's algorithm, where the cost of a path is its highest cell instead of a sum. I keep a min-heap of cells that I can go to next. The key is the lowest water level at which I can stand there. I always take the smallest key.</p>
+<p><strong>Interviewer:</strong> Both have the same complexity. Which one do you choose?</p>
+<p><strong>Candidate:</strong> Dijkstra. It is one pass, and it still works if the heights are huge or if moves cost time.</p>
+<p><strong>Interviewer:</strong> Go ahead.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def swim_in_water(grid):
+    n = len(grid)
+    heap = [(grid[0][0], 0, 0)]
+    seen = {(0, 0)}
+    while heap:
+        highest, row, col = heapq.heappop(heap)
+        if row == col == n - 1:
+            return highest
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if 0 &lt;= r &lt; n and 0 &lt;= c &lt; n and (r, c) not in seen:
+                seen.add((r, c))
+                heapq.heappush(heap, (max(highest, grid[r][c]), r, c))
+</code></pre>
+<p>The heap starts with <code>grid[0][0]</code>, not 0, because the start must be flooded too. For each neighbor I add the maximum of the path so far and the neighbor's height.</p>
+<p><strong>Interviewer:</strong> The textbook version marks a cell when it leaves the heap. You mark it when it is added. Is that safe?</p>
+<p><strong>Candidate:</strong> Here it is. The keys that leave the heap never go down, because the maximum can only stay or grow. So the first neighbor that reaches a cell has the lowest key of all its neighbors. The value I store is already the best one for that cell. In general Dijkstra with different edge weights this would be wrong.</p>
+<p><strong>Interviewer:</strong> Walk me through an example.</p>
+<p><strong>Candidate:</strong> I use a 3 by 3 grid with the rows <code>0 1 2</code>, <code>8 7 3</code>, <code>6 5 4</code>. Each entry is the level and the cell.</p>
+<table>
+<thead>
+<tr>
+<th>Leaves the heap</th>
+<th>Added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 at (0,0)</td>
+<td>8 at (1,0), 1 at (0,1)</td>
+</tr>
+<tr>
+<td>1 at (0,1)</td>
+<td>7 at (1,1), 2 at (0,2)</td>
+</tr>
+<tr>
+<td>2 at (0,2)</td>
+<td>3 at (1,2)</td>
+</tr>
+<tr>
+<td>3 at (1,2)</td>
+<td>4 at (2,2)</td>
+</tr>
+<tr>
+<td>4 at (2,2)</td>
+<td>target, return 4</td>
+</tr>
+</tbody>
+</table>
+<p>The entries 7 and 8 never leave the heap.</p>
+<p><strong>Interviewer:</strong> Why do you need a heap? A normal queue with a visited set visits each cell once and has no log factor.</p>
+<p><strong>Candidate:</strong> It would be faster, but wrong. A queue removes cells by the number of moves. In this grid the 8 is one move from the start. It would be handled second and would pass the value 8 to the 6 and the 7. They are then marked with 8, and the 8 spreads to the target. The result would be 8. The visited set fixes a cell at its first value, so the first value must be the best one. Only the heap gives that order.</p>
+<p><strong>Interviewer:</strong> Is there any way to use a queue?</p>
+<p><strong>Candidate:</strong> Two ways. I can drop the visited set and add a cell again when its value improves. That is correct, but cells are handled many times. Or I can use the queue inside the binary search, where the test is only about reaching the target, not about cost.</p>
+<p><strong>Interviewer:</strong> Edge cases?</p>
+<p><strong>Candidate:</strong> With n = 1 the start is the target, and I return its height, which is 0. If the start is the highest cell on the way, as in <code>3 0</code> and <code>1 2</code>, the first key is 3 and the answer is 3. If the target is the highest, the last maximum covers it. I also avoid recursion, because a winding path can be longer than Python's limit of 1000 calls.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> Each of the n^2 cells enters and leaves the heap at most once, at O(log n) each. So O(n^2 log n) time and O(n^2) space.</p>
+<p><strong>Interviewer:</strong> You said that exactly one cell floods per step. Can you use that?</p>
+<p><strong>Candidate:</strong> Yes, with union-find. I store the position of each height. Then I go through t = 0, 1, 2 and so on, flood that cell, and join it with its neighbors that are already flooded. The first t at which both corners are in the same group is the answer. There is no sorting. With path compression and union by size, this is almost linear in the number of cells. It is Kruskal's algorithm for a minimum spanning tree, stopped early.</p>
+<p><strong>Interviewer:</strong> What if I want the path itself?</p>
+<p><strong>Candidate:</strong> When I add a cell to the heap, I store the cell I came from. From the target I follow these links back and reverse them.</p>
+<p><strong>Interviewer:</strong> What if each move takes one unit of time, and you may wait in place?</p>
+<p><strong>Candidate:</strong> Then I arrive at a neighbor at <code>max(t + 1, height)</code>. Arrival times still only grow along a path, so the same algorithm works with that key.</p>
+<p><strong>Interviewer:</strong> And many questions with different start and target cells on the same grid?</p>
+<p><strong>Candidate:</strong> I would build the minimum spanning tree once, with each edge costing the higher of its two cells. The best path between two cells runs along that tree. The answer is the largest edge on the tree path, and binary lifting finds it in O(log n) per question.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Swim in Rising Water: https://leetcode.com/problems/swim-in-rising-water/
+
+n x n grid of distinct heights 0 .. n*n - 1. Find the path from the top left
+to the bottom right
+whose highest cell is as low as possible.
+&quot;&quot;&quot;
+import heapq
+
+DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def can_reach(grid, water):
+    &quot;&quot;&quot;Can we cross using only cells of height &lt;= water?&quot;&quot;&quot;
+    n = len(grid)
+    if grid[0][0] &gt; water:
+        return False
+    seen = {(0, 0)}
+    stack = [(0, 0)]
+    while stack:
+        row, col = stack.pop()
+        if row == col == n - 1:
+            return True
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if (0 &lt;= r &lt; n and 0 &lt;= c &lt; n
+                    and (r, c) not in seen and grid[r][c] &lt;= water):
+                seen.add((r, c))
+                stack.append((r, c))
+    return False
+
+
+def swim_brute(grid):
+    &quot;&quot;&quot;Raise the water one step at a time. O(n^4) time.&quot;&quot;&quot;
+    water = 0
+    while not can_reach(grid, water):
+        water += 1
+    return water
+
+
+def swim_binary_search(grid):
+    &quot;&quot;&quot;More water never blocks a path, so binary search the level.
+    O(n^2 log n) time.&quot;&quot;&quot;
+    low, high = 0, len(grid) ** 2 - 1
+    while low &lt; high:
+        middle = (low + high) // 2
+        if can_reach(grid, middle):
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+
+def swim_union_find(grid):
+    &quot;&quot;&quot;Flood cells in height order and join neighbors until the corners meet.
+    O(n^2 log n) time, O(n^2) space.&quot;&quot;&quot;
+    n = len(grid)
+    position = {grid[r][c]: (r, c) for r in range(n) for c in range(n)}
+    parent = list(range(n * n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for water in range(n * n):
+        row, col = position[water]
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if 0 &lt;= r &lt; n and 0 &lt;= c &lt; n and grid[r][c] &lt;= water:
+                parent[find(r * n + c)] = find(row * n + col)
+        if find(0) == find(n * n - 1) and water &gt;= grid[0][0]:
+            return water
+
+
+def swim_in_water(grid):
+    &quot;&quot;&quot;Dijkstra where a path costs its highest cell.
+    O(n^2 log n) time, O(n^2) space.&quot;&quot;&quot;
+    n = len(grid)
+    heap = [(grid[0][0], 0, 0)]
+    seen = {(0, 0)}
+    while heap:
+        highest, row, col = heapq.heappop(heap)
+        if row == col == n - 1:
+            return highest
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if 0 &lt;= r &lt; n and 0 &lt;= c &lt; n and (r, c) not in seen:
+                seen.add((r, c))
+                heapq.heappush(heap, (max(highest, grid[r][c]), r, c))
+</code></pre></details>
+<p><a href="../../#lc-778">Mark done or take notes</a></p>
+</section>
+<section id="lc-1970">
+<h2>1970. Last Day Where You Can Still Cross <small>Hard</small></h2>
+<p>A grid starts as all land on day 0. Each day one given cell floods and stays flooded, until the whole grid is water. Find the last day on which you can still walk from the top row to the bottom row over land, moving up, down, left or right. The grid has at least 2 rows, 2 columns and at most 20,000 cells. <a href="https://leetcode.com/problems/last-day-where-you-can-still-cross/">Full problem on LeetCode</a>.</p>
+<p>Example: a 3 by 3 grid. The number in a cell is the day it floods.</p>
+<pre><code>2 7 4
+5 1 8
+6 9 3
+</code></pre>
+<p>After day 2, the right column is still dry. On day 3 the bottom right cell floods, and the way is blocked. The answer is 2.</p>
+
+<details><summary>Answer</summary>
+<h3>Ask first</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can a flooded cell dry again?</td>
+<td>No. So once the way is blocked, it stays blocked. Everything below depends on this.</td>
+</tr>
+<tr>
+<td>Do the coordinates start at 1?</td>
+<td>Yes. Convert them once.</td>
+</tr>
+<tr>
+<td>Does each cell appear exactly once?</td>
+<td>Yes. After the last day everything is water.</td>
+</tr>
+<tr>
+<td>May I start at any top cell and end at any bottom cell?</td>
+<td>Yes. The search starts from the whole top row.</td>
+</tr>
+<tr>
+<td>Are diagonal steps allowed?</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>How large is the grid?</td>
+<td>N = rows * cols is at most 20,000. N^2 is 400 million, too slow in Python. The grid can also be 2 by 10,000.</td>
+</tr>
+<tr>
+<td>Are all days known in advance?</td>
+<td>Yes. That allows going backward in time.</td>
+</tr>
+</tbody>
+</table>
+<h3>Key idea</h3>
+<p><strong>One switch.</strong> Land only shrinks. A path that exists on some day also existed on every earlier day. So &quot;can cross&quot; is true up to the answer and false after it. Binary search finds the switch.</p>
+<p><strong>Flood day.</strong> Store the day on which each cell floods. On day d, a cell is dry exactly when its flood day is greater than d. A test of any day is then one search, with no need to replay the floods.</p>
+<p><strong>Backward in time.</strong> Union-find can join groups but cannot split them. Going forward, land disappears. Going backward, land appears, and groups only join.</p>
+<h3>Approaches</h3>
+<p>N is the number of cells.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Function</th>
+<th>Time</th>
+<th>Space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test day after day</td>
+<td><code>latest_day_brute</code></td>
+<td>O(N^2)</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>Binary search on the day, BFS as the test</td>
+<td><code>latest_day_binary_search</code></td>
+<td>O(N log N)</td>
+<td>O(N)</td>
+</tr>
+<tr>
+<td>Backward in time with union-find</td>
+<td><code>latest_day_to_cross</code></td>
+<td>almost O(N), see below</td>
+<td>O(N)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Union-find details.</strong> Two extra nodes stand for the top edge and the bottom edge. Cells in the first row join <code>top</code>, cells in the last row join <code>bottom</code>. One comparison of <code>find(top)</code> and <code>find(bottom)</code> then answers &quot;is any top cell connected to any bottom cell&quot;. The function shortens paths in <code>find</code> but does not join by size, which gives O(log N) per step on average over the whole run. Joining by size as well makes a step almost constant.</p>
+<p><strong>Why the first hit going backward is the last day.</strong> The days are tested in the order N - 1, N - 2, and so on. The first one that works is the largest one that works.</p>
+<p><strong>A second view: a wall of water.</strong> Crossing is impossible exactly when flooded cells form a chain from the left edge to the right edge, where cells that touch at a corner count as connected. A walker without diagonal moves cannot pass between two such cells. In the example, the cells flooded on days 1, 2 and 3 form the diagonal, and that is the wall. So union-find can also run forward on water, with a left node and a right node and 8 directions.</p>
+<p><strong>Limits for the answer.</strong> <code>cols - 1 &lt;= answer &lt;= N - rows</code>. A wall needs at least one flooded cell in each column. A path needs at least one dry cell in each row.</p>
+<h3>Pitfalls</h3>
+<ul>
+<li><strong>An endless binary search.</strong> <code>low = middle</code> needs a middle that is rounded up. <code>high = middle</code> needs one that is rounded down. With two values left, check that both branches shrink the range.</li>
+<li>Starting BFS from one top cell only.</li>
+<li>Forgetting that the input counts from 1.</li>
+<li>Being off by one with days. After <code>cells[day]</code> is dried in the backward loop, the dry cells are <code>cells[day:]</code>, which is the state after <code>day</code> floods. So <code>day</code> is returned.</li>
+<li>Computing the cell number as <code>r * rows + c</code>. It must be <code>r * cols + c</code>.</li>
+<li>In the backward version, joining a neighbor that is not dry yet.</li>
+<li>Using 4 directions for the wall of water. It misses diagonal walls.</li>
+</ul>
+<h3>Follow-ups</h3>
+<p><strong>Many questions &quot;can I cross on day d&quot;.</strong> Compute the answer once. Then each question is <code>d &lt;= answer</code>.</p>
+<p><strong>Return the path.</strong> Run BFS for the answer day, store where each cell was reached from, and walk back.</p>
+<p><strong>Another way to solve it?</strong> The answer is the best path's smallest flood day, minus 1. Dijkstra with a max-heap finds the path whose smallest value is as large as possible. It is the mirror image of <a href="#lc-778">778. Swim in Rising Water</a>.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A grid is all land on day 0. You get a list of cells, and on each day the next cell in the list floods. Find the last day on which you can still walk from the top row to the bottom row.</p>
+<p><strong>Candidate:</strong> Let me restate it. After the first d cells have flooded, I look for a path over land from any cell in the top row to any cell in the bottom row. I want the largest d for which it exists. I move in four directions only?</p>
+<p><strong>Interviewer:</strong> Yes.</p>
+<p><strong>Candidate:</strong> Do the coordinates start at 1, and does the list contain every cell exactly once?</p>
+<p><strong>Interviewer:</strong> Yes to both.</p>
+<p><strong>Candidate:</strong> Can a flooded cell become land again?</p>
+<p><strong>Interviewer:</strong> No. Why do you ask?</p>
+<p><strong>Candidate:</strong> Because then land only shrinks. A path on day d also existed on all earlier days. Once I cannot cross, I can never cross again. I want to use that.</p>
+<p><strong>Interviewer:</strong> Good. What else?</p>
+<p><strong>Candidate:</strong> The size. How many cells are there?</p>
+<p><strong>Interviewer:</strong> At most 20,000 in total. There are at least two rows and two columns.</p>
+<p><strong>Candidate:</strong> So it can be a long strip, 2 by 10,000. I will not assume a square. With N cells, N^2 is 400 million, which is too slow in Python. I aim for O(N log N) or better.</p>
+<p>Let me take a small example. In a 3 by 3 grid I write the flood day into each cell: <code>2 7 4</code>, <code>5 1 8</code>, <code>6 9 3</code>. After day 2, the right column has the days 4, 8 and 3, so it is still dry and I can cross. On day 3 its bottom cell floods. From the top row I can still reach (2,3) in the right column, but its neighbors (2,2) and (3,3) are water. So the answer is 2.</p>
+<p><strong>Interviewer:</strong> Correct. How would you solve it?</p>
+<p><strong>Candidate:</strong> The simple way: for each day, run a BFS from all dry cells of the top row and see whether it reaches the bottom row. Stop at the first day that fails. One BFS is O(N), so all days cost O(N^2).</p>
+<p><strong>Interviewer:</strong> Which is too slow.</p>
+<p><strong>Candidate:</strong> Yes. But &quot;can cross&quot; is true up to some day and false after it, so I can binary search for the last true day. That is about 15 BFS runs for 20,000 cells, O(N log N).</p>
+<p><strong>Interviewer:</strong> How do you test a day without flooding the grid again?</p>
+<p><strong>Candidate:</strong> I store the flood day of each cell once. On day d, a cell is dry if its flood day is greater than d. The BFS only compares numbers.</p>
+<p><strong>Interviewer:</strong> Write it.</p>
+<p><strong>Candidate:</strong> First the table of flood days, then the test for one day, then the binary search.</p>
+<pre><code class="language-python">def _flood_days(rows, cols, cells):
+    flood_day = [[0] * cols for _ in range(rows)]
+    for day, (r, c) in enumerate(cells, start=1):
+        flood_day[r - 1][c - 1] = day  # the input counts from 1
+    return flood_day
+</code></pre>
+<pre><code class="language-python">def _can_cross(flood_day, day):
+    rows, cols = len(flood_day), len(flood_day[0])
+    queue = deque((0, c) for c in range(cols) if flood_day[0][c] &gt; day)
+    seen = set(queue)
+    while queue:
+        row, col = queue.popleft()
+        if row == rows - 1:
+            return True
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if (0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols
+                    and (r, c) not in seen and flood_day[r][c] &gt; day):
+                seen.add((r, c))
+                queue.append((r, c))
+    return False
+</code></pre>
+<pre><code class="language-python">def latest_day_binary_search(rows, cols, cells):
+    flood_day = _flood_days(rows, cols, cells)
+    low, high = 0, rows * cols
+    while low &lt; high:
+        # round up when looking for the last True
+        middle = (low + high + 1) // 2
+        if _can_cross(flood_day, middle):
+            low = middle
+        else:
+            high = middle - 1
+    return low
+</code></pre>
+<p><code>DIRECTIONS</code> holds the four steps. BFS starts from the whole top row at once. I use a queue and not recursion, because a path can have thousands of cells.</p>
+<p><strong>Interviewer:</strong> Why do you add 1 when you compute the middle?</p>
+<p><strong>Candidate:</strong> Because a success sets <code>low = middle</code>. If <code>low</code> and <code>high</code> are neighbors and I round down, the middle is <code>low</code>, and nothing changes. The loop never ends. Rounding up makes the middle <code>high</code>, so both branches shrink the range.</p>
+<p><strong>Interviewer:</strong> Could you write <code>high = middle</code> instead of <code>high = middle - 1</code>?</p>
+<p><strong>Candidate:</strong> Not with this rounding. With <code>low = 2</code> and <code>high = 3</code>, the middle is 3. If day 3 fails, <code>high</code> stays 3 forever. If I prefer <code>high = middle</code>, I search for the first day that fails: round down, use <code>low = middle + 1</code> on success, and return <code>low - 1</code>.</p>
+<p><strong>Interviewer:</strong> Trace your example.</p>
+<p><strong>Candidate:</strong></p>
+<table>
+<thead>
+<tr>
+<th>low</th>
+<th>high</th>
+<th>middle</th>
+<th>dry cells have a flood day above</th>
+<th>can cross</th>
+<th>next range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>9</td>
+<td>5</td>
+<td>5</td>
+<td>no</td>
+<td>0 to 4</td>
+</tr>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+<td>2</td>
+<td>yes, through the right column</td>
+<td>2 to 4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>no</td>
+<td>2 to 2</td>
+</tr>
+</tbody>
+</table>
+<p>It returns 2.</p>
+<p><strong>Interviewer:</strong> Edge cases?</p>
+<p><strong>Candidate:</strong> Long strips in both directions, for speed. A 2 by 2 grid where (1,1) and (2,2) flood first: the two dry cells touch only at a corner, so I cannot cross after day 2, and the answer is 1. The answer is never 0 here, because the water has to block every column, and there are at least two columns.</p>
+<p><strong>Interviewer:</strong> Can you beat O(N log N)?</p>
+<p><strong>Candidate:</strong> Almost linear, with union-find. The problem is that union-find can join groups but not split them, and each day removes land. So I go backward. I start with all water and dry the cells from the last one to the first. Now land only grows.</p>
+<p>I add two extra nodes, one for the top edge and one for the bottom edge. A dry cell in the first row joins the top node, one in the last row joins the bottom node, and each cell joins its dry neighbors. When both extra nodes are in the same group, there is a path.</p>
+<p><strong>Interviewer:</strong> Why does that give the last day and not just some day?</p>
+<p><strong>Candidate:</strong> I test the days from the largest to the smallest. The first one that works is the largest.</p>
+<p><strong>Interviewer:</strong> Code it.</p>
+<p><strong>Candidate:</strong></p>
+<pre><code class="language-python">def latest_day_to_cross(rows, cols, cells):
+    top, bottom = rows * cols, rows * cols + 1
+    parent = list(range(rows * cols + 2))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    dry = [[False] * cols for _ in range(rows)]
+    for day in range(len(cells) - 1, -1, -1):
+        row, col = cells[day][0] - 1, cells[day][1] - 1
+        dry[row][col] = True
+        here = row * cols + col
+        if row == 0:
+            parent[find(here)] = find(top)
+        if row == rows - 1:
+            parent[find(here)] = find(bottom)
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if 0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols and dry[r][c]:
+                parent[find(here)] = find(r * cols + c)
+        if find(top) == find(bottom):
+            # cells[day] floods on day + 1, so day is the last good one
+            return day
+    return 0
+</code></pre>
+<p><code>cells[day]</code> floods on day <code>day + 1</code>. After I dry it, the grid is in the state after <code>day</code> floods, so I return <code>day</code>.</p>
+<p><strong>Interviewer:</strong> Run it on the example.</p>
+<p><strong>Candidate:</strong> The cells in order of flooding are (2,2), (1,1), (3,3), (1,3), (2,1), (3,1), (1,2), (2,3), (3,2). I go backward.</p>
+<table>
+<thead>
+<tr>
+<th><code>day</code></th>
+<th>Cell dried</th>
+<th>What it joins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>(3,2)</td>
+<td>bottom</td>
+</tr>
+<tr>
+<td>7</td>
+<td>(2,3)</td>
+<td>nothing yet</td>
+</tr>
+<tr>
+<td>6</td>
+<td>(1,2)</td>
+<td>top</td>
+</tr>
+<tr>
+<td>5</td>
+<td>(3,1)</td>
+<td>bottom, and (3,2)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>(2,1)</td>
+<td>(3,1)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>(1,3)</td>
+<td>top, (1,2) and (2,3)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>(3,3)</td>
+<td>bottom, (2,3) and (3,2)</td>
+</tr>
+</tbody>
+</table>
+<p>After day 2, the top group contains (2,3), which joins (3,3) and the bottom. So it returns 2.</p>
+<p><strong>Interviewer:</strong> Complexity?</p>
+<p><strong>Candidate:</strong> Each cell is dried once, with a handful of joins. This version shortens paths in <code>find</code> but does not join by size, so it is O(N log N) as a guaranteed bound and close to linear in practice. If I also attach the smaller group to the larger one, each step is amortized O(alpha(N)), which is at most 4 for any real input. Space is O(N).</p>
+<p><strong>Interviewer:</strong> Is there a way without going backward?</p>
+<p><strong>Candidate:</strong> Yes. I can look at what blocks the way. I cannot cross exactly when the water forms a wall from the left edge to the right edge. Two water cells that touch at a corner count as connected, because the walker cannot slip between them. So I run union-find forward on the water cells, with 8 directions and two extra nodes for the left and right edge. When they connect on day d, the answer is d - 1. In the example, days 1, 2 and 3 flood the diagonal. On day 3 the wall is complete, so the answer is 2.</p>
+<pre><code class="language-python">def latest_day_water_wall(rows, cols, cells):
+    left, right = &quot;left&quot;, &quot;right&quot;
+    parent = {left: left, right: right}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for day, (r, c) in enumerate(cells, start=1):
+        parent[r, c] = (r, c)
+        if c == 1:
+            parent[find((r, c))] = find(left)
+        if c == cols:
+            parent[find((r, c))] = find(right)
+        for other in ((r + dr, c + dc)
+                      for dr in (-1, 0, 1) for dc in (-1, 0, 1)):
+            if other in parent:
+                parent[find((r, c))] = find(other)
+        if find(left) == find(right):
+            return day - 1
+</code></pre>
+<p><strong>Interviewer:</strong> When is that better?</p>
+<p><strong>Candidate:</strong> When the cells arrive one at a time. It works in the given order and stops when the wall closes. It also stores only flooded cells, which helps on a huge grid with little water.</p>
+<p><strong>Interviewer:</strong> What if cells can dry again?</p>
+<p><strong>Candidate:</strong> Then there is no single last day in that sense, and binary search does not work. If I know all events in advance, I put the time span in which each cell is dry into a segment tree over time. I walk the tree with a union-find that can undo joins. This is called offline dynamic connectivity, and it takes about O(N log^2 N). If the events are live, it is much harder. I would first ask whether a new BFS per question is fast enough.</p>
+<p><strong>Interviewer:</strong> And if the walker can move diagonally?</p>
+<p><strong>Candidate:</strong> Then land connects in 8 directions, and the wall of water has to connect in 4. Only the lists of neighbors change.</p>
+</details>
+<details><summary>Code</summary>
+<pre><code class="language-python">&quot;&quot;&quot;Last Day Where You Can Still Cross:
+https://leetcode.com/problems/last-day-where-you-can-still-cross/
+
+One cell floods per day. N = rows * cols = number of cells.
+&quot;&quot;&quot;
+from collections import deque
+
+DIRECTIONS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def _can_cross(flood_day, day):
+    &quot;&quot;&quot;Is there a top to bottom path of cells that are still dry after `day`
+    days?&quot;&quot;&quot;
+    rows, cols = len(flood_day), len(flood_day[0])
+    queue = deque((0, c) for c in range(cols) if flood_day[0][c] &gt; day)
+    seen = set(queue)
+    while queue:
+        row, col = queue.popleft()
+        if row == rows - 1:
+            return True
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if (0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols
+                    and (r, c) not in seen and flood_day[r][c] &gt; day):
+                seen.add((r, c))
+                queue.append((r, c))
+    return False
+
+
+def _flood_days(rows, cols, cells):
+    flood_day = [[0] * cols for _ in range(rows)]
+    for day, (r, c) in enumerate(cells, start=1):
+        flood_day[r - 1][c - 1] = day  # the input counts from 1
+    return flood_day
+
+
+def latest_day_brute(rows, cols, cells):
+    &quot;&quot;&quot;Test each day in turn. O(N^2) time, O(N) space.&quot;&quot;&quot;
+    flood_day = _flood_days(rows, cols, cells)
+    day = 0
+    while _can_cross(flood_day, day + 1):
+        day += 1
+    return day
+
+
+def latest_day_binary_search(rows, cols, cells):
+    &quot;&quot;&quot;Once the way is blocked it stays blocked, so binary search the day.
+    O(N log N) time, O(N) space.&quot;&quot;&quot;
+    flood_day = _flood_days(rows, cols, cells)
+    low, high = 0, rows * cols
+    while low &lt; high:
+        # round up when looking for the last True
+        middle = (low + high + 1) // 2
+        if _can_cross(flood_day, middle):
+            low = middle
+        else:
+            high = middle - 1
+    return low
+
+
+def latest_day_to_cross(rows, cols, cells):
+    &quot;&quot;&quot;Go backward in time, drying cells with union-find, until top and bottom
+    connect. O(N log N) time.&quot;&quot;&quot;
+    top, bottom = rows * cols, rows * cols + 1
+    parent = list(range(rows * cols + 2))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    dry = [[False] * cols for _ in range(rows)]
+    for day in range(len(cells) - 1, -1, -1):
+        row, col = cells[day][0] - 1, cells[day][1] - 1
+        dry[row][col] = True
+        here = row * cols + col
+        if row == 0:
+            parent[find(here)] = find(top)
+        if row == rows - 1:
+            parent[find(here)] = find(bottom)
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            if 0 &lt;= r &lt; rows and 0 &lt;= c &lt; cols and dry[r][c]:
+                parent[find(here)] = find(r * cols + c)
+        if find(top) == find(bottom):
+            # cells[day] floods on day + 1, so day is the last good one
+            return day
+    return 0
+</code></pre></details>
+<p><a href="../../#lc-1970">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear models, loss functions and optimization: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="7 machine learning interview questions on Linear models, loss functions and optimization, with answers and mock interviews: How does logistic regression classify?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/linear-models-and-optimization/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Linear models, loss functions and optimization: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="7 machine learning interview questions on Linear models, loss functions and optimization, with answers and mock interviews: How does logistic regression classify?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/linear-models-and-optimization/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Linear models, loss functions and optimization: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-logistic-regression">How does logistic regression classify?</a></li><li><a href="#ml-loss-functions">What is a loss function, and which one do you choose?</a></li><li><a href="#ml-gradient-descent">How does gradient descent work?</a></li><li><a href="#ml-learning-rate">How do you choose and schedule the learning rate?</a></li><li><a href="#ml-batch-vs-sgd">How do batch, stochastic and mini-batch gradient descent differ?</a></li><li><a href="#ml-epoch-batch-iteration">What are an epoch, a batch and an iteration?</a></li><li><a href="#ml-momentum">What is momentum in neural network training?</a></li></ul>
+<section id="ml-logistic-regression">
+<h2>How does logistic regression classify?</h2>
+<details><summary>Answer</summary>
+<p>Logistic regression is a linear model for the log-odds of a class. It adds up the weighted inputs to a score <span class="tex" data-block="0">z</span>, and the sigmoid turns that score into a probability. The weights are chosen to make the observed labels as likely as possible, which is the same as minimizing cross-entropy. The predicted class changes where <span class="tex" data-block="0">z</span> crosses a fixed value, so the boundary is linear in the inputs.</p>
+<p><span class="tex" data-block="1">z = w \cdot x + b \qquad P(y = 1 \mid x) = \frac{1}{1 + e^{-z}}</span></p>
+<p>A straight line fitted to 0 and 1 labels has two problems. Its outputs are not limited to valid probabilities. Squared error also penalizes a prediction of 1.8 for a true 1, so very clear cases pull the line away from the unclear ones.</p>
+<p><strong>Example:</strong> A model of passing a driving test has <span class="tex" data-block="0">z = -3 + 0.8 \times \text{lessons}</span>. After 3 lessons z is -0.6 and the probability is 0.35. After 5 lessons z is 1 and the probability is 0.73. The two outcomes are equally likely at 3 / 0.8 = 3.75 lessons.</p>
+<p>Now try linear regression. Learners with 1 and 2 lessons failed, and learners with 3 and 4 passed. The line crosses 0.5 at 2.5 lessons. Add one learner who passed after 20 lessons, and the crossing moves to 3.2, so the learner with 3 lessons is now classified wrongly.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> In your driving test model, what does the 0.8 mean?</p>
+<p><strong>Candidate:</strong> Each extra lesson multiplies the odds of passing by e to the 0.8, about 2.2. How much the probability moves depends on the start: a lot near 50%, very little near 0% or 100%.</p>
+<p><strong>Interviewer:</strong> Does that prove that lessons help?</p>
+<p><strong>Candidate:</strong> No. People who take more lessons may differ in other ways, such as practicing at home. The weight describes an association in this data.</p>
+<p><strong>Interviewer:</strong> One feature separates the two classes perfectly. What happens in training?</p>
+<p><strong>Candidate:</strong> The loss keeps falling as that weight grows, so without a penalty the weight has no finite best value. An L2 penalty fixes this. I would also ask if the feature leaks the label.</p>
+<p><strong>Interviewer:</strong> Now there are three results: pass, fail and retake. How do you adapt the model?</p>
+<p><strong>Candidate:</strong> I give each result its own score and use softmax, so the three probabilities sum to 1.</p>
+<p><strong>Interviewer:</strong> Passing gets less likely again for learners with very many lessons. Can the model show that?</p>
+<p><strong>Candidate:</strong> Not with lessons as the only input, because the sigmoid only goes one way. With the square of lessons as a second input, the score can rise and then fall.</p>
+</details>
+<p><a href="../../#ml-logistic-regression">Mark done or take notes</a></p>
+</section>
+<section id="ml-loss-functions">
+<h2>What is a loss function, and which one do you choose?</h2>
+<details><summary>Answer</summary>
+<p>A loss function turns the gap between a prediction and the truth into one number. Training minimizes it. Some people use &quot;loss&quot; for one example and &quot;cost&quot; for the average over the data plus any penalty. The choice says which mistakes hurt most.</p>
+<table>
+<thead>
+<tr>
+<th>Loss</th>
+<th>Used for</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean squared error</td>
+<td>Regression</td>
+<td>Large errors dominate</td>
+</tr>
+<tr>
+<td>Mean absolute error</td>
+<td>Regression with outliers</td>
+<td>Every unit of error counts the same</td>
+</tr>
+<tr>
+<td>Huber</td>
+<td>Regression with some outliers</td>
+<td>Squared for small errors, absolute for large ones</td>
+</tr>
+<tr>
+<td>Cross-entropy</td>
+<td>Classification</td>
+<td>Confident wrong answers cost a lot</td>
+</tr>
+<tr>
+<td>Hinge</td>
+<td>SVMs</td>
+<td>Zero once a point is past the margin</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Regression errors of 1, 1, 1 and 10 give a mean absolute error of 3.25 and a mean squared error of 25.75. For cross-entropy, giving the true class a probability of 0.9 costs 0.11, 0.5 costs 0.69, and 0.01 costs 4.61.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> How do you pick between squared and absolute error?</p>
+<p><strong>Candidate:</strong> I ask how bad a large error is. Squared error punishes it heavily, and its best constant prediction is the mean. Absolute error is robust to outliers, and its best constant is the median.</p>
+<p><strong>Interviewer:</strong> Why not use squared error for classification?</p>
+<p><strong>Candidate:</strong> With a sigmoid output, its gradient is multiplied by the sigmoid's slope. When the model is confident and wrong, that slope is almost zero, so it barely learns. With cross-entropy the slope cancels, and the gradient is just prediction minus label.</p>
+<p><strong>Interviewer:</strong> Is the loss the same as the metric?</p>
+<p><strong>Candidate:</strong> Not always. The loss must be smooth enough to optimize. The metric is what we care about, such as F1. I train on the loss and choose models by the metric.</p>
+<p><strong>Interviewer:</strong> What if one kind of mistake is ten times worse?</p>
+<p><strong>Candidate:</strong> I weight that term in the loss, or keep the loss and move the decision threshold.</p>
+</details>
+<p><a href="../../#ml-loss-functions">Mark done or take notes</a></p>
+</section>
+<section id="ml-gradient-descent">
+<h2>How does gradient descent work?</h2>
+<details><summary>Answer</summary>
+<p>Gradient descent is an iterative way to find parameters with a low loss. At the current parameters you compute the slope of the loss for each of them, then change all of them in the downhill direction. The learning rate <span class="tex" data-block="0">\eta</span> converts the slope into a distance. If it is too small, training needs many more updates than necessary. If it is too large, each update lands further from the minimum than the last.</p>
+<p><span class="tex" data-block="1">w \leftarrow w - \eta \, \nabla L(w)</span></p>
+<p><strong>Example:</strong> Fit <span class="tex" data-block="0">y = wx</span> to the points (1, 3) and (2, 5) with mean squared error. The gradient is <span class="tex" data-block="0">5w - 13</span>, so the best w is 2.6. Start at w = 0.</p>
+<table>
+<thead>
+<tr>
+<th>Learning rate</th>
+<th>w after 0, 1, 2 and 3 updates</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>0, 1.3, 1.95, 2.275</td>
+<td>Halves the distance to 2.6 each time</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>0, 6.5, -3.25, 11.375</td>
+<td>Jumps past 2.6, further each time</td>
+</tr>
+</tbody>
+</table>
+<p>Here any rate below 0.4 converges, because the distance to 2.6 is multiplied by <span class="tex" data-block="0">1 - 5\eta</span> at each update.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> This small problem has an exact formula. Why iterate at all?</p>
+<p><strong>Candidate:</strong> For a small linear regression I would use the formula. With very many features, solving that system gets expensive, and for a neural network no such formula exists. Gradient descent needs only the slope.</p>
+<p><strong>Interviewer:</strong> How do you know when to stop?</p>
+<p><strong>Candidate:</strong> For a convex problem, when the gradient is close to zero. For a neural network, I watch the validation loss and stop when it no longer gets better.</p>
+<p><strong>Interviewer:</strong> The training loss is flat from the very first step. What could be wrong?</p>
+<p><strong>Candidate:</strong> The rate may be far too small, or the gradient may be zero, for example from dead units or a layer that is frozen by mistake. I print the gradient norm of each layer. Then I check that the model can fit ten examples perfectly.</p>
+<p><strong>Interviewer:</strong> What if the gradient is zero but the loss is still high?</p>
+<p><strong>Candidate:</strong> It could be a saddle point or a plateau: flat here, but lower somewhere else. In networks with many parameters, saddle points are common. Mini-batch noise usually moves the parameters off them.</p>
+<p><strong>Interviewer:</strong> Why do many people start with Adam?</p>
+<p><strong>Candidate:</strong> It divides each parameter's update by the typical size of its recent gradients. Parameters with tiny gradients still move, so the default settings work on many problems. Tuned SGD with momentum can match or beat it on some image tasks.</p>
+</details>
+<p><a href="../../#ml-gradient-descent">Mark done or take notes</a></p>
+</section>
+<section id="ml-learning-rate">
+<h2>How do you choose and schedule the learning rate?</h2>
+<details><summary>Answer</summary>
+<p>The learning rate sets how far the parameters move at each update. It is often the most important hyperparameter of a neural network. A common way to choose it is to try values on a log scale, such as 0.0001, 0.001, 0.01 and 0.1, and keep the largest one that trains stably. Many runs then change it over time: a short warmup from a small value, followed by a decay.</p>
+<table>
+<thead>
+<tr>
+<th>Loss curve</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Falls very slowly</td>
+<td>Too low</td>
+</tr>
+<tr>
+<td>Jumps around or grows</td>
+<td>Too high</td>
+</tr>
+<tr>
+<td>Falls fast, then stays flat at a high value</td>
+<td>Often a bit too high, try decay</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Start at 0.1 and divide by 10 each time the validation loss stops improving. The large steps cover distance early, and the small steps settle near the minimum.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why warm up?&quot;</em> Early gradients are large and unreliable, and Adam's running averages have seen little data. Small first steps avoid early damage.</li>
+<li><em>&quot;You double the batch size. What happens to the learning rate?&quot;</em> The gradient is less noisy, so a larger rate often works. Doubling it is a common starting point for SGD, but check it on validation.</li>
+</ul>
+</details>
+<p><a href="../../#ml-learning-rate">Mark done or take notes</a></p>
+</section>
+<section id="ml-batch-vs-sgd">
+<h2>How do batch, stochastic and mini-batch gradient descent differ?</h2>
+<details><summary>Answer</summary>
+<p>They differ in how much data each update uses.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Data per update</th>
+<th>Updates</th>
+<th>Cost of one update</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batch</td>
+<td>The full dataset</td>
+<td>Smooth and few</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Stochastic</td>
+<td>One example</td>
+<td>Noisy and many</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Mini-batch</td>
+<td>A small group, often 32 to 512</td>
+<td>In between</td>
+<td>Fits the hardware well</td>
+</tr>
+</tbody>
+</table>
+<p>Mini-batch is the usual choice. It gives a decent gradient estimate and uses the parallel power of a GPU. In deep learning, &quot;SGD&quot; usually means the mini-batch version.</p>
+<p><strong>Example:</strong> With 1,000,000 rows, batch gradient descent makes 1 update per pass over the data. Mini-batches of 100 make 10,000 updates in the same pass.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why shuffle the data each epoch?&quot;</em> If the data is sorted by class, each batch shows one class only and its gradient is a poor estimate. Shuffling makes batches representative.</li>
+<li><em>&quot;Is the noise always bad?&quot;</em> No. It can help the parameters leave saddle points and sharp minima.</li>
+</ul>
+</details>
+<p><a href="../../#ml-batch-vs-sgd">Mark done or take notes</a></p>
+</section>
+<section id="ml-epoch-batch-iteration">
+<h2>What are an epoch, a batch and an iteration?</h2>
+<details><summary>Answer</summary>
+<p>A batch is the group of examples used for one update. An iteration, or step, is one update. An epoch is over when every training example has been used once.</p>
+<p><span class="tex" data-block="1">\text{iterations per epoch} = \lceil \text{examples} / \text{batch size} \rceil</span></p>
+<p><strong>Example:</strong> 10,000 examples with batch size 32 give 312.5, so 313 iterations per epoch. The last batch has 16 examples. Ten epochs are 3,130 iterations.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How many epochs do you train for?&quot;</em> Until the validation loss stops improving. Early stopping decides this for you.</li>
+<li><em>&quot;What if the batch you want does not fit in memory?&quot;</em> Use gradient accumulation: sum the gradients of several small batches, then make one update.</li>
+</ul>
+</details>
+<p><a href="../../#ml-epoch-batch-iteration">Mark done or take notes</a></p>
+</section>
+<section id="ml-momentum">
+<h2>What is momentum in neural network training?</h2>
+<details><summary>Answer</summary>
+<p>Momentum keeps a running sum of past gradients and moves along that sum instead of the current gradient alone. Directions that agree over many steps build up speed. Directions that flip sign cancel out. This makes progress faster in long narrow valleys of the loss.</p>
+<p><span class="tex" data-block="1">v \leftarrow \beta v + \nabla L(w) \qquad w \leftarrow w - \eta v</span></p>
+<p><strong>Example:</strong> With <span class="tex" data-block="0">\beta = 0.9</span> and a constant gradient, <span class="tex" data-block="0">v</span> grows to <span class="tex" data-block="0">1 / (1 - 0.9) = 10</span> times the gradient. The steps become ten times larger than without momentum.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is the risk?&quot;</em> It can overshoot the minimum and swing back. With high momentum you may need a lower learning rate.</li>
+<li><em>&quot;How is Adam related?&quot;</em> Adam combines a momentum term with a per-parameter step size based on past squared gradients. See the <a href="https://arxiv.org/abs/1412.6980">Adam paper</a>.</li>
+</ul>
+</details>
+<p><a href="../../#ml-momentum">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

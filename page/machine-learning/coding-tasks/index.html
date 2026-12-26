@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding tasks: machine learning interview questions | AI interview prep</title>
+<meta name="description" content="8 machine learning interview questions on Coding tasks, with answers: Reverse a linked list in place. Reverse the bits of a number. Compute a square root with basic arithmetic.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/coding-tasks/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coding tasks: machine learning interview questions | AI interview prep">
+<meta property="og:description" content="8 machine learning interview questions on Coding tasks, with answers: Reverse a linked list in place. Reverse the bits of a number. Compute a square root with basic arithmetic.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/coding-tasks/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Coding tasks: machine learning interview questions</h1>
+<ul class="toc"><li><a href="#ml-code-reverse-list">Reverse a linked list in place</a></li><li><a href="#ml-code-reverse-bits">Reverse the bits of a number</a></li><li><a href="#ml-code-square-root">Compute a square root with basic arithmetic</a></li><li><a href="#ml-code-integral-image">Build an integral image and query region sums</a></li><li><a href="#ml-code-connected-components">Label connected components in a binary image</a></li><li><a href="#ml-code-nms">Implement non-maximum suppression</a></li><li><a href="#ml-code-receptive-field">Compute the receptive field of a CNN</a></li><li><a href="#ml-code-sparse-matrix">Write a sparse matrix class</a></li></ul>
+<section id="ml-code-reverse-list">
+<h2>Reverse a linked list in place</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Turn the links of a singly linked list around without building a new list. Return the new head.</p>
+<p>Walk the list once. At each node, save the next node, point the current one backward, and move on. The saved pointer matters: without it the rest of the list is lost.</p>
+<pre><code class="language-python">class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+
+def reverse_linked_list(head):
+    previous = None
+    while head:
+        following = head.next
+        head.next = previous
+        previous = head
+        head = following
+    return previous
+</code></pre>
+<p><strong>Cost:</strong> O(n) time. The extra space is constant.</p>
+<p><strong>Example:</strong> 1 → 2 → 3 becomes 3 → 2 → 1. An empty list returns <code>None</code>.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Can you do it with recursion?&quot;</em> Yes, but it uses O(n) stack space and fails on long lists in Python.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-reverse-list">Mark done or take notes</a></p>
+</section>
+<section id="ml-code-reverse-bits">
+<h2>Reverse the bits of a number</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Reverse the order of the bits of a non-negative integer with a fixed width.</p>
+<p>Take the lowest bit of the input and push it onto the right side of the result. Repeat for the full width, so that leading zeros become trailing zeros.</p>
+<pre><code class="language-python">def reverse_bits(n, width=32):
+    if n &lt; 0 or n &gt;&gt; width:
+        raise ValueError(&quot;n does not fit in width bits&quot;)
+    result = 0
+    for _ in range(width):
+        result = (result &lt;&lt; 1) | (n &amp; 1)
+        n &gt;&gt;= 1
+    return result
+</code></pre>
+<p><strong>Cost:</strong> O(width) time, O(1) space.</p>
+<p><strong>Example:</strong> <code>reverse_bits(0b1011, 4)</code> returns <code>0b1101</code>. <code>reverse_bits(1)</code> returns 2,147,483,648, which is <span class="tex" data-block="0">2^{31}</span>.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What if you call it millions of times?&quot;</em> Precompute the reverse of all 256 byte values. Then look up the bytes and swap their order.</li>
+<li><em>&quot;And if the input is a string of 0 and 1?&quot;</em> Then <code>s[::-1]</code> is enough.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-reverse-bits">Mark done or take notes</a></p>
+</section>
+<section id="ml-code-square-root">
+<h2>Compute a square root with basic arithmetic</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Write a square root function that uses only addition, multiplication, division and comparison.</p>
+<p>Use Newton's method on <span class="tex" data-block="0">g^2 - x = 0</span>. It replaces the guess <span class="tex" data-block="0">g</span> by the average of <span class="tex" data-block="0">g</span> and <span class="tex" data-block="0">x / g</span>. Starting at or above the true root, the guesses only go down, so stop when they no longer do. This avoids choosing a tolerance.</p>
+<pre><code class="language-python">def square_root(x):
+    if x &lt; 0:
+        raise ValueError(&quot;x must not be negative&quot;)
+    if x == 0:
+        return 0.0
+    guess = max(x, 1.0)
+    while True:
+        better = (guess + x / guess) / 2
+        if not better &lt; guess:
+            return guess
+        guess = better
+</code></pre>
+<p><strong>Cost:</strong> Close to the root, the number of correct digits about doubles at each step. A bad start adds about one step for each halving.</p>
+<p><strong>Example:</strong> For x = 2 the guesses go 2, 1.5, 1.41667, 1.414216, and then reach 1.414214.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why start at max(x, 1)?&quot;</em> For x below 1 the root is larger than x. Starting at 1 keeps the first guess at or above the root.</li>
+<li><em>&quot;What is another method?&quot;</em> Binary search between 0 and max(x, 1). It is simple but gains only one bit per step.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-square-root">Mark done or take notes</a></p>
+</section>
+<section id="ml-code-integral-image">
+<h2>Build an integral image and query region sums</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Prepare a 2D grid so that the sum of any rectangle can be read in constant time.</p>
+<p>Each table cell holds the sum of everything above and to the left of it. An extra row and column of zeros removes the edge cases. For a rectangle, take the large sum, subtract the part above and the part to the left, and add back the corner that was subtracted twice.</p>
+<pre><code class="language-python">def integral_image(image):
+    rows, cols = len(image), len(image[0])
+    table = [[0] * (cols + 1) for _ in range(rows + 1)]
+    for r in range(rows):
+        for c in range(cols):
+            table[r + 1][c + 1] = (
+                image[r][c] + table[r][c + 1] + table[r + 1][c] - table[r][c]
+            )
+    return table
+
+
+def region_sum(table, top, left, bottom, right):
+    &quot;&quot;&quot;Sum of rows top..bottom and columns left..right, both ends included.&quot;&quot;&quot;
+    return (
+        table[bottom + 1][right + 1]
+        - table[top][right + 1]
+        - table[bottom + 1][left]
+        + table[top][left]
+    )
+</code></pre>
+<p><strong>Cost:</strong> O(rows × columns) to build, O(1) per query.</p>
+<p><strong>Example:</strong> For <code>[[1, 2, 3], [4, 5, 6]]</code>, the sum of the last two columns is 2 + 3 + 5 + 6 = 16. <code>region_sum(table, 0, 1, 1, 2)</code> returns 16.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Where is this used?&quot;</em> In fast box blurs and in the Viola-Jones face detector, which needs many rectangle sums.</li>
+<li><em>&quot;What can go wrong with large images?&quot;</em> The sums can overflow 32-bit integers in languages with fixed sizes. Use 64 bits.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-integral-image">Mark done or take notes</a></p>
+</section>
+<section id="ml-code-connected-components">
+<h2>Label connected components in a binary image</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Give every group of touching non-zero cells its own label and return the number of groups.</p>
+<p>Scan the grid. At each unlabeled foreground cell, start a new label and spread it with breadth-first search. Set the label when a cell enters the queue, not when it leaves, so that no cell is queued twice.</p>
+<pre><code class="language-python">from collections import deque
+
+
+def connected_components(grid, connectivity=4):
+    &quot;&quot;&quot;Return (labels, count). Zero cells are background and keep label 0.&quot;&quot;&quot;
+    steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    if connectivity == 8:
+        steps += [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+    rows, cols = len(grid), len(grid[0])
+    labels = [[0] * cols for _ in range(rows)]
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if not grid[r][c] or labels[r][c]:
+                continue
+            count += 1
+            labels[r][c] = count
+            queue = deque([(r, c)])
+            while queue:
+                y, x = queue.popleft()
+                for dy, dx in steps:
+                    ny, nx = y + dy, x + dx
+                    if (0 &lt;= ny &lt; rows and 0 &lt;= nx &lt; cols
+                            and grid[ny][nx] and not labels[ny][nx]):
+                        labels[ny][nx] = count
+                        queue.append((ny, nx))
+    return labels, count
+</code></pre>
+<p><strong>Cost:</strong> O(rows × columns) time and space.</p>
+<p><strong>Example:</strong> The grid below has 4 components with 4 neighbors and 2 components with 8 neighbors, where diagonals count.</p>
+<pre><code>1 1 0 0
+0 0 1 0
+1 0 0 1
+</code></pre>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why not recursion?&quot;</em> One large region can pass Python's recursion limit.</li>
+<li><em>&quot;What if the image does not fit in memory?&quot;</em> Use the two-pass method with union-find. It needs only the previous row while scanning, plus a table of merged labels.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-connected-components">Mark done or take notes</a></p>
+</section>
+<section id="ml-code-nms">
+<h2>Implement non-maximum suppression</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> A detector returns many overlapping boxes with scores. Keep the best box for each object.</p>
+<p>Sort by score. Keep the top box, remove every box that overlaps it by more than a threshold, and repeat. Overlap is measured by IoU: the shared area divided by the combined area.</p>
+<pre><code class="language-python">import numpy as np
+
+
+def nms(boxes, scores, iou_threshold=0.5):
+    &quot;&quot;&quot;Return indices of kept boxes, best score first. Box: x1, y1, x2, y2.&quot;&quot;&quot;
+    boxes = np.asarray(boxes, dtype=float).reshape(-1, 4)
+    x1, y1, x2, y2 = boxes.T
+    areas = (x2 - x1) * (y2 - y1)
+    order = np.argsort(-np.asarray(scores, dtype=float), kind=&quot;stable&quot;)
+    keep = []
+    while order.size:
+        best, rest = order[0], order[1:]
+        keep.append(int(best))
+        width = np.minimum(x2[best], x2[rest]) - np.maximum(x1[best], x1[rest])
+        top = np.maximum(y1[best], y1[rest])
+        height = np.minimum(y2[best], y2[rest]) - top
+        overlap = np.maximum(width, 0) * np.maximum(height, 0)
+        union = areas[best] + areas[rest] - overlap
+        order = rest[overlap &lt;= iou_threshold * union]
+    return keep
+</code></pre>
+<p><strong>Cost:</strong> O(n log n) to sort plus O(n × k) for k kept boxes. The worst case is O(n²). NumPy handles the inner loop.</p>
+<p><strong>Example:</strong> Boxes (0, 0, 10, 10) and (1, 1, 11, 11) share 81 of 119 units of area, so their IoU is 0.68. At a threshold of 0.5 only the higher score survives. At 0.7 both stay.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you handle several classes?&quot;</em> Run it for each class. A common trick shifts the boxes of each class by a large offset, so that one call handles all classes.</li>
+<li><em>&quot;When does it fail?&quot;</em> In crowds, where two real objects overlap a lot. Soft-NMS lowers the scores of overlapping boxes instead of removing them.</li>
+<li><em>&quot;How do you make it faster?&quot;</em> Drop low scores first, keep only the top few thousand boxes, or use a spatial grid so that only nearby boxes are compared.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-nms">Mark done or take notes</a></p>
+</section>
+<section id="ml-code-receptive-field">
+<h2>Compute the receptive field of a CNN</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Given the kernel size and stride of each layer of a 1D CNN, find how many input positions can affect one output unit.</p>
+<p>Track two numbers: the field so far, and the jump, which is the distance in the input between two neighboring units of the current layer. Each layer adds <span class="tex" data-block="0">(k - 1) \times \text{jump}</span> to the field. Then its stride multiplies the jump.</p>
+<pre><code class="language-python">def receptive_field(layers):
+    &quot;&quot;&quot;layers: (kernel, stride) pairs from input to output.&quot;&quot;&quot;
+    field, jump = 1, 1
+    for kernel, stride in layers:
+        field += (kernel - 1) * jump
+        jump *= stride
+    return field
+</code></pre>
+<p><strong>Cost:</strong> O(number of layers).</p>
+<p><strong>Example:</strong> Three layers with kernel 3 and stride 1 give 7. A 3-wide layer, a 2-wide pooling with stride 2 and another 3-wide layer give 1 + 2 + 1 + 4 = 8.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does the stride of the last layer matter?&quot;</em> No. It only changes the jump for layers after it.</li>
+<li><em>&quot;How do you add dilation d?&quot;</em> Replace <span class="tex" data-block="0">k - 1</span> by <span class="tex" data-block="0">d(k - 1)</span>.</li>
+<li><em>&quot;Is the whole field equally important?&quot;</em> No. Pixels near the center have more paths to the output, so the effective field is smaller.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-receptive-field">Mark done or take notes</a></p>
+</section>
+<section id="ml-code-sparse-matrix">
+<h2>Write a sparse matrix class</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Store a matrix that is mostly zeros, with reading, writing, addition and multiplication, and without storing the zeros.</p>
+<p>Keep a dictionary of rows, where each row maps a column to its value. A missing entry reads as 0, and writing 0 deletes the entry. Multiplication visits only pairs of non-zero values.</p>
+<pre><code class="language-python">class SparseMatrix:
+    def __init__(self, rows, cols):
+        self.shape = (rows, cols)
+        self.data = {}  # row -&gt; {col: non-zero value}
+
+    def _check(self, r, c):
+        if not (0 &lt;= r &lt; self.shape[0] and 0 &lt;= c &lt; self.shape[1]):
+            raise IndexError(&quot;index out of range&quot;)
+
+    def __getitem__(self, key):
+        r, c = key
+        self._check(r, c)
+        return self.data.get(r, {}).get(c, 0)
+
+    def __setitem__(self, key, value):
+        r, c = key
+        self._check(r, c)
+        if value != 0:
+            self.data.setdefault(r, {})[c] = value
+        elif c in self.data.get(r, {}):
+            del self.data[r][c]
+            if not self.data[r]:
+                del self.data[r]
+
+    def __add__(self, other):
+        if self.shape != other.shape:
+            raise ValueError(&quot;shapes differ&quot;)
+        result = SparseMatrix(*self.shape)
+        for matrix in (self, other):
+            for r, row in matrix.data.items():
+                for c, value in row.items():
+                    result[r, c] += value
+        return result
+
+    def __matmul__(self, other):
+        if self.shape[1] != other.shape[0]:
+            raise ValueError(&quot;inner sizes differ&quot;)
+        result = SparseMatrix(self.shape[0], other.shape[1])
+        for r, row in self.data.items():
+            for k, left in row.items():
+                for c, right in other.data.get(k, {}).items():
+                    result[r, c] += left * right
+        return result
+</code></pre>
+<p><strong>Cost:</strong> Memory grows with the number of non-zero values. Reading and writing take O(1) on average.</p>
+<p><strong>Example:</strong> A 10,000 × 10,000 matrix with 50,000 non-zero values stores 50,000 entries instead of 100 million.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is CSR?&quot;</em> Compressed sparse row: one array of values, one of their columns, and one that marks where each row starts. It is compact and fast for row access and matrix-vector products, but slow to change.</li>
+<li><em>&quot;Which format when?&quot;</em> Build with a dictionary or a list of coordinates, then convert to CSR for the math. SciPy works this way.</li>
+</ul>
+</details>
+<p><a href="../../#ml-code-sparse-matrix">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

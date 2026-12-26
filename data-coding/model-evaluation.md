@@ -416,7 +416,6 @@ def accuracy_by_class_fixed(actual, predicted):
 ```
 
 **Follow-ups:**
-- *Which check needs no reference solution?* The shares, weighted by the size of each true class, must give the overall accuracy. Here (4 * 1 + 3 * 0.33 + 1 * 0) / 8 is 5 of 8.
 - *Why did the first tests pass?* If each class has as many predicted as true items, and at least one hit, both versions agree.
 - *What is the plain average of the fixed shares called?* Balanced accuracy, or macro recall. Here it is 0.44 against an accuracy of 0.625.
 
@@ -436,7 +435,7 @@ def accuracy_by_class_fixed(actual, predicted):
 
 **Interviewer:** How would you have found that without me?
 
-**Candidate:** I compare the classes in the report with the classes in the labels. Then I check the weighted sum: the shares times the class sizes must add up to the number of correct items, 5.
+**Candidate:** I compare the classes in the report with the classes in the labels. Then I check the weighted sum: the shares times the class sizes must add up to the number of correct items, 5. Here (4 * 1 + 3 * 0.33 + 1 * 0) / 8 is 5 of 8.
 
 **Interviewer:** Was the first number useless, then?
 

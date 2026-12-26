@@ -157,7 +157,7 @@ In summarization, they write fluent abstractive summaries and can adapt the leng
 
 For a chatbot that only answers, send the model a system prompt, the recent messages and passages found by search, then check the reply and test it on real questions. If it should also act, such as change an order, see [Design a customer support agent that can take actions](../llm-agents/system-design.md#design-a-customer-support-agent-that-can-take-actions).
 
-## How would you design a system that turns plain-language descriptions into code?
+## How would you design a system that turns text into code?
 <!-- id: llm-code-generation | related: llm-applications, llm-evaluation, agent-design-coding -->
 
 _No answer yet._

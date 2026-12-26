@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformer basics: LLM interview questions | AI interview prep</title>
+<meta name="description" content="11 LLM interview questions on Transformer basics, with answers and mock interviews: What is a large language model, and how does it work? What is a transformer? What do the encoder and the decoder do?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm/transformer-basics/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Transformer basics: LLM interview questions | AI interview prep">
+<meta property="og:description" content="11 LLM interview questions on Transformer basics, with answers and mock interviews: What is a large language model, and how does it work? What is a transformer? What do the encoder and the decoder do?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm/transformer-basics/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Transformer basics: LLM interview questions</h1>
+<ul class="toc"><li><a href="#llm-what-is">What is a large language model, and how does it work?</a></li><li><a href="#llm-transformer">What is a transformer?</a></li><li><a href="#llm-encoder-decoder">What do the encoder and the decoder do?</a></li><li><a href="#llm-attention">How does attention work in a transformer?</a></li><li><a href="#llm-positional-encoding">What are positional encodings, and why are they needed?</a></li><li><a href="#llm-context">How do LLMs connect information that is far apart in a text?</a></li><li><a href="#llm-parallelization">Why do transformers parallelize better than RNNs?</a></li><li><a href="#llm-vs-statistical-lm">How do LLMs differ from traditional statistical language models?</a></li><li><a href="#llm-transformer-limits">Where does the transformer architecture reach its limits in LLMs?</a></li><li><a href="#llm-attention-flow">What does the flow of attention across heads and layers tell us?</a></li><li><a href="#llm-capsule-networks">How could capsule networks be combined with LLMs?</a></li></ul>
+<section id="llm-what-is">
+<h2>What is a large language model, and how does it work?</h2>
+<details><summary>Answer</summary>
+<p>A large language model (LLM) is a neural network, almost always a transformer, trained on a very large amount of text to predict the next token. &quot;Large&quot; refers to the number of parameters, which runs from billions up. To answer a prompt, it does four things:</p>
+<ol>
+<li>Split the text into tokens and map each one to a vector.</li>
+<li>Pass the vectors through many layers of attention and feed-forward blocks.</li>
+<li>Turn the last vector into a probability for every token in the vocabulary.</li>
+<li>Pick a token, append it to the text and repeat until a stop token.</li>
+</ol>
+<p>Next-token prediction looks simple, but doing it well on varied text forces the model to pick up grammar, facts and some reasoning patterns. Most chat models then get extra training to follow instructions.</p>
+<p><strong>Example:</strong> For &quot;The capital of France is&quot;, the model gives &quot; Paris&quot; a high probability. The same loop writes a whole essay, one token at a time.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Explain a large language model to someone who has never built one.</p>
+<p><strong>Candidate:</strong> It is a program that has read a huge amount of text and learned to guess the next piece of a word. You give it a beginning, it guesses the next piece, adds it and guesses again. That is how it writes a full answer.</p>
+<p><strong>Interviewer:</strong> If it only guesses the next word, why can it answer questions?</p>
+<p><strong>Candidate:</strong> To guess well, it has to pick up what the text is about. Finishing &quot;the capital of France is&quot; needs the fact, not just grammar. A second training stage on instructions then teaches it to answer instead of only continuing the text.</p>
+<p><strong>Interviewer:</strong> Why does it make things up?</p>
+<p><strong>Candidate:</strong> It is trained to give likely text, not checked facts. When it has not learned something well, a plausible wrong answer can still be the most likely text. Giving it sources helps, and so does letting it say it does not know.</p>
+<p><strong>Interviewer:</strong> Is the same prompt always answered the same way?</p>
+<p><strong>Candidate:</strong> Usually not, because the next token is sampled. With greedy decoding it is nearly fixed. Small numeric differences on the hardware can still change it.</p>
+</details>
+<p><a href="../../#llm-what-is">Mark done or take notes</a></p>
+</section>
+<section id="llm-transformer">
+<h2>What is a transformer?</h2>
+<details><summary>Answer</summary>
+<p>A transformer is a neural network for sequences that is built around attention. In each layer, every token collects information from the other tokens it may see, and a learned score decides how much it takes from each. Distance does not matter: the first and the last token are linked directly. All positions are computed together during training, which suits GPUs. A recurrent network has to go through the text step by step.</p>
+<p>It is a stack of identical blocks. Each block has two parts:</p>
+<ul>
+<li><strong>Multi-head attention</strong> mixes information between tokens.</li>
+<li><strong>A feed-forward network</strong> transforms each token on its own.</li>
+</ul>
+<p>Each part has a residual connection, which adds the input back to the output, and layer normalization, which keeps values in a stable range. Position information is added, since attention alone ignores order.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What a token sees</th>
+<th>Suits</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encoder only</td>
+<td>Both sides</td>
+<td>Classification, search, tagging</td>
+<td>BERT</td>
+</tr>
+<tr>
+<td>Decoder only</td>
+<td>The left side</td>
+<td>Text generation</td>
+<td>GPT</td>
+</tr>
+<tr>
+<td>Encoder-decoder</td>
+<td>Encoder sees all, decoder sees the left side plus the encoder output</td>
+<td>Translation, summarization</td>
+<td>T5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> &quot;Batter&quot; is a cake mix in &quot;she poured the batter into a pan&quot; and a player in &quot;the batter missed the ball&quot;. In an encoder, attention lets &quot;batter&quot; take in &quot;poured&quot; and &quot;pan&quot; in the first sentence and &quot;ball&quot; in the second. After a few layers, the two vectors for &quot;batter&quot; differ.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What does the feed-forward part do?&quot;</em> Attention moves information between tokens. The feed-forward network then processes each token separately, with a non-linear function. It also holds a large share of the parameters.</li>
+<li><em>&quot;What are the encoder-only and decoder-only types trained on?&quot;</em> BERT fills in hidden words and may look at the text before and after the gap. GPT continues a text, so later words are hidden from it during training.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Describe a transformer without using any formulas.</p>
+<p><strong>Candidate:</strong> Picture a group working on a text, one person per word. In each round, everyone looks at the others' notes, decides whose are useful, and updates their own. After many rounds, each note describes the word in its context. The rounds are the layers, and looking at notes is attention.</p>
+<p><strong>Interviewer:</strong> What did it improve over an RNN?</p>
+<p><strong>Candidate:</strong> An RNN passes one note down the line. Details from the start fade on the way, and nobody can begin before the previous person is done. In a transformer, everybody can read every note directly, and all of them work at the same time during training.</p>
+<p><strong>Interviewer:</strong> In your picture, does anyone know who sits where?</p>
+<p><strong>Candidate:</strong> Not by default. Without extra help, &quot;dog bites man&quot; and &quot;man bites dog&quot; would look the same. So position is built in. The original model adds a position vector to each token embedding. Many newer models rotate the queries and keys by an angle that depends on position.</p>
+<p><strong>Interviewer:</strong> And what does this cost?</p>
+<p><strong>Candidate:</strong> Everyone reads everyone, so the work in attention is quadratic in the length. A text of 1,000 tokens has a million pairs, and one of 2,000 tokens has four million. Long inputs get expensive in time, and storing keys and values during generation takes memory.</p>
+</details>
+<p><a href="../../#llm-transformer">Mark done or take notes</a></p>
+</section>
+<section id="llm-encoder-decoder">
+<h2>What do the encoder and the decoder do?</h2>
+<details><summary>Answer</summary>
+<p>The encoder turns the input into a set of vectors, one per token, that describe it in context. The decoder produces the output one token at a time, using the tokens written so far and the encoder's vectors. This design suits tasks where one sequence becomes another of a different length, such as translation.</p>
+<p>An encoder block has self-attention and a feed-forward network. A decoder block has three parts: masked self-attention, which hides later tokens, cross-attention, which looks at the encoder output, and a feed-forward network. In cross-attention, the queries come from the decoder and the keys and values from the encoder.</p>
+<p><strong>Example:</strong> To translate &quot;the red car&quot; into French, the encoder processes all three words. While writing &quot;rouge&quot;, the decoder's cross-attention looks mostly at &quot;red&quot;, although the word order differs.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does an encoder-decoder have to be a transformer?&quot;</em> No. Earlier versions used RNNs and passed one fixed vector between the two parts. That vector was a bottleneck for long inputs, and attention was introduced to remove it.</li>
+<li><em>&quot;Why do most LLMs use only a decoder?&quot;</em> One stack and one objective, next-token prediction, cover almost any task, since the input can be put in the prompt. It is also simple to scale.</li>
+<li><em>&quot;Is the GPT family built from encoders?&quot;</em> No. It uses decoder blocks without cross-attention.</li>
+</ul>
+</details>
+<p><a href="../../#llm-encoder-decoder">Mark done or take notes</a></p>
+</section>
+<section id="llm-attention">
+<h2>How does attention work in a transformer?</h2>
+<details><summary>Answer</summary>
+<p>Each token produces three vectors through learned weights: a query (what it looks for), a key (what it offers) and a value (what it passes on). The dot product of a query with every key gives scores. A softmax turns the scores into weights that sum to 1. The output is the weighted sum of the values.</p>
+<p><span class="tex" data-block="1">\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V</span></p>
+<ul>
+<li><strong>Scaling:</strong> dividing by <span class="tex" data-block="0">\sqrt{d_k}</span> keeps the scores moderate. Without it, large scores make the softmax nearly one-hot and the gradients tiny.</li>
+<li><strong>Multi-head:</strong> several attention operations run side by side in smaller dimensions, so each can learn a different relation. Their outputs are joined and passed through one more linear layer.</li>
+<li><strong>Causal mask:</strong> in a decoder, scores for later tokens are set to minus infinity, so a token cannot see the future.</li>
+</ul>
+<pre><code class="language-python">import numpy as np
+
+def attention(Q, K, V, causal=False):
+    scores = Q @ K.T / np.sqrt(K.shape[-1])
+    if causal:
+        later = np.triu(np.ones(scores.shape, dtype=bool), k=1)
+        scores = np.where(later, -np.inf, scores)
+    weights = np.exp(scores - scores.max(axis=-1, keepdims=True))
+    weights /= weights.sum(axis=-1, keepdims=True)
+    return weights @ V, weights
+</code></pre>
+<p><strong>Example:</strong> Scaled scores of 2, 1 and 0 become weights 0.67, 0.24 and 0.09. The output is 0.67 of the first value vector, 0.24 of the second and 0.09 of the third.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Do attention weights explain the model's decision?&quot;</em> Only in part. They show where information was read in one layer and head. The final output mixes many layers, heads and residual paths.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Walk me through self-attention.</p>
+<p><strong>Candidate:</strong> Each token makes a query, a key and a value. I compare one token's query with every key by dot product, scale the scores and apply a softmax. That gives weights that sum to 1. The token's new vector is the weighted sum of all the values.</p>
+<p><strong>Interviewer:</strong> Why divide by the square root of <span class="tex" data-block="0">d_k</span>?</p>
+<p><strong>Candidate:</strong> If the entries have variance 1, a dot product over <span class="tex" data-block="0">d_k</span> dimensions has variance <span class="tex" data-block="0">d_k</span>. For 64 dimensions the scores have a standard deviation of 8. The softmax would then put almost all weight on one token and the gradients would vanish. Dividing by 8 brings the spread back to 1.</p>
+<p><strong>Interviewer:</strong> Why several heads?</p>
+<p><strong>Candidate:</strong> One set of weights must average over everything a token needs. With several heads, one can follow the subject of a verb while another follows nearby words. With 512 dimensions and 8 heads, each head works in 64, so the total cost stays about the same as one full-size head.</p>
+<p><strong>Interviewer:</strong> What changes in a decoder?</p>
+<p><strong>Candidate:</strong> The causal mask. I set the scores of later tokens to minus infinity before the softmax, so their weights are 0. Otherwise the model would see the answer during training.</p>
+</details>
+<p><a href="../../#llm-attention">Mark done or take notes</a></p>
+</section>
+<section id="llm-positional-encoding">
+<h2>What are positional encodings, and why are they needed?</h2>
+<details><summary>Answer</summary>
+<p>Attention treats its input as a set. Without position information, &quot;dog bites man&quot; and &quot;man bites dog&quot; would give each word the same output. Positional encodings tell the model where each token is.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How it works</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sinusoidal</td>
+<td>Fixed sine and cosine values, added to the embeddings</td>
+<td>The original transformer</td>
+</tr>
+<tr>
+<td>Learned absolute</td>
+<td>One trained vector per position, added to the embeddings</td>
+<td>BERT, GPT-2</td>
+</tr>
+<tr>
+<td>Rotary (RoPE)</td>
+<td>Rotate queries and keys by an angle set by the position</td>
+<td>Llama and many recent models</td>
+</tr>
+<tr>
+<td>ALiBi</td>
+<td>Subtract a penalty from the score that grows with distance</td>
+<td>BLOOM, MPT</td>
+</tr>
+</tbody>
+</table>
+<p>The sinusoidal version uses a different wavelength for each pair of dimensions:</p>
+<p><span class="tex" data-block="1">PE_{(p,\,2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right), \qquad PE_{(p,\,2i+1)} = \cos\left(\frac{p}{10000^{2i/d}}\right)</span></p>
+<p><strong>Example:</strong> With d = 4, position 0 is (0, 1, 0, 1) and position 1 is (0.841, 0.540, 0.010, 1.000). The first pair changes quickly with position and the second pair slowly, like the second and minute hands of a clock.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does a causal mask not already give some order?&quot;</em> Some, because each token sees a different number of earlier tokens. The order among those tokens is still not marked directly, so models normally add a position signal.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Why does a transformer need positional encodings?</p>
+<p><strong>Candidate:</strong> Attention compares contents only. If I shuffle the tokens, each one gets the same output as before. So &quot;dog bites man&quot; and &quot;man bites dog&quot; would look the same. The position signal breaks that.</p>
+<p><strong>Interviewer:</strong> Why not add the position number itself, 1, 2, 3?</p>
+<p><strong>Candidate:</strong> The numbers grow without limit and would swamp the embedding. Sine and cosine values stay between -1 and 1, and the wavelengths cover both short and long distances.</p>
+<p><strong>Interviewer:</strong> What does rotary encoding do better?</p>
+<p><strong>Candidate:</strong> It rotates queries and keys, so their dot product depends on the distance between tokens and not on absolute positions. Distance is often what matters in language. It adds no parameters either.</p>
+<p><strong>Interviewer:</strong> Can I run a model on text longer than it was trained on?</p>
+<p><strong>Candidate:</strong> With learned absolute positions, no: there is no vector for position 513 if training stopped at 512. With rotary it runs, but quality usually drops. People rescale the positions and fine-tune briefly on long text to fix that.</p>
+</details>
+<p><a href="../../#llm-positional-encoding">Mark done or take notes</a></p>
+</section>
+<section id="llm-context">
+<h2>How do LLMs connect information that is far apart in a text?</h2>
+<details><summary>Answer</summary>
+<p>Attention links any two tokens in the window directly, however far apart they are. Stacked layers then combine these links into more complex ones. The limit is the context window: the model cannot see anything outside it, and it has no memory between calls unless the text is sent again.</p>
+<p>Longer windows cost more. Full attention over n tokens needs on the order of n² scores, and during generation the model stores keys and values for every past token (the KV cache). Common ways to cope:</p>
+<ul>
+<li>Faster exact attention, such as FlashAttention, which avoids storing the full score matrix.</li>
+<li>Sparse or sliding-window attention, where each token sees only part of the text.</li>
+<li>Sharing keys and values between heads, which shrinks the cache.</li>
+<li>Retrieval or summaries, so that only the useful text goes into the prompt.</li>
+</ul>
+<p><strong>Example:</strong> 1,000 tokens need 1 million scores per head and layer. 2,000 tokens need 4 million. A causal mask uses about half of them, but the growth is the same.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Does a long window mean the model uses all of it well?&quot;</em> No. Studies found that models can miss facts placed in the middle of a long prompt. Put key material near the start or the end, and test it on your task.</li>
+<li><em>&quot;What does the KV cache save?&quot;</em> Without it, each new token would recompute the keys and values of all earlier tokens. With it, only the new token is computed. The price is memory that grows with the length.</li>
+<li><em>&quot;How does a chatbot remember earlier turns?&quot;</em> The application sends them again in each request, or sends a summary.</li>
+</ul>
+</details>
+<p><a href="../../#llm-context">Mark done or take notes</a></p>
+</section>
+<section id="llm-parallelization">
+<h2>Why do transformers parallelize better than RNNs?</h2>
+<details><summary>Answer</summary>
+<p>An RNN needs the state of step t - 1 before it can compute step t, so a sequence of length n takes n steps in order. A transformer layer computes all positions at the same time, with a few large matrix multiplications, which is what GPUs do best. Heads and batch items also run in parallel. The layers themselves still run one after the other.</p>
+<p>During training, the true next tokens are known, so with a causal mask one pass gives the loss at every position. Generation is different: each new token depends on the one before, so it stays sequential.</p>
+<p><strong>Example:</strong> For a 512-token text, an RNN layer needs 512 dependent steps. A transformer layer needs one pass over a 512 × 512 score matrix.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;So is a transformer always cheaper?&quot;</em> No. It does more total work on long texts, because attention grows with n². It finishes sooner because the work runs in parallel.</li>
+<li><em>&quot;How do you batch texts of different lengths?&quot;</em> Pad them to the same length and mask the padding, or group texts of similar length to waste less.</li>
+<li><em>&quot;How can generation be made faster?&quot;</em> Use the KV cache, batch many requests, or use speculative decoding: a small model drafts several tokens and the large one checks them in one pass.</li>
+</ul>
+</details>
+<p><a href="../../#llm-parallelization">Mark done or take notes</a></p>
+</section>
+<section id="llm-vs-statistical-lm">
+<h2>How do LLMs differ from traditional statistical language models?</h2>
+<details><summary>Answer</summary>
+<p>Both assign probabilities to text. A statistical model such as an n-gram counts short word sequences. An LLM learns a function with a neural network, so it can generalize to sequences it never saw.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>N-gram model</th>
+<th>LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context</td>
+<td>A few words</td>
+<td>Thousands of tokens or more</td>
+</tr>
+<tr>
+<td>Word meaning</td>
+<td>Each word is a separate symbol</td>
+<td>Similar words get similar vectors</td>
+</tr>
+<tr>
+<td>Unseen sequences</td>
+<td>Needs smoothing</td>
+<td>Handled by generalization</td>
+</tr>
+<tr>
+<td>Input units</td>
+<td>Usually whole words</td>
+<td>Subword tokens</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>Scores or completes text</td>
+<td>Many tasks through a prompt</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Cheap, runs on a CPU</td>
+<td>Expensive to train and run</td>
+</tr>
+<tr>
+<td>Inspection</td>
+<td>Counts can be read</td>
+<td>Hard to explain</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> The corpus contains &quot;feed the cat&quot; but never &quot;feed the kitten&quot;. An unsmoothed trigram model gives &quot;kitten&quot; probability 0 after &quot;feed the&quot;. A neural model gives it a fair probability, because &quot;cat&quot; and &quot;kitten&quot; have similar vectors.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;When would you still choose the n-gram model?&quot;</em> When it must be tiny, fast and predictable, such as keyboard suggestions on a weak device.</li>
+<li><em>&quot;Is an LLM not statistical too?&quot;</em> It is. It also learns a probability distribution from data. The difference is in how the distribution is represented.</li>
+</ul>
+</details>
+<p><a href="../../#llm-vs-statistical-lm">Mark done or take notes</a></p>
+</section>
+<section id="llm-transformer-limits">
+<h2>Where does the transformer architecture reach its limits in LLMs?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-transformer-limits">Mark done or take notes</a></p>
+</section>
+<section id="llm-attention-flow">
+<h2>What does the flow of attention across heads and layers tell us?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-attention-flow">Mark done or take notes</a></p>
+</section>
+<section id="llm-capsule-networks">
+<h2>How could capsule networks be combined with LLMs?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-capsule-networks">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

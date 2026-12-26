@@ -13,7 +13,7 @@ This repo holds interview questions, answers, mock interview transcripts and tes
 | `my-questions/` | The user's private questions, if any. Git ignores the folder. Never commit it |
 | `prompts/` | Prompts for adding questions, writing answers and transcripts, and running a mock interview |
 | `page/index.html` | The question page: open it in a browser to read questions, mark them done and write notes |
-| `tools/build_page.py` | Writes the page's data, `page/questions.js`, from the Markdown files |
+| `tools/build_page.py` | Writes `page/questions.js`, one plain page per group for search engines (`page/<folder>/<group>/`) and `sitemap.xml` |
 | `tools/add_question.py` | Adds one or many questions in the right format and rebuilds the index and the page |
 | `tools/build_index.py` | Collects all questions, checks ids and links, writes the index in `README.md` |
 
@@ -40,6 +40,6 @@ A question without an answer has the line `_No answer yet._`. List them with `py
 - Keep code, docstrings and comments within 79 columns.
 - Run all code before you write down its output. Do not guess numbers.
 - Keep ids stable. The question page stores Done marks and notes under them.
-- Do not edit the index in `README.md` or `page/questions.js` by hand.
+- Do not edit the index in `README.md`, `page/questions.js`, the group pages or `sitemap.xml` by hand.
 - Keep the user's own progress, notes and interview details out of the repo files.
 - After a change, run `python -m pytest`, then `python tools/build_index.py` and `python tools/build_page.py`, and fix what they report.

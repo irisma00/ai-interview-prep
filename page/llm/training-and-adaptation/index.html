@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training and adaptation: LLM interview questions | AI interview prep</title>
+<meta name="description" content="15 LLM interview questions on Training and adaptation, with answers and mock interviews: What is the difference between pretraining and fine-tuning?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm/training-and-adaptation/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Training and adaptation: LLM interview questions | AI interview prep">
+<meta property="og:description" content="15 LLM interview questions on Training and adaptation, with answers and mock interviews: What is the difference between pretraining and fine-tuning?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm/training-and-adaptation/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Training and adaptation: LLM interview questions</h1>
+<ul class="toc"><li><a href="#llm-pretraining-finetuning">What is the difference between pretraining and fine-tuning?</a></li><li><a href="#llm-prompting-rag-finetuning">How do you choose between prompting, RAG and fine-tuning?</a></li><li><a href="#llm-few-shot">How do zero-shot and few-shot prompting differ, and what can LLMs do with each?</a></li><li><a href="#llm-hyperparameters">How do hyperparameters change the performance of an LLM?</a></li><li><a href="#llm-learning-rate-schedule">Why use a learning rate schedule when training an LLM?</a></li><li><a href="#llm-batch-and-sequence">How do batch size and sequence length affect LLM training?</a></li><li><a href="#llm-gradient-checkpointing">What is gradient checkpointing, and what does it trade?</a></li><li><a href="#llm-training-memory">How can you cut the memory an LLM needs during training?</a></li><li><a href="#llm-distillation">How is knowledge distillation applied to LLMs?</a></li><li><a href="#llm-overfitting">How do you prevent overfitting in an LLM?</a></li><li><a href="#llm-training-hardware">How do you choose hardware for training an LLM?</a></li><li><a href="#llm-multi-gpu">How is LLM training spread over several GPUs?</a></li><li><a href="#llm-reinforcement-learning">How is reinforcement learning used to train or tune LLMs?</a></li><li><a href="#llm-catastrophic-forgetting">What is catastrophic forgetting in LLMs, and how can it be reduced?</a></li><li><a href="#llm-gans-for-text">What role can GANs play in text generation?</a></li></ul>
+<section id="llm-pretraining-finetuning">
+<h2>What is the difference between pretraining and fine-tuning?</h2>
+<details><summary>Answer</summary>
+<p>Pretraining teaches a model general language from a huge amount of unlabeled text. The labels come from the text itself: the next token, or a masked one. It is slow and expensive and is done once. Fine-tuning continues training on a smaller dataset for one task, domain or style. It is far cheaper, because the model already knows the language.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Pretraining</th>
+<th>Fine-tuning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>Web pages, books, code</td>
+<td>Hundreds to many thousands of selected examples</td>
+</tr>
+<tr>
+<td>Labels</td>
+<td>From the text itself</td>
+<td>Usually written or checked by people</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td>Higher, with a schedule</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>A general base model</td>
+<td>A model for your use</td>
+</tr>
+</tbody>
+</table>
+<p>Common kinds of fine-tuning:</p>
+<ul>
+<li><strong>Task fine-tuning:</strong> train on labeled examples of one task.</li>
+<li><strong>Instruction tuning:</strong> train on many instructions with good answers, so the model follows requests.</li>
+<li><strong>Preference tuning:</strong> train on which of two answers people prefer, with RLHF or DPO.</li>
+<li><strong>Parameter-efficient tuning:</strong> freeze the model and train small added parts. LoRA adds two small matrices to each chosen weight matrix.</li>
+</ul>
+<p><strong>Example:</strong> A 4096 × 4096 weight matrix has 16.8 million values. LoRA with rank 8 trains two matrices of 4096 × 8, which is 65,536 values, or 0.39%.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is fine-tuning a good way to teach new facts?&quot;</em> It is a weak one. It works better for behavior, format and style. For facts, especially ones that change, retrieve documents and put them in the prompt.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> What is the difference between pretraining and fine-tuning?</p>
+<p><strong>Candidate:</strong> Pretraining builds general language ability from raw text, by predicting the next token. Fine-tuning takes that model and trains it a bit more on examples of what I need. The first takes huge compute. The second can run on one GPU for a small model.</p>
+<p><strong>Interviewer:</strong> I have 2,000 labeled emails. Would you pretrain?</p>
+<p><strong>Candidate:</strong> No. 2,000 examples are far too few to learn a language. I would fine-tune a small pretrained encoder, and first check how a prompt to a larger model does.</p>
+<p><strong>Interviewer:</strong> What can go wrong in fine-tuning?</p>
+<p><strong>Candidate:</strong> Overfitting, because the dataset is small. I use a low learning rate, few epochs and early stopping on a validation set. The model can also lose general skills it had before, so I keep some general tests as well.</p>
+<p><strong>Interviewer:</strong> Your GPU cannot hold the gradients of the full model.</p>
+<p><strong>Candidate:</strong> Then I use LoRA. It freezes the original weights and trains two thin matrices per layer, often well under 1% of the parameters. I can also load the frozen weights in 4 bits, which is QLoRA.</p>
+</details>
+<p><a href="../../#llm-pretraining-finetuning">Mark done or take notes</a></p>
+</section>
+<section id="llm-prompting-rag-finetuning">
+<h2>How do you choose between prompting, RAG and fine-tuning?</h2>
+<details><summary>Answer</summary>
+<p>Ask what is missing: clear instructions, knowledge or a skill.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Prompting</th>
+<th>RAG (retrieval-augmented generation)</th>
+<th>Fine-tuning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What you change</td>
+<td>The instructions and examples in the input</td>
+<td>The input too: a search adds matching passages</td>
+<td>The model's weights</td>
+</tr>
+<tr>
+<td>Fixes</td>
+<td>An unclear task</td>
+<td>Missing, private or changing facts</td>
+<td>Behavior that prompts do not hold, or high cost per call</td>
+</tr>
+<tr>
+<td>You need</td>
+<td>Some test cases</td>
+<td>A searchable collection of documents</td>
+<td>Hundreds or more good examples, and training runs</td>
+</tr>
+<tr>
+<td>Updating it</td>
+<td>Edit the text</td>
+<td>Update the index</td>
+<td>Train again</td>
+</tr>
+<tr>
+<td>Weak point</td>
+<td>Limited by what the model knows</td>
+<td>A bad search leads to a bad answer</td>
+<td>Facts are hard to change and to trace</td>
+</tr>
+</tbody>
+</table>
+<p>Try them in that order, since each one costs more than the last. They also combine: a fine-tuned model can still receive retrieved passages. None of them stops made-up answers completely.</p>
+<p><strong>Example:</strong> Three jobs at a chain of gyms:</p>
+<ul>
+<li>Rewrite a class description in a friendlier tone: a prompt is enough.</li>
+<li>Answer &quot;Is the pool in the north branch open on Sunday?&quot;: RAG, because opening hours change every month and the model has never seen them.</li>
+<li>Tag 200,000 member comments a day with one of 12 topics: fine-tune a small model on a few thousand tagged comments. It is cheaper per comment than a large prompted model.</li>
+</ul>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;With a very large context window, why not paste in all the documents?&quot;</em> For a small set, that can be the simplest solution. For a large one, every question pays for all the tokens, it is slower, and models can miss details in long inputs. Retrieval also lets you apply access rights per document.</li>
+</ul>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A museum wants an assistant that answers visitors' questions about its collection. Would you train a model on the catalog?</p>
+<p><strong>Candidate:</strong> No, I would use retrieval. Objects move between rooms and exhibitions change, so the facts must be easy to update. I also want each answer to link to the catalog entry it came from. Knowledge stored in weights has no such link.</p>
+<p><strong>Interviewer:</strong> Walk me through it.</p>
+<p><strong>Candidate:</strong> Ahead of time, I cut the catalog into one passage per object, compute an embedding for each and put them in an index. When a visitor asks something, I search the index with the question and place the best few passages in the prompt. The instructions say to use only those passages and to admit when they do not contain the answer.</p>
+<p><strong>Interviewer:</strong> A visitor asks about a vase and hears the wrong century. Where do you look?</p>
+<p><strong>Candidate:</strong> At the passages that were in the prompt. If the entry for that vase is not among them, the search failed: maybe the name is spelled differently, and keyword matching would help. If the entry is there with the right century, the model misread it, and I work on the instructions or try a stronger model. If the entry itself is wrong, the catalog needs fixing.</p>
+<p><strong>Interviewer:</strong> Is there any place for fine-tuning here?</p>
+<p><strong>Candidate:</strong> Maybe later, for style. If the museum wants answers in the voice of its guides and prompts drift away from it, a few hundred edited answers could teach that. The facts would still come from retrieval.</p>
+</details>
+<p><a href="../../#llm-prompting-rag-finetuning">Mark done or take notes</a></p>
+</section>
+<section id="llm-few-shot">
+<h2>How do zero-shot and few-shot prompting differ, and what can LLMs do with each?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-few-shot">Mark done or take notes</a></p>
+</section>
+<section id="llm-hyperparameters">
+<h2>How do hyperparameters change the performance of an LLM?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-hyperparameters">Mark done or take notes</a></p>
+</section>
+<section id="llm-learning-rate-schedule">
+<h2>Why use a learning rate schedule when training an LLM?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-learning-rate-schedule">Mark done or take notes</a></p>
+</section>
+<section id="llm-batch-and-sequence">
+<h2>How do batch size and sequence length affect LLM training?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-batch-and-sequence">Mark done or take notes</a></p>
+</section>
+<section id="llm-gradient-checkpointing">
+<h2>What is gradient checkpointing, and what does it trade?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-gradient-checkpointing">Mark done or take notes</a></p>
+</section>
+<section id="llm-training-memory">
+<h2>How can you cut the memory an LLM needs during training?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-training-memory">Mark done or take notes</a></p>
+</section>
+<section id="llm-distillation">
+<h2>How is knowledge distillation applied to LLMs?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-distillation">Mark done or take notes</a></p>
+</section>
+<section id="llm-overfitting">
+<h2>How do you prevent overfitting in an LLM?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-overfitting">Mark done or take notes</a></p>
+</section>
+<section id="llm-training-hardware">
+<h2>How do you choose hardware for training an LLM?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-training-hardware">Mark done or take notes</a></p>
+</section>
+<section id="llm-multi-gpu">
+<h2>How is LLM training spread over several GPUs?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-multi-gpu">Mark done or take notes</a></p>
+</section>
+<section id="llm-reinforcement-learning">
+<h2>How is reinforcement learning used to train or tune LLMs?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-reinforcement-learning">Mark done or take notes</a></p>
+</section>
+<section id="llm-catastrophic-forgetting">
+<h2>What is catastrophic forgetting in LLMs, and how can it be reduced?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-catastrophic-forgetting">Mark done or take notes</a></p>
+</section>
+<section id="llm-gans-for-text">
+<h2>What role can GANs play in text generation?</h2>
+<p>No answer yet.</p>
+<p><a href="../../#llm-gans-for-text">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

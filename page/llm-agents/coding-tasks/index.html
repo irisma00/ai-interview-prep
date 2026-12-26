@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent coding tasks: LLM agent interview questions | AI interview prep</title>
+<meta name="description" content="5 LLM agent interview questions on Agent coding tasks, with answers: Write a tool-calling agent loop. Validate tool arguments against a schema. Retry a call with exponential backoff and jitter.">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/llm-agents/coding-tasks/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent coding tasks: LLM agent interview questions | AI interview prep">
+<meta property="og:description" content="5 LLM agent interview questions on Agent coding tasks, with answers: Write a tool-calling agent loop. Validate tool arguments against a schema. Retry a call with exponential backoff and jitter.">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/llm-agents/coding-tasks/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Agent coding tasks: LLM agent interview questions</h1>
+<ul class="toc"><li><a href="#agent-code-loop">Write a tool-calling agent loop</a></li><li><a href="#agent-code-validate">Validate tool arguments against a schema</a></li><li><a href="#agent-code-retry">Retry a call with exponential backoff and jitter</a></li><li><a href="#agent-code-bm25">Write a small BM25 retriever and merge two rankings</a></li><li><a href="#agent-code-trim">Trim a conversation to a token budget</a></li></ul>
+<section id="agent-code-loop">
+<h2>Write a tool-calling agent loop</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Write the loop of an agent. <code>model</code> is a function that takes the list of messages and returns a reply, which may contain tool calls. <code>tools</code> maps names to functions. Return the answer, or a clear status if the step limit is reached.</p>
+<p>Each reply goes into the history before its results. Every call gets exactly one result with the same id, even if the tool does not exist or fails. Errors go back to the model as text, so that it can correct itself.</p>
+<pre><code class="language-python">def run_tool(tools, call):
+    try:
+        if call[&quot;name&quot;] not in tools:
+            raise ValueError(f&quot;unknown tool, use one of {sorted(tools)}&quot;)
+        content, failed = str(tools[call[&quot;name&quot;]](**call[&quot;arguments&quot;])), False
+    except Exception as error:
+        content, failed = f&quot;{type(error).__name__}: {error}&quot;, True
+    return {&quot;role&quot;: &quot;tool&quot;, &quot;call_id&quot;: call[&quot;id&quot;],
+            &quot;content&quot;: content, &quot;is_error&quot;: failed}
+
+
+def run_agent(model, tools, task, max_steps=8):
+    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: task}]
+    for _ in range(max_steps):
+        reply = model(messages)
+        messages.append({&quot;role&quot;: &quot;assistant&quot;, **reply})
+        calls = reply.get(&quot;tool_calls&quot;, [])
+        if not calls:
+            return {&quot;status&quot;: &quot;done&quot;, &quot;answer&quot;: reply[&quot;content&quot;],
+                    &quot;messages&quot;: messages}
+        messages += [run_tool(tools, call) for call in calls]
+    return {&quot;status&quot;: &quot;step_limit&quot;, &quot;answer&quot;: None, &quot;messages&quot;: messages}
+</code></pre>
+<p><strong>Cost:</strong> One model call per step. The history grows with each step, so the input tokens of a run grow with the square of the number of steps.</p>
+<p><strong>Example:</strong> The model asks for <code>stock(item=&quot;lamp&quot;)</code>, receives <code>4</code> and answers &quot;There are 4 lamps.&quot; The history has four messages: user, assistant, tool, assistant.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is it safe to catch every exception?&quot;</em> It keeps the run alive, but the message may contain secrets or a long trace. In production, map known errors to clear texts and log the rest.</li>
+<li><em>&quot;How do you run several calls at the same time?&quot;</em> Use a thread pool or <code>asyncio.gather</code> for calls that only read, and keep the results in the order of the calls. Run calls that write one after the other.</li>
+<li><em>&quot;How do you detect a loop?&quot;</em> Count pairs of tool name and arguments. If the same pair with the same result comes up a third time, tell the model or stop.</li>
+</ul>
+</details>
+<p><a href="../../#agent-code-loop">Mark done or take notes</a></p>
+</section>
+<section id="agent-code-validate">
+<h2>Validate tool arguments against a schema</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Check the arguments of a tool call against a small part of JSON Schema: one type or a list of types, <code>null</code>, required and unknown fields, allowed values, minimum, arrays and nested objects. Return all errors at once, with the path of each.</p>
+<p>Check the type first. If it is wrong, the other rules make no sense for this value. Then go down into arrays and objects with a longer path. In Python, <code>True</code> is also an <code>int</code>, so booleans need their own check. <code>NaN</code> is not valid JSON, but Python's parser accepts it, and every comparison with it is false. So it is refused before the minimum is checked.</p>
+<pre><code class="language-python">TYPES = {&quot;string&quot;: str, &quot;integer&quot;: int, &quot;number&quot;: (int, float),
+         &quot;boolean&quot;: bool, &quot;array&quot;: list, &quot;object&quot;: dict, &quot;null&quot;: type(None)}
+
+
+def has_type(value, kind):
+    if isinstance(value, bool):               # in Python, True is also an int
+        return kind == &quot;boolean&quot;
+    return isinstance(value, TYPES[kind])
+
+
+def validate(value, schema, path=&quot;arguments&quot;):
+    kinds = schema.get(&quot;type&quot;, list(TYPES))   # no type: all are allowed
+    kinds = [kinds] if isinstance(kinds, str) else kinds
+    if not any(has_type(value, kind) for kind in kinds):
+        expected = &quot; or &quot;.join(kinds)
+        return [f&quot;{path}: expected {expected}, got {type(value).__name__}&quot;]
+    if isinstance(value, float) and not math.isfinite(value):
+        return [f&quot;{path}: must be a finite number&quot;]
+    errors = []
+    if &quot;enum&quot; in schema and value not in schema[&quot;enum&quot;]:
+        errors.append(f&quot;{path}: must be one of {schema['enum']}&quot;)
+    is_number = has_type(value, &quot;number&quot;)
+    if is_number and &quot;minimum&quot; in schema and value &lt; schema[&quot;minimum&quot;]:
+        errors.append(f&quot;{path}: must be at least {schema['minimum']}&quot;)
+    if isinstance(value, list) and &quot;items&quot; in schema:
+        for i, item in enumerate(value):
+            errors += validate(item, schema[&quot;items&quot;], f&quot;{path}[{i}]&quot;)
+    if isinstance(value, dict):
+        fields = schema.get(&quot;properties&quot;, {})
+        errors += [f&quot;{path}.{name}: missing&quot;
+                   for name in schema.get(&quot;required&quot;, []) if name not in value]
+        for name, item in value.items():
+            if name in fields:
+                errors += validate(item, fields[name], f&quot;{path}.{name}&quot;)
+            elif schema.get(&quot;additionalProperties&quot;) is False:
+                errors.append(f&quot;{path}.{name}: unknown field&quot;)
+    return errors
+</code></pre>
+<p><strong>Cost:</strong> O(n) for n values in the arguments, plus the search in the lists of allowed values.</p>
+<p><strong>Example:</strong> For <code>{&quot;room&quot;: &quot;west&quot;, &quot;seats&quot;: &quot;4&quot;}</code> it returns <code>arguments.room: must be one of ['north', 'south']</code> and <code>arguments.seats: expected integer, got str</code>. The model can fix both in one step.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why return all errors and not the first?&quot;</em> Each round costs a model call. With all errors, one correction is enough.</li>
+<li><em>&quot;Should you turn the text <code>4</code> into the number 4?&quot;</em> It can save a step if there is only one meaning. Do not guess for dates or amounts.</li>
+<li><em>&quot;Would you write this yourself at work?&quot;</em> No. Use a library such as <code>jsonschema</code> or Pydantic. This version leaves out much of the standard. For example, the standard accepts 1.0 as an integer.</li>
+</ul>
+</details>
+<p><a href="../../#agent-code-validate">Mark done or take notes</a></p>
+</section>
+<section id="agent-code-retry">
+<h2>Retry a call with exponential backoff and jitter</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Call a function again if it fails with an error that may go away. Wait longer after each failure, add randomness, respect a waiting time sent by the server, and give up after a fixed number of attempts.</p>
+<p>The upper limit for the wait doubles each time until it reaches a cap. The real wait is random between zero and this limit. Without randomness, all clients that failed together come back together. Other errors, such as a bad request, are not caught, because trying again will not help.</p>
+<pre><code class="language-python">class RetryableError(Exception):
+    def __init__(self, message=&quot;&quot;, retry_after=0.0):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def retry(call, attempts=5, base=0.5, cap=30.0,
+          sleep=time.sleep, uniform=random.uniform):
+    if attempts &lt; 1:
+        raise ValueError(&quot;attempts must be at least 1&quot;)
+    for attempt in range(attempts):
+        try:
+            return call()
+        except RetryableError as error:
+            if attempt == attempts - 1:
+                raise
+            delay = uniform(0, min(cap, base * 2 ** attempt))
+            sleep(max(delay, error.retry_after))
+</code></pre>
+<p><strong>Cost:</strong> At most <code>attempts</code> calls. With base 0.5 and five attempts, the four waits add up to at most 0.5 + 1 + 2 + 4 = 7.5 seconds, unless the server asks for more.</p>
+<p><strong>Example:</strong> With base 1, cap 5 and the largest random value each time, the waits are 1, 2, 4 and 5 seconds.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Why pass in <code>sleep</code> and <code>uniform</code>?&quot;</em> The tests can then run without waiting and with fixed numbers.</li>
+<li><em>&quot;Which errors can be retried?&quot;</em> Timeouts, rate limits (429) and most server errors (5xx). Most other 4xx errors mean that the request itself is wrong.</li>
+<li><em>&quot;What is dangerous about retries?&quot;</em> Repeating a write, unless it has an idempotency key, and adding load to a service that is already overloaded. Retry at one layer only.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">Exponential backoff and jitter</a></p>
+</details>
+<p><a href="../../#agent-code-retry">Mark done or take notes</a></p>
+</section>
+<section id="agent-code-bm25">
+<h2>Write a small BM25 retriever and merge two rankings</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> Rank documents for a query with BM25. Then write a function that merges several rankings, for example from keyword and embedding search, with reciprocal rank fusion.</p>
+<p>BM25 adds up a score for each query word. Rare words count more (<code>idf</code>). Repeated words count more, but with less gain each time (<code>k1</code>). Long documents get a lower score for the same count (<code>b</code>). Fusion uses only the positions, so scores on different scales do not matter.</p>
+<pre><code class="language-python">def words(text):
+    text = unicodedata.normalize(&quot;NFC&quot;, text.lower())
+    return re.findall(r&quot;[^\W_]+&quot;, text)       # runs of letters and digits
+
+
+class BM25:
+    def __init__(self, documents, k1=1.5, b=0.75):
+        self.k1, self.b = k1, b
+        self.counts = [Counter(words(text)) for text in documents]
+        self.lengths = [sum(c.values()) for c in self.counts]
+        total = sum(self.lengths)
+        self.mean_length = total / len(documents) if total else 1.0
+        found_in = Counter(word for c in self.counts for word in c)
+        n = len(documents)
+        self.idf = {word: math.log(1 + (n - df + 0.5) / (df + 0.5))
+                    for word, df in found_in.items()}
+
+    def score(self, query, i):
+        counts = self.counts[i]
+        length = self.lengths[i] / self.mean_length
+        norm = self.k1 * (1 - self.b + self.b * length)
+        return sum(self.idf[w] * counts[w] * (self.k1 + 1) / (counts[w] + norm)
+                   for w in words(query) if w in counts)
+
+    def search(self, query, k=3):
+        scores = [(self.score(query, i), i) for i in range(len(self.counts))]
+        ranked = sorted((s for s in scores if s[0] &gt; 0),
+                        key=lambda s: (-s[0], s[1]))
+        return [i for _, i in ranked[:k]]
+
+
+def fuse(rankings, k=60):
+    scores = defaultdict(float)
+    for ranking in rankings:
+        for rank, doc in enumerate(ranking, 1):
+            scores[doc] += 1 / (k + rank)
+    return sorted(scores, key=lambda doc: -scores[doc])
+</code></pre>
+<p><strong>Cost:</strong> Building is O(total words). This search scores every document: O(documents × query words), plus sorting. A real engine keeps a list of documents per word and looks only at those.</p>
+<p><strong>Example:</strong> Three documents: 0 is about passwords, 1 says &quot;Error E42 means the disk is full.&quot;, and 2 is a longer text with &quot;disk&quot; twice. The query &quot;disk&quot; gives <code>[2, 1]</code> with scores 0.58 and 0.53. The query &quot;what is error e42?&quot; gives <code>[1]</code>. Merging <code>[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]</code> and <code>[&quot;b&quot;, &quot;d&quot;]</code> gives <code>[&quot;b&quot;, &quot;a&quot;, &quot;d&quot;, &quot;c&quot;]</code>, since b is high in both.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What does this miss?&quot;</em> Other word forms and synonyms. &quot;Disks&quot; does not match &quot;disk&quot;. Stemming helps with the first, embedding search with the second.</li>
+<li><em>&quot;Does it work for other languages?&quot;</em> Only for some. Accents are kept, so &quot;café&quot; does not match &quot;cafe&quot;. Chinese and Japanese have no spaces between words, so a whole phrase becomes one word. In Hindi, many vowel signs are combining marks, which <code>\w</code> does not match, so words are cut into pieces. These languages need their own tokenizer.</li>
+<li><em>&quot;How do you test a retriever?&quot;</em> Take questions with known documents and compute recall@k and the mean reciprocal rank.</li>
+<li><em>&quot;Why 60 in the fusion?&quot;</em> It dampens the difference between the top ranks. The paper found values around it to work well in a pilot test and kept it fixed.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf">Reciprocal rank fusion</a></p>
+</details>
+<p><a href="../../#agent-code-bm25">Mark done or take notes</a></p>
+</section>
+<section id="agent-code-trim">
+<h2>Trim a conversation to a token budget</h2>
+<details><summary>Answer</summary>
+<p><strong>Task:</strong> The history of an agent is too long. Keep the system prompt if there is one, the task and as many of the newest steps as fit into the budget. Never separate a tool call from its results.</p>
+<p>Find the head by role, since not every history has a system prompt. Then group the rest: each message that is not a tool result starts a new step, and the results after it belong to it. Walk from the newest step back and stop at the first one that does not fit. Stopping, and not skipping, avoids a gap in the middle of the history.</p>
+<pre><code class="language-python">def trim_history(messages, budget, count_tokens):
+    start = 0
+    while start &lt; len(messages) and messages[start][&quot;role&quot;] == &quot;system&quot;:
+        start += 1
+    if start &lt; len(messages) and messages[start][&quot;role&quot;] == &quot;user&quot;:
+        start += 1                            # the task
+    head, steps = messages[:start], []
+    for message in messages[start:]:
+        if message[&quot;role&quot;] != &quot;tool&quot;:
+            steps.append([message])
+        elif steps:
+            steps[-1].append(message)         # a result stays with its call
+        else:
+            raise ValueError(&quot;a tool result has no call before it&quot;)
+    used = sum(map(count_tokens, head))
+    kept = []
+    for step in reversed(steps):
+        used += sum(map(count_tokens, step))
+        if used &gt; budget:
+            break
+        kept.append(step)
+    if used &gt; budget and not kept:
+        raise ValueError(&quot;the newest step does not fit the budget&quot;)
+    return head + [message for step in reversed(kept) for message in step]
+</code></pre>
+<p><strong>Cost:</strong> O(n) calls of <code>count_tokens</code> for n messages.</p>
+<p><strong>Example:</strong> The history has the system prompt, the task, step 1 (call, one result) and step 2 (call, two results). If each message counts as 1 token and the budget is 6, the first five fit: the head and step 2. Step 1 is dropped as a whole.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What if the newest step alone is too large?&quot;</em> The function raises an error. A better agent cuts long tool results before they enter the history.</li>
+<li><em>&quot;How do you count tokens?&quot;</em> With the tokenizer or the counting endpoint of the model you use. A rough guess by characters needs a safety margin.</li>
+<li><em>&quot;What is lost, and how do you keep it?&quot;</em> Decisions from the dropped steps. Put a summary of them after the task.</li>
+</ul>
+</details>
+<p><a href="../../#agent-code-trim">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

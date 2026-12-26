@@ -66,7 +66,7 @@ Combine keyword search with embedding search, merge the two lists, and let a rer
 
 **Sources:** [Contextual retrieval](https://www.anthropic.com/engineering/contextual-retrieval), [Reciprocal rank fusion](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf)
 
-## A RAG system gives a wrong answer. How do you find the cause, and which metrics do you track?
+## How do you debug and measure a RAG system?
 <!-- id: agent-rag-debugging | related: agent-hybrid-search, agent-evaluation, agent-tracing, llm-evaluation, ml-precision-recall -->
 
 Look at the passages that were in the prompt. That one check splits the problem in two: either the right passage was missing, which is a retrieval problem, or it was there and the model used it badly, which is a generation problem. Measure the two parts apart for the same reason.
