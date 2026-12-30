@@ -117,7 +117,7 @@ R-CNN stands for "regions with CNN features". It finds objects in two stages: pr
 - *"Is R-CNN a recurrent network?"* No. The R stands for region.
 
 ## How do you fit a plane to noisy points that contain outliers?
-<!-- id: ml-ransac | related: ml-image-registration, ml-3d-reconstruction, stat-linear-regression -->
+<!-- id: ml-ransac | related: ml-image-registration, ml-3d-reconstruction, stat-squared-error -->
 
 Use RANSAC (random sample consensus). A least squares fit uses every point, so a few bad ones can tilt the plane. RANSAC fits many planes to tiny random samples and keeps the one that most points agree with.
 

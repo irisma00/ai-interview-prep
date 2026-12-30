@@ -171,7 +171,7 @@ def percentile_interval(sample, statistic, level=95, rounds=10_000, seed=0):
 **Candidate:** No, the interval is about the median and not about single days. In fact two of the nine days are outside it. For single days I would show percentiles of the data.
 
 ## How do you find the sample size for an A/B test by simulation?
-<!-- id: dc-sample-size | related: dc-permutation-test, dc-simulation-error, stat-ab-testing, stat-errors -->
+<!-- id: dc-sample-size | related: dc-permutation-test, dc-simulation-error, stat-sample-size -->
 
 **Task:** 20% of visitors sign up today. How many visitors per group do you need to detect a rise to 30% in 80% of all tests?
 

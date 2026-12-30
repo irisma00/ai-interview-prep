@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Probability and distributions: statistics interview questions | AI interview prep</title>
-<meta name="description" content="10 statistics interview questions on Probability and distributions, with answers and mock interviews: How do you compute the probability of combined events?">
+<meta name="description" content="11 statistics interview questions on Probability and distributions, with answers and mock interviews: How do you compute the probability of combined events? How do you use Bayes&#x27; theorem?">
 <link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/probability-and-distributions/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Probability and distributions: statistics interview questions | AI interview prep">
-<meta property="og:description" content="10 statistics interview questions on Probability and distributions, with answers and mock interviews: How do you compute the probability of combined events?">
+<meta property="og:description" content="11 statistics interview questions on Probability and distributions, with answers and mock interviews: How do you compute the probability of combined events? How do you use Bayes&#x27; theorem?">
 <meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/probability-and-distributions/">
 <meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
 <header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
 <main>
 <h1>Probability and distributions: statistics interview questions</h1>
-<ul class="toc"><li><a href="#stat-combining-probabilities">How do you compute the probability of combined events?</a></li><li><a href="#stat-joint-marginal-conditional">How do joint, marginal and conditional probabilities relate to each other?</a></li><li><a href="#stat-bayes">How do you use Bayes&#x27; theorem?</a></li><li><a href="#stat-expected-value">How do you compute an expected value?</a></li><li><a href="#stat-probability-distribution">What is a probability distribution?</a></li><li><a href="#stat-distributions">Which distributions come up most, and what does each one model?</a></li><li><a href="#stat-normal">What is special about the normal distribution?</a></li><li><a href="#stat-binomial">When do you use a binomial distribution?</a></li><li><a href="#stat-poisson">When do you use a Poisson distribution?</a></li><li><a href="#stat-random-numbers">How does a computer make random numbers?</a></li></ul>
+<ul class="toc"><li><a href="#stat-combining-probabilities">How do you compute the probability of combined events?</a></li><li><a href="#stat-bayes">How do you use Bayes&#x27; theorem?</a></li><li><a href="#stat-expected-value">How do you compute an expected value?</a></li><li><a href="#stat-distributions">Which distributions come up most, and what does each one model?</a></li><li><a href="#stat-random-numbers">How does a computer make random numbers?</a></li><li><a href="#stat-uncorrelated">Can two variables be uncorrelated but dependent?</a></li><li><a href="#stat-variance-of-sum">What is the variance of a sum or an average?</a></li><li><a href="#stat-rule-of-three">No failures in 300 runs: how high can the failure rate be?</a></li><li><a href="#stat-overdispersion">What if counts vary more than a Poisson model allows?</a></li><li><a href="#stat-waiting-time">Why is the average wait for a bus longer than half the average gap?</a></li><li><a href="#stat-tail-bounds">What can you say about a tail without knowing the distribution?</a></li></ul>
 <section id="stat-combining-probabilities">
 <h2>How do you compute the probability of combined events?</h2>
 <details><summary>Answer</summary>
@@ -42,54 +42,6 @@
 <p><strong>Candidate:</strong> The opposite, as long as both are possible. Their joint probability is 0, while independence would require the product of two positive numbers. Seeing one rules out the other.</p>
 </details>
 <p><a href="../../#stat-combining-probabilities">Mark done or take notes</a></p>
-</section>
-<section id="stat-joint-marginal-conditional">
-<h2>How do joint, marginal and conditional probabilities relate to each other?</h2>
-<details><summary>Answer</summary>
-<ul>
-<li><strong>Joint</strong>, P(A, B): both happen.</li>
-<li><strong>Marginal</strong>, P(A): A happens, whatever B does. Sum the joint over all values of B.</li>
-<li><strong>Conditional</strong>, P(A | B): A happens, given that B did. It is P(A, B) / P(B).</li>
-</ul>
-<p><strong>Example:</strong> 100 visitors:</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Bought</th>
-<th>Did not buy</th>
-<th>Total</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Phone</td>
-<td>6</td>
-<td>54</td>
-<td>60</td>
-</tr>
-<tr>
-<td>Laptop</td>
-<td>8</td>
-<td>32</td>
-<td>40</td>
-</tr>
-<tr>
-<td>Total</td>
-<td>14</td>
-<td>86</td>
-<td>100</td>
-</tr>
-</tbody>
-</table>
-<p>The joint P(phone, bought) is 0.06. The marginal P(bought) is 0.14. The conditional P(bought | phone) is 6 / 60 = 0.10, and P(phone | bought) is 6 / 14 = 0.43.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;Are device and buying independent here?&quot;</em> No. P(bought | phone) is 0.10, but P(bought) is 0.14. Independence needs them to be equal.</li>
-<li><em>&quot;What is the chain rule?&quot;</em> P(A, B, C) = P(A) × P(B | A) × P(C | A, B). Language models score a sentence this way, one token at a time.</li>
-</ul>
-</details>
-<p><a href="../../#stat-joint-marginal-conditional">Mark done or take notes</a></p>
 </section>
 <section id="stat-bayes">
 <h2>How do you use Bayes&#x27; theorem?</h2>
@@ -172,19 +124,6 @@
 </details>
 <p><a href="../../#stat-expected-value">Mark done or take notes</a></p>
 </section>
-<section id="stat-probability-distribution">
-<h2>What is a probability distribution?</h2>
-<details><summary>Answer</summary>
-<p>A probability distribution says which values a random variable can take and how likely they are. A discrete variable has a probability mass function (PMF), which gives a probability for each value, and they sum to 1. A continuous variable has a probability density function (PDF). A single point has probability 0, and the chance of landing in a range is the area under the density over that range. The total area is 1.</p>
-<p><strong>Example:</strong> The number of heads in two fair flips is 0, 1 or 2 with probabilities 0.25, 0.5 and 0.25. A height has a density: the chance of exactly 170 cm is 0, but the chance of 169 to 171 cm is not.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;Can a density be larger than 1?&quot;</em> Yes. A uniform variable on 0 to 0.5 has density 2 everywhere. Only the area must equal 1.</li>
-<li><em>&quot;What is a CDF?&quot;</em> The cumulative distribution function gives P(X ≤ x). It exists for both kinds and rises from 0 to 1.</li>
-</ul>
-</details>
-<p><a href="../../#stat-probability-distribution">Mark done or take notes</a></p>
-</section>
 <section id="stat-distributions">
 <h2>Which distributions come up most, and what does each one model?</h2>
 <details><summary>Answer</summary>
@@ -252,48 +191,6 @@
 </details>
 <p><a href="../../#stat-distributions">Mark done or take notes</a></p>
 </section>
-<section id="stat-normal">
-<h2>What is special about the normal distribution?</h2>
-<details><summary>Answer</summary>
-<p>The normal distribution is the symmetric bell curve, set by its mean μ and standard deviation σ. The share of values near the mean is always the same: 68% lie within one σ, 95% within about two σ, and all but 0.3% within three σ. It appears often because sums and averages of many small independent effects are close to normal.</p>
-<p><strong>Example:</strong> Heights have mean 170 cm and standard deviation 10 cm. A height of 190 cm has z-score (190 - 170) / 10 = 2. About 95% of people are between 150 and 190 cm, and about 2.3% are taller than 190 cm.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;How do you check whether data is normal?&quot;</em> Look at a Q-Q plot: normal data follows a straight line. A test such as Shapiro-Wilk also works, but with a large sample it flags tiny differences that do not matter.</li>
-<li><em>&quot;What is not normal in practice?&quot;</em> Incomes, session lengths and file sizes. They have heavy right tails, so the 68-95-99.7 rule fails.</li>
-</ul>
-</details>
-<p><a href="../../#stat-normal">Mark done or take notes</a></p>
-</section>
-<section id="stat-binomial">
-<h2>When do you use a binomial distribution?</h2>
-<details><summary>Answer</summary>
-<p>Use it to count successes in a fixed number of trials, when each trial is independent and has the same success probability p.</p>
-<p><span class="tex" data-block="1">P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}</span></p>
-<p>The binomial coefficient counts the orders in which k successes can appear. The mean is np and the variance is np(1 - p).</p>
-<p><strong>Example:</strong> 10 users each click with probability 0.2. The chance of exactly 2 clicks is 45 × 0.2² × 0.8⁸ = 0.302. The chance of at least one click is 1 - 0.8¹⁰ = 0.893.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;What if you draw without replacement?&quot;</em> The trials are no longer independent, and the count is hypergeometric. If the population is much larger than the sample, the binomial is still a good approximation.</li>
-<li><em>&quot;What if you count trials until the first success?&quot;</em> That is geometric, with mean 1 / p.</li>
-</ul>
-</details>
-<p><a href="../../#stat-binomial">Mark done or take notes</a></p>
-</section>
-<section id="stat-poisson">
-<h2>When do you use a Poisson distribution?</h2>
-<details><summary>Answer</summary>
-<p>Use it to count events in a fixed window of time or space, when events are independent and happen at a constant average rate λ. Its mean and variance are both λ.</p>
-<p><span class="tex" data-block="1">P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}</span></p>
-<p><strong>Example:</strong> A site has 4 errors per hour on average. The chance of an hour with no errors is e⁻⁴ = 0.018. The chance of 8 or more is about 0.051, so an hour with 8 errors is unusual but not proof of a problem.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;How does it relate to the binomial?&quot;</em> It is the limit for many trials with a small p. For n = 1000 and p = 0.004, the binomial chance of zero events is 0.0182 and the Poisson gives 0.0183.</li>
-<li><em>&quot;How do you change the window?&quot;</em> Scale the rate. 4 per hour is 2 per half hour.</li>
-</ul>
-</details>
-<p><a href="../../#stat-poisson">Mark done or take notes</a></p>
-</section>
 <section id="stat-random-numbers">
 <h2>How does a computer make random numbers?</h2>
 <details><summary>Answer</summary>
@@ -307,6 +204,122 @@
 </ul>
 </details>
 <p><a href="../../#stat-random-numbers">Mark done or take notes</a></p>
+</section>
+<section id="stat-uncorrelated">
+<h2>Can two variables be uncorrelated but dependent?</h2>
+<details><summary>Answer</summary>
+<p>Yes. Correlation measures only how well a straight line fits. Two variables are independent if knowing one never changes the distribution of the other. Independence implies zero correlation when the variances are finite, but not the other way around. If the two variables are jointly normal, zero correlation does imply independence.</p>
+<p><strong>Example:</strong> X is -2, -1, 0, 1 or 2 with equal chance, and Y is X squared. The correlation is 0, because the left half falls as much as the right half rises. Yet X fixes Y completely.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you find such a link?&quot;</em> Plot the pair first. Mutual information and distance correlation also react to curved links.</li>
+<li><em>&quot;Is it enough that both variables are normal?&quot;</em> No. Take a normal X and flip its sign with a coin. Both are normal and uncorrelated, but always have the same size. The pair must be jointly normal.</li>
+</ul>
+</details>
+<p><a href="../../#stat-uncorrelated">Mark done or take notes</a></p>
+</section>
+<section id="stat-variance-of-sum">
+<h2>What is the variance of a sum or an average?</h2>
+<details><summary>Answer</summary>
+<p>Means always add. Variances add only if the variables are uncorrelated. Otherwise every pair adds twice its covariance:</p>
+<p><span class="tex" data-block="1">\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X, Y)</span></p>
+<p>This explains why averaging helps. The average of n uncorrelated values has a variance of <span class="tex" data-block="0">\sigma^2 / n</span>. If every pair has correlation ρ, the variance never falls below <span class="tex" data-block="0">\rho\sigma^2</span>, however many values you add.</p>
+<p><strong>Example:</strong> Four models each make errors with a standard deviation of 3. If the errors are uncorrelated, their average has a standard deviation of 1.5. With a correlation of 0.5 between each pair it is 2.37, and even endless models cannot get below 2.12.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Four models each have an error with a standard deviation of 3. What do you gain by averaging them?</p>
+<p><strong>Candidate:</strong> With uncorrelated errors, the variance falls from 9 to 9 / 4, so the standard deviation is 1.5.</p>
+<p><strong>Interviewer:</strong> They were trained on the same data.</p>
+<p><strong>Candidate:</strong> Then their errors are probably correlated. At a correlation of 0.5 the variance is 9 / 4 times (1 + 3 times 0.5), which is 5.6. The standard deviation is 2.37.</p>
+<p><strong>Interviewer:</strong> Would 100 such models solve it?</p>
+<p><strong>Candidate:</strong> No. The variance approaches 0.5 times 9, so the standard deviation stays above 2.12. I would rather add models that make different mistakes, for example with other features. Random forests do this by giving each split a random set of features.</p>
+<p><strong>Interviewer:</strong> What if two errors are negatively correlated?</p>
+<p><strong>Candidate:</strong> Then they cancel in part, and the average does better than in the uncorrelated case.</p>
+</details>
+<p><a href="../../#stat-variance-of-sum">Mark done or take notes</a></p>
+</section>
+<section id="stat-rule-of-three">
+<h2>No failures in 300 runs: how high can the failure rate be?</h2>
+<details><summary>Answer</summary>
+<p>Zero failures do not mean a rate of zero. With n clean independent runs, the 95% upper limit for the rate is about 3 / n. It comes from asking which rate p would give a clean series only 5% of the time: <span class="tex" data-block="0">(1 - p)^n = 0.05</span>. The usual interval, the estimate plus or minus two standard errors, fails here, because it has a width of zero.</p>
+<p><strong>Example:</strong> After 300 clean runs the limit is 3 / 300 = 1%. A system that fails once in 200 runs would still pass all 300 with a chance of 22%.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Our agent finished 300 test tasks without an unsafe action. Can we say it is safe?</p>
+<p><strong>Candidate:</strong> We can say, with 95% confidence, that the rate of unsafe actions is below 1%, for tasks like these. That is the rule of three: 3 divided by 300.</p>
+<p><strong>Interviewer:</strong> How many tasks for a limit of 0.1%?</p>
+<p><strong>Candidate:</strong> About 3,000 clean ones.</p>
+<p><strong>Interviewer:</strong> One of the 3,000 fails. What then?</p>
+<p><strong>Candidate:</strong> The rule no longer applies. An exact binomial interval still works, and I would look at that failure closely, because its cause may matter more than the rate.</p>
+<p><strong>Interviewer:</strong> Are you happy with the 3,000 as evidence?</p>
+<p><strong>Candidate:</strong> Only if they are independent and look like real use. If they are 30 tasks repeated 100 times, I learned about 30 tasks. And attackers choose rare inputs on purpose, so I would test those separately.</p>
+</details>
+<p><a href="../../#stat-rule-of-three">Mark done or take notes</a></p>
+</section>
+<section id="stat-overdispersion">
+<h2>What if counts vary more than a Poisson model allows?</h2>
+<details><summary>Answer</summary>
+<p>A Poisson model has one number for two jobs: its variance equals its mean. Real counts often vary more, because the rate changes over time or events come in bursts. This is overdispersion. If you ignore it, standard errors are too small, and alarms go off too often. Compare the variance with the mean first. Then add the cause to the model, use a negative binomial, or scale the standard errors.</p>
+<p><strong>Example:</strong> Ten hours bring 0, 1, 0, 2, 14, 0, 1, 12, 0 and 10 support calls. The mean is 4, but the variance is 31.8, almost 8 times as large. A Poisson model with a mean of 4 gives 12 or more calls a chance of about 1 in 1,100. It happened twice in ten hours.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How much too small are the standard errors?&quot;</em> By the root of the ratio. Here that is √7.9, so a factor of about 2.8.</li>
+<li><em>&quot;What if there are only too many zeros?&quot;</em> Some hours may be unable to have calls, such as when the line is closed. Remove those hours, or use a model with a separate part for zeros.</li>
+</ul>
+</details>
+<p><a href="../../#stat-overdispersion">Mark done or take notes</a></p>
+</section>
+<section id="stat-waiting-time">
+<h2>Why is the average wait for a bus longer than half the average gap?</h2>
+<details><summary>Answer</summary>
+<p>You are more likely to arrive in a long gap than in a short one, because it covers more time. So the gap you land in is longer than the average gap. This is the inspection paradox. The mean wait is <span class="tex" data-block="0">E[G^2] / (2E[G])</span> for a gap G. It equals half the mean gap only if all gaps are the same.</p>
+<p><strong>Example:</strong> Buses leave gaps of 2 and 18 minutes in turn. The average gap is 10 minutes. But 90% of the time falls into a long gap, where you wait 9 minutes on average. In total: 0.1 × 1 + 0.9 × 9 = 8.2 minutes, not 5.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What if the buses arrive completely at random?&quot;</em> With exponential gaps of mean 10, the mean wait is also 10 minutes, no matter how long ago the last bus left.</li>
+<li><em>&quot;Where else does this happen?&quot;</em> If you sample the jobs running right now, long jobs appear too often. If you ask students about their class size, large classes are counted more often.</li>
+</ul>
+</details>
+<p><a href="../../#stat-waiting-time">Mark done or take notes</a></p>
+</section>
+<section id="stat-tail-bounds">
+<h2>What can you say about a tail without knowing the distribution?</h2>
+<details><summary>Answer</summary>
+<p>Use a bound that holds for every distribution. It is safe but often loose.</p>
+<table>
+<thead>
+<tr>
+<th>Bound</th>
+<th>Needs</th>
+<th>Says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Markov</td>
+<td>values of 0 or more, the mean</td>
+<td>P(X ≥ a) ≤ mean / a</td>
+</tr>
+<tr>
+<td>Chebyshev</td>
+<td>mean and variance</td>
+<td>at most 1 / k² lies k or more standard deviations away</td>
+</tr>
+<tr>
+<td>Hoeffding</td>
+<td>independent values between 0 and 1</td>
+<td>P(the average is off by t or more) ≤ 2 exp(-2nt²)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Response times average 200 ms with a standard deviation of 100 ms. Markov allows up to 20% of requests at 1,000 ms or more. Chebyshev lowers that to 1 / 64, or 1.6%, because 1,000 ms is 8 standard deviations away.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How loose is Chebyshev?&quot;</em> At 3 standard deviations it allows 11%. A normal distribution has 0.27% there.</li>
+<li><em>&quot;How many labels do you need to know an accuracy within 2 points, with 95% confidence?&quot;</em> Hoeffding gives 4,612. The normal approximation gives 2,401 in the worst case, an accuracy of 50%.</li>
+</ul>
+</details>
+<p><a href="../../#stat-tail-bounds">Mark done or take notes</a></p>
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

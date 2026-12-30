@@ -20,7 +20,7 @@
 <header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
 <main>
 <h1>Descriptive statistics: statistics interview questions</h1>
-<ul class="toc"><li><a href="#stat-mean-vs-median">When is the median better than the mean?</a></li><li><a href="#stat-mode">What is the mode, and when is it useful?</a></li><li><a href="#stat-variance">What do variance and standard deviation measure, and why divide by n - 1?</a></li><li><a href="#stat-skewness">What is skewness, and why does it matter?</a></li><li><a href="#stat-histogram">What does a histogram show?</a></li><li><a href="#stat-descriptive-vs-inferential">How do descriptive and inferential statistics differ?</a></li><li><a href="#stat-sampling">Which sampling methods are common?</a></li><li><a href="#stat-covariance">What is covariance, and how is it related to correlation?</a></li></ul>
+<ul class="toc"><li><a href="#stat-mean-vs-median">When is the median better than the mean?</a></li><li><a href="#stat-mode">What is the mode, and when is it useful?</a></li><li><a href="#stat-covariance">What is covariance, and how is it related to correlation?</a></li><li><a href="#stat-standard-error">When do you report a standard deviation, and when a standard error?</a></li><li><a href="#stat-heavy-tails">How can a few users dominate an average?</a></li><li><a href="#stat-log-scale">When does a log scale help?</a></li><li><a href="#stat-simpson">How can a rate rise in every group but fall overall?</a></li><li><a href="#stat-selection-bias">How does selection bias change an answer?</a></li></ul>
 <section id="stat-mean-vs-median">
 <h2>When is the median better than the mean?</h2>
 <details><summary>Answer</summary>
@@ -52,128 +52,6 @@
 </details>
 <p><a href="../../#stat-mode">Mark done or take notes</a></p>
 </section>
-<section id="stat-variance">
-<h2>What do variance and standard deviation measure, and why divide by n - 1?</h2>
-<details><summary>Answer</summary>
-<p>Both describe spread. To get the variance, take each value's distance from the mean, square it and average the squares. The standard deviation is the square root of that, so it has the same unit as the data and is easier to picture.</p>
-<p>With a sample, the average uses n - 1 in place of n. The reason is that the true mean is unknown, so the sample mean stands in for it. The sample mean is the point that makes the sum of squared distances as small as it can be. Around the true mean the sum would be the same or larger. Dividing by n is therefore too low on average, and n - 1 (Bessel's correction) makes the variance estimate unbiased.</p>
-<p><span class="tex" data-block="1">s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2</span></p>
-<p><strong>Example:</strong> A machine should fill bags with 250 g. Four bags weigh 247, 250, 252 and 255 g, so the sample mean is 251. The squared distances are 16, 1, 1 and 16, with sum 34. The sample variance is 34 / 3 = 11.33 and the standard deviation is 3.37 g. With n it would be 34 / 4 = 8.5. Measured from the true mean of 250, the squares sum to 38, which is more than 34.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;Why square the distances instead of using absolute values?&quot;</em> The mean absolute deviation is a valid measure and is less sensitive to outliers. Squares are smoother to work with, and variances of independent variables add, which is why most of the theory uses them.</li>
-<li><em>&quot;Is the standard deviation with n - 1 unbiased too?&quot;</em> No. The square root brings back a small downward bias. It is usually ignored.</li>
-</ul>
-</details>
-<details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> Why report a standard deviation when you already have the variance?</p>
-<p><strong>Candidate:</strong> For the unit. If I weigh bags in grams, the variance is in square grams, which means nothing to the reader. The square root brings it back to grams.</p>
-<p><strong>Interviewer:</strong> Your code divides by n minus 1. Why not n?</p>
-<p><strong>Candidate:</strong> I measured from the sample mean, not from the true mean. The sample mean minimizes the sum of squared distances for this sample, so that sum can only be equal to or smaller than the one around the true mean. Dividing by n would come out too low on average, and n minus 1 corrects it.</p>
-<p><strong>Interviewer:</strong> So every value is closer to the sample mean than to the true mean?</p>
-<p><strong>Candidate:</strong> No, that holds only for the sum of squares. With bags of 247, 250, 252 and 255 g and a true mean of 250, the second bag sits exactly on the true mean but 1 g from the sample mean.</p>
-<p><strong>Interviewer:</strong> What are the &quot;degrees of freedom&quot; here?</p>
-<p><strong>Candidate:</strong> The number of deviations that can vary freely. Deviations from the sample mean always add up to zero, so with four bags, three deviations determine the fourth. That leaves three.</p>
-<p><strong>Interviewer:</strong> When can you ignore the difference?</p>
-<p><strong>Candidate:</strong> With large samples. At 200 values the two versions differ by half a percent. And if the data is the full population, n is the right divisor.</p>
-</details>
-<p><a href="../../#stat-variance">Mark done or take notes</a></p>
-</section>
-<section id="stat-skewness">
-<h2>What is skewness, and why does it matter?</h2>
-<details><summary>Answer</summary>
-<p>Skewness measures how lopsided a distribution is. Positive (right) skew means a long tail of large values, and the mean usually sits above the median. Negative (left) skew means a long tail of small values, and the mean usually sits below the median. A symmetric distribution has skewness 0.</p>
-<p>It matters because the mean and standard deviation describe skewed data poorly, the normal approximation needs larger samples, and extreme values can dominate a least squares fit.</p>
-<p><strong>Example:</strong> <code>[1, 2, 2, 3, 3, 4, 20]</code> has mean 5, median 3 and skewness of about 1.95. One large value creates the right tail.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;How do you handle a right-skewed variable?&quot;</em> Report the median and percentiles, or take the log if all values are positive. Tree models do not need the change, because they only use the order of values.</li>
-<li><em>&quot;Does linear regression need unskewed inputs?&quot;</em> No. The usual assumption is about the residuals, not the inputs or the raw target. A log can still help if it makes the relationship straighter.</li>
-<li><em>&quot;Does zero skewness mean normal?&quot;</em> No. A uniform distribution also has zero skewness.</li>
-</ul>
-</details>
-<p><a href="../../#stat-skewness">Mark done or take notes</a></p>
-</section>
-<section id="stat-histogram">
-<h2>What does a histogram show?</h2>
-<details><summary>Answer</summary>
-<p>A histogram splits a numeric variable into bins and draws a bar for the count in each bin. It shows the center, spread, skew, gaps, outliers and number of peaks at a glance. It differs from a bar chart, which compares separate categories.</p>
-<p><strong>Example:</strong> Page load times often show a tall peak near the typical time and a long right tail. A second small peak may point to a separate group, such as users on slow connections.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;How does the bin width change the picture?&quot;</em> Bins that are too wide hide peaks. Bins that are too narrow show noise. Try several widths.</li>
-<li><em>&quot;What else can you use?&quot;</em> A box plot to compare many groups, a density plot for a smooth curve, or an empirical cumulative plot, which needs no bins.</li>
-</ul>
-</details>
-<p><a href="../../#stat-histogram">Mark done or take notes</a></p>
-</section>
-<section id="stat-descriptive-vs-inferential">
-<h2>How do descriptive and inferential statistics differ?</h2>
-<details><summary>Answer</summary>
-<p>Descriptive statistics summarize the data you have: means, medians, spreads, charts. Inferential statistics use a sample to say something about a larger population, with a measure of uncertainty: confidence intervals, hypothesis tests, regression estimates.</p>
-<p><strong>Example:</strong> &quot;The 500 surveyed users rated the app 4.1 on average&quot; is descriptive. &quot;The average rating among all users is between 4.0 and 4.2, with 95% confidence&quot; is inferential.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;What does inference need that description does not?&quot;</em> An assumption about how the sample was drawn. If only happy users answered, no formula fixes the estimate.</li>
-<li><em>&quot;If you have data on every user, do you still need inference?&quot;</em> Not to describe those users. You do if you want to speak about future users or about a cause.</li>
-</ul>
-</details>
-<p><a href="../../#stat-descriptive-vs-inferential">Mark done or take notes</a></p>
-</section>
-<section id="stat-sampling">
-<h2>Which sampling methods are common?</h2>
-<details><summary>Answer</summary>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>How it works</th>
-<th>Good for</th>
-<th>Risk</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Simple random</td>
-<td>Every unit has the same chance</td>
-<td>A clean list of the population</td>
-<td>Small groups may be missed</td>
-</tr>
-<tr>
-<td>Stratified</td>
-<td>Split into groups, sample inside each</td>
-<td>Making sure each group is covered</td>
-<td>Needs the group labels in advance</td>
-</tr>
-<tr>
-<td>Cluster</td>
-<td>Pick whole groups at random</td>
-<td>Cutting cost, such as visiting 20 schools</td>
-<td>Units in a cluster are alike, so precision drops</td>
-</tr>
-<tr>
-<td>Systematic</td>
-<td>Take every k-th unit after a random start</td>
-<td>Streams and lists</td>
-<td>Fails if the list has a cycle of length k</td>
-</tr>
-<tr>
-<td>Convenience</td>
-<td>Take whoever is easy to reach</td>
-<td>Quick pilots</td>
-<td>Biased, not valid for inference</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example:</strong> 2% of users are on a rare platform. A simple random sample of 500 users contains about 10 of them. A stratified sample can take 100 from that group on purpose, then weight the groups back to their true shares.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;Does a bigger sample fix bias?&quot;</em> No. It shrinks random error only. A large biased sample gives a precise wrong answer.</li>
-<li><em>&quot;What is selection bias?&quot;</em> The way units enter the sample is related to the thing you measure. Surveying only current customers about why people leave is one case.</li>
-</ul>
-</details>
-<p><a href="../../#stat-sampling">Mark done or take notes</a></p>
-</section>
 <section id="stat-covariance">
 <h2>What is covariance, and how is it related to correlation?</h2>
 <details><summary>Answer</summary>
@@ -182,11 +60,117 @@
 <p><strong>Example:</strong> Hours studied <code>[1, 2, 3, 4, 5]</code> and scores <code>[52, 58, 61, 70, 74]</code> have a sample covariance of 14. Measure the time in minutes and the covariance becomes 840. The correlation is 0.99 both times.</p>
 <p><strong>Follow-ups:</strong></p>
 <ul>
-<li><em>&quot;Does zero covariance mean independent?&quot;</em> No. It only rules out a linear trend. If x is symmetric around 0 and y = x², the covariance is 0 but y is fully determined by x.</li>
+<li><em>&quot;Does zero covariance mean independent?&quot;</em> No. It only rules out a linear trend. See <a href="../../statistics/probability-and-distributions/#stat-uncorrelated">uncorrelated but dependent</a>.</li>
 <li><em>&quot;Where is the covariance matrix used?&quot;</em> PCA takes its eigenvectors as the main directions of spread, and the multivariate normal uses it as its shape.</li>
 </ul>
 </details>
 <p><a href="../../#stat-covariance">Mark done or take notes</a></p>
+</section>
+<section id="stat-standard-error">
+<h2>When do you report a standard deviation, and when a standard error?</h2>
+<details><summary>Answer</summary>
+<p>The standard deviation says how much single values differ from each other. The standard error says how much an estimate, such as the mean, would differ from sample to sample. Report the first to describe the data and the second to show how well you know the mean. More data shrinks the standard error, but not the standard deviation. For independent values, the standard error of the mean is <span class="tex" data-block="0">s / \sqrt{n}</span>.</p>
+<p><strong>Example:</strong> 36 deliveries take 40 minutes on average, with a standard deviation of 12. The standard error is 12 / 6 = 2 minutes. One delivery can easily take 55 minutes, but the true mean is probably between about 36 and 44. To halve the standard error, you need 144 deliveries.</p>
+<p>The sample variance divides the squared gaps by n - 1, not n. The gaps are measured from the sample's own mean, which sits closer to the sample than the true mean does, so dividing by n gives a value that is too small on average.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A chart shows a mean of 40 minutes with a bar of plus or minus 2. What does the bar tell me?</p>
+<p><strong>Candidate:</strong> Nothing until the chart says what it is. If 2 is a standard deviation, almost all deliveries take 36 to 44 minutes. If it is a standard error, single deliveries may vary far more.</p>
+<p><strong>Interviewer:</strong> It is a standard error from 36 deliveries.</p>
+<p><strong>Candidate:</strong> Then the standard deviation is 2 times the root of 36, so 12 minutes. A customer should expect a wide range.</p>
+<p><strong>Interviewer:</strong> Which of the two do I promise customers?</p>
+<p><strong>Candidate:</strong> Neither. They care about a single delivery, so I would use a high percentile, such as &quot;95% arrive within this time&quot;.</p>
+<p><strong>Interviewer:</strong> All 36 deliveries came from the same two drivers. Does that change anything?</p>
+<p><strong>Candidate:</strong> Yes. Deliveries by one driver are alike, so there is less information than 36 independent values would give. The real standard error is larger than 2.</p>
+</details>
+<p><a href="../../#stat-standard-error">Mark done or take notes</a></p>
+</section>
+<section id="stat-heavy-tails">
+<h2>How can a few users dominate an average?</h2>
+<details><summary>Answer</summary>
+<p>In a heavy-tailed distribution, rare values are so large that they decide the mean. Spending, session length and file size often look like this. The mean then jumps between samples, and a test on it has little power. First ask what the decision needs. If it needs the total, keep the mean and show how much the top users add. If it needs the usual user, use a median or another percentile. Capping values at a fixed limit makes the mean more stable, but it answers a slightly different question, so set the limit before you see the result.</p>
+<p><strong>Example:</strong> 98 customers spend 10 euros, one spends 1,000 and one 3,000. The mean is 49.80 and the median 10. The two large customers bring in 80% of the money. Without the largest one, the mean falls to 20.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How do you spot a heavy tail?&quot;</em> Sort the values and see what share of the total the top 1% holds. A plot on a log scale also shows it.</li>
+<li><em>&quot;Does more data fix it?&quot;</em> Slowly. If the true mean is finite, the sample mean settles in the end, but it takes far more data than for a bell-shaped variable.</li>
+</ul>
+</details>
+<p><a href="../../#stat-heavy-tails">Mark done or take notes</a></p>
+</section>
+<section id="stat-log-scale">
+<h2>When does a log scale help?</h2>
+<details><summary>Answer</summary>
+<p>Use logs when differences are better described as ratios: doubling matters the same at 10 and at 1,000. Logs pull in a long right tail and turn multiplied effects into added ones. The mean of the logs, transformed back, is the geometric mean, not the ordinary mean. Logs need values above zero.</p>
+<p><strong>Example:</strong> The values 10, 20, 40, 80 and 160 double each time. Their mean is 62, and their geometric mean is 40, the middle step. On a log scale the five points are evenly spaced.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What if some values are zero?&quot;</em> Adding 1 before the log is common, but the result then depends on the unit. Modeling &quot;zero or not&quot; and &quot;how much if not zero&quot; separately is clearer.</li>
+<li><em>&quot;The outcome is a log and a coefficient is 0.05. What does it say?&quot;</em> One more unit of the feature multiplies the outcome by exp(0.05), so it rises by about 5%.</li>
+</ul>
+</details>
+<p><a href="../../#stat-log-scale">Mark done or take notes</a></p>
+</section>
+<section id="stat-simpson">
+<h2>How can a rate rise in every group but fall overall?</h2>
+<details><summary>Answer</summary>
+<p>The overall rate is a weighted average of the group rates. If the weights move toward a group with a low rate, the total can fall while each group improves. This is Simpson's paradox. Which number to trust depends on the question. To judge the product, compare inside the groups or hold the mix fixed. To forecast total sales, use the overall rate.</p>
+<p><strong>Example:</strong> Visitors come from search or from ads.</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Search</th>
+<th>Ads</th>
+<th>Overall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May</td>
+<td>5% of 800</td>
+<td>1% of 200</td>
+<td>4.2%</td>
+</tr>
+<tr>
+<td>June</td>
+<td>6% of 400</td>
+<td>1.5% of 1,600</td>
+<td>2.4%</td>
+</tr>
+</tbody>
+</table>
+<p>Both sources convert better in June. The overall rate falls because ads grew from 20% to 80% of the visits.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Conversion fell from 4.2% to 2.4% in a month. The design team says the new page is better. Who is right?</p>
+<p><strong>Candidate:</strong> Both may be. I would first split the visits by source, because the mix may have changed.</p>
+<p><strong>Interviewer:</strong> Search went from 5% to 6%, ads from 1% to 1.5%.</p>
+<p><strong>Candidate:</strong> Then each source improved, and the total fell because more visits now come from ads, which convert less. I would show the June rates with the May mix: 0.8 times 6% plus 0.2 times 1.5% is 5.1%, up from 4.2%.</p>
+<p><strong>Interviewer:</strong> So the new page caused the gain?</p>
+<p><strong>Candidate:</strong> The split does not prove that. The ads may target other people now, or June may differ from May. A randomized test of the two pages would tell.</p>
+<p><strong>Interviewer:</strong> Should I always split by group?</p>
+<p><strong>Candidate:</strong> No. If the page itself changes who ends up in a group, splitting hides part of its effect. I split by things that were fixed before the change.</p>
+</details>
+<p><a href="../../#stat-simpson">Mark done or take notes</a></p>
+</section>
+<section id="stat-selection-bias">
+<h2>How does selection bias change an answer?</h2>
+<details><summary>Answer</summary>
+<p>Selection bias appears when the chance of being in your data depends on the thing you measure. More data does not help: a larger biased sample is wrong with more confidence. Ask how a row got into the table, and who could never get in. Common cases are surveys that only some people answer, studies of customers who stayed, and labels that exist only for approved cases.</p>
+<p><strong>Example:</strong> 40% of 100,000 users are happy. 10% of the happy users and 30% of the unhappy ones answer a survey. Of the 22,000 answers, only 18% are happy.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> We have 22,000 survey answers and only 18% are happy. That is a large sample. Should we worry?</p>
+<p><strong>Candidate:</strong> I would first ask how many people got the survey. If 100,000 did, 78% did not answer, and unhappy people may be more eager to reply.</p>
+<p><strong>Interviewer:</strong> How would you check that?</p>
+<p><strong>Candidate:</strong> I compare people who answered with those who did not on things we know for both, such as usage and refunds. I would also pick a small random group and follow up until most of them answer.</p>
+<p><strong>Interviewer:</strong> Can't we just reweight?</p>
+<p><strong>Candidate:</strong> Weights fix differences we can see, such as age or plan. They do not fix it if, among similar users, the unhappy ones still reply more.</p>
+<p><strong>Interviewer:</strong> What is the use of the 22,000 answers then?</p>
+<p><strong>Candidate:</strong> They are good for finding which problems exist. They are poor for saying how common a problem is.</p>
+</details>
+<p><a href="../../#stat-selection-bias">Mark done or take notes</a></p>
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

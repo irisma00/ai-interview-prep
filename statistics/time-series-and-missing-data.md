@@ -1,95 +1,73 @@
 # Time series and missing data
 
-## How can you tell that a time series is seasonal?
-<!-- id: stat-seasonality | related: stat-smoothing-vs-arima -->
+## Why is an interval from daily data often too narrow?
+<!-- id: stat-autocorrelation | related: stat-clustered-data, stat-standard-error, stat-forecast-baseline, dc-moving-average -->
 
-Seasonality is a pattern that repeats with a fixed period, such as every 7 days or every 12 months. Check it in this order:
+Neighboring days are alike: a high day often follows a high day. The usual standard error assumes independent values, so it counts the same information several times. If the correlation between neighbors is φ and fades in steps of φ, φ², φ³, the variance of the mean is larger by a factor of about $(1 + \varphi) / (1 - \varphi)$.
 
-1. Plot the series. Then overlay the cycles, for example one line per week.
-2. Plot the autocorrelation function (ACF). Seasonality of period m gives peaks at lags m, 2m, 3m.
-3. Decompose the series into trend, seasonal part and remainder, for example with STL, and see how large the seasonal part is.
-4. If the period is unknown, look for peaks in a periodogram.
-
-**Example:** Daily visits drop every weekend. The ACF shows peaks at lags 7, 14 and 21, so the period is 7 days.
+**Example:** With φ = 0.6, the factor is 1.6 / 0.4 = 4. So 100 days are worth about 25 independent ones, and the interval should be twice as wide.
 
 **Follow-ups:**
 
-- *"Why remove the trend first?"* A strong trend makes the autocorrelation high at every lag and hides the seasonal peaks. Differencing or detrending fixes that.
-- *"Is a cycle the same as a season?"* No. A season has a fixed, known length. A business cycle rises and falls without a fixed length.
-- *"What does multiplicative mean?"* The seasonal swing grows with the level of the series. Taking the log turns it into an additive one.
+- *"How do you see it?"* Plot the correlation of the series with itself, shifted by 1, 2, 3 and more days. A peak at 7 shows a weekly pattern.
+- *"What do you do about it?"* Remove trend and weekly pattern first. Then use a block bootstrap, which resamples runs of days, or Newey-West standard errors.
+- *"Does it matter for model evaluation?"* Yes. The errors of neighboring days are alike too, so an interval for the test error needs the same care.
 
-## How do exponential smoothing and ARIMA differ?
-<!-- id: stat-smoothing-vs-arima | related: stat-seasonality, stat-linear-regression, ml-lstm -->
+## Which baseline must a forecast beat?
+<!-- id: stat-forecast-baseline | related: stat-autocorrelation, stat-r-squared, dc-exponential-average, ml-lstm -->
 
-Exponential smoothing forecasts from a weighted average of past values, where recent values count more and the weights fall by a constant factor. Extended versions add a trend and a season (Holt-Winters). ARIMA models the autocorrelation: it differences the series until it is stationary, then predicts from past values (AR) and past errors (MA).
+At least the simplest rule that fits the pattern of the data. Without a trend or season, repeat the last value. With a weekly pattern, repeat the value from a week ago. Then try exponential smoothing, which weights recent values more, and ARIMA, which models how a value depends on past values and past errors. A complex model is worth its cost only if it beats these on later data.
 
-| | Exponential smoothing | ARIMA |
+**Example:** Last week's sales on three days were 120, 130 and 125. This week they are 126, 128 and 131. Repeating last week gives errors of 6, 2 and 6, so a mean absolute error of 4.7. A neural network with an error of 4.6 is hardly worth it.
+
+**Mock interview:**
+
+**Interviewer:** My model predicts daily sales with an error of 4.6. Good?
+
+**Candidate:** I need something to compare it with. What do you get if you repeat the same day of last week?
+
+**Interviewer:** 4.7.
+
+**Candidate:** Then the model adds almost nothing. I would check if it uses more than the weekly pattern, for example holidays, prices or weather.
+
+**Interviewer:** How should I test it?
+
+**Candidate:** Move through time. Train up to a day, forecast the next week, move the day forward, and repeat. A random split would let the model see the future.
+
+**Interviewer:** The errors are small on average, but we still run out of stock.
+
+**Candidate:** The average treats a forecast that is too high and one that is too low the same way. If running out costs more, I would forecast a high quantile, such as the 90th percentile of demand.
+
+## What goes wrong when you fill gaps with the mean?
+<!-- id: stat-mean-filling | related: stat-selection-bias, stat-uncorrelated, stat-standard-error, ml-data-leakage, dc-fill-missing -->
+
+Every filled row gets the same value, so the column looks less spread out than it is. Its correlation with other columns shrinks. The standard error also comes out too small, because the filled rows count as real data. This happens even if the gaps are pure chance. If the gaps are linked to the values, the mean itself is wrong too: for example, high earners skip the income question.
+
+**Example:** A simulation with two columns that correlate at 0.80. 40% of the first column is removed at random and then filled in three ways:
+
+| Filled with | Standard deviation | Correlation |
 | --- | --- | --- |
-| Describes | Level, trend, season | Autocorrelation |
-| Stationary data | Not needed | Needed after differencing |
-| Setup | Few choices | Orders p, d, q, plus seasonal ones |
-| Outside inputs | Not in the basic form | Yes, as ARIMAX |
+| Nothing removed | 1.00 | 0.80 |
+| The mean | 0.77 | 0.62 |
+| A prediction from the other column | 0.93 | 0.86 |
+| That prediction plus random noise | 1.00 | 0.80 |
 
-Neither wins everywhere. Compare them on held-out recent data.
+The mean hides part of the link. A bare prediction makes the link look too strong, because the filled points lie exactly on the line. Noise fixes both numbers, but a single filled copy still makes the standard error too small.
 
-**Example:** With smoothing weight 0.5 and values 10, 12, 14, the level starts at 10, moves to 0.5 × 12 + 0.5 × 10 = 11, then to 0.5 × 14 + 0.5 × 11 = 12.5. The next forecast is 12.5. It lags behind the rising data, which is why a trend term exists.
+**Mock interview:**
 
-**Follow-ups:**
+**Interviewer:** A colleague filled 40% of a column with its mean and now reports a correlation of 0.62. Do you trust it?
 
-- *"What does stationary mean?"* The mean, the variance and the autocorrelation do not change over time. The augmented Dickey-Fuller test checks for one common way to break that, a unit root.
-- *"How do you validate a forecast?"* Train on the past and test on the period after it, then roll the cut-off forward. Shuffled cross-validation leaks the future.
-- *"What baseline do you use?"* The last value, or the value one season ago. Many models fail to beat it.
+**Candidate:** No, it is probably too low. The filled rows carry no information about the link, but they count as rows. If the gaps are random, I would first compute it on the complete rows.
 
-## Which types of missing data are there?
-<!-- id: stat-missingness | related: stat-drop-missing, stat-imputation, stat-sampling -->
+**Interviewer:** Why fill at all, then?
 
-The type depends on why the value is missing.
+**Candidate:** With gaps in many columns, few rows are complete. And if the gaps depend on another column, the complete rows are not a fair sample.
 
-| Type | Meaning | Example |
-| --- | --- | --- |
-| MCAR, missing completely at random | The reason is unrelated to any data | A sensor battery dies at random |
-| MAR, missing at random | The reason depends only on data you have | Younger users skip the income question, and you know their age |
-| MNAR, missing not at random | The reason depends on the missing value itself | People with high incomes skip the income question |
+**Interviewer:** What would you do for a report with intervals?
 
-It matters because dropping rows is unbiased in general only under MCAR. Good imputation handles MAR. MNAR needs a model of why values are missing, or new data.
+**Candidate:** Predict each gap from the other columns, add random noise, and do this several times. The spread between the copies shows how much the gaps add to the uncertainty.
 
-**Example:** If high earners skip the question, the average of the answers is too low, and filling gaps with that average keeps it too low.
+**Interviewer:** And for a classifier?
 
-**Follow-ups:**
-
-- *"How do you tell which type you have?"* Compare rows with and without the missing value. If other columns differ, it is not MCAR. Data alone cannot separate MAR from MNAR, so ask how the data was collected.
-- *"Can the gap itself be useful?"* Yes. An indicator column for "was missing" often helps a predictive model, for example when no lab test was ordered because the patient seemed healthy.
-
-## When is it fine to drop rows or columns with missing values?
-<!-- id: stat-drop-missing | related: stat-missingness, stat-imputation -->
-
-Drop rows when few are affected and the values are missing completely at random. Then you lose some precision but add no bias. Drop a column when most of it is empty and it carries little signal. Drop rows whose target is missing in supervised learning, since they cannot be scored.
-
-Do not drop when missing rows form a pattern, when a lot of data would go, or when the model must handle gaps in production anyway.
-
-**Example:** 20 columns each miss 5% of values, independently. Dropping every row with a gap keeps only 0.95²⁰ = 36% of the rows.
-
-**Follow-ups:**
-
-- *"Is there a safe percentage?"* No fixed one. 5% is often quoted, but 2% missing in the group you care about can be worse than 20% at random.
-- *"What do you check after dropping?"* Compare the kept and dropped rows on the other columns. A clear difference means the result no longer describes the original population.
-
-## Which imputation methods are there, and what are the trade-offs?
-<!-- id: stat-imputation | related: stat-missingness, stat-drop-missing, ml-cross-validation -->
-
-| Method | Advantage | Weakness |
-| --- | --- | --- |
-| Mean, median or mode | Fast and simple | Shrinks variance, weakens correlations |
-| Constant plus an indicator column | Keeps the fact that it was missing | The constant can mislead linear models |
-| Forward fill | Natural for slowly changing series | Wrong after sudden changes |
-| K nearest neighbors | Uses similar rows | Slow on large data, needs scaling |
-| Regression or another model | Uses relations between columns | Values look too certain |
-| Multiple imputation | Carries the uncertainty into the result | More work, several datasets to combine |
-
-**Example:** `[10, 20, 30, 40, 50]` has a sample standard deviation of 15.8. Add three missing values filled with the mean, 30, and it drops to 12.0. The data looks less spread out than it is.
-
-**Follow-ups:**
-
-- *"When do you fit the imputer?"* On the training data only, inside each cross-validation fold. Using test rows leaks information.
-- *"Why median over mean?"* It is safer for skewed columns and columns with outliers.
-- *"Do all models need imputation?"* No. Gradient boosting libraries such as XGBoost and LightGBM handle missing values directly.
+**Candidate:** There I care about the score on new data. The mean plus a column that says "was missing" may be good enough, and the second column can be a useful signal. I compute the mean on the training rows only.

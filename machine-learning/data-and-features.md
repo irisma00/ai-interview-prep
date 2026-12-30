@@ -38,7 +38,7 @@ Units are arbitrary: the same length is 2 in meters and 2,000 in millimeters. Ma
 **Candidate:** Usually I leave them. They already have a small range, and they are easier to read.
 
 ## When do you use label encoding, and when one-hot encoding?
-<!-- id: ml-categorical-encoding | related: ml-feature-scaling, ml-data-leakage, stat-multicollinearity -->
+<!-- id: ml-categorical-encoding | related: ml-feature-scaling, ml-data-leakage, stat-correlated-features -->
 
 Label encoding gives each category an integer. One-hot encoding gives each category its own 0 or 1 column. Use integers when the order is real, such as small, medium, large. Use one-hot when there is no order and the number of categories is modest, because integers would tell a linear model that category 3 is "more" than category 1.
 

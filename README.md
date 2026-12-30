@@ -59,7 +59,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 ## Questions
 
 <!-- index:start -->
-355 questions, 289 with an answer, 162 with a mock interview. Questions marked ○ are blank: they have no answer yet.
+362 questions, 296 with an answer, 171 with a mock interview. Questions marked ○ are blank: they have no answer yet.
 
 ### Coding
 
@@ -340,7 +340,7 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 <details><summary>Model evaluation (8)</summary>
 
 - [What are the training, validation and test sets for?](machine-learning/evaluation.md#what-are-the-training-validation-and-test-sets-for)
-- [How does k-fold cross-validation work?](machine-learning/evaluation.md#how-does-k-fold-cross-validation-work)
+- [How many folds should cross-validation use?](machine-learning/evaluation.md#how-many-folds-should-cross-validation-use)
 - [What is stratified cross-validation, and when should you use it?](machine-learning/evaluation.md#what-is-stratified-cross-validation-and-when-should-you-use-it)
 - [What is wrong with a new random split for each model?](machine-learning/evaluation.md#what-is-wrong-with-a-new-random-split-for-each-model)
 - [What are precision, recall and F1, and when is accuracy misleading?](machine-learning/evaluation.md#what-are-precision-recall-and-f1-and-when-is-accuracy-misleading)
@@ -419,17 +419,11 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 
 <details><summary>Bayesian and causal reasoning (5)</summary>
 
-- [How do Bayesian and frequentist statistics differ?](statistics/bayesian-and-causal.md#how-do-bayesian-and-frequentist-statistics-differ)
-- [What is Markov chain Monte Carlo?](statistics/bayesian-and-causal.md#what-is-markov-chain-monte-carlo)
 - [Why is correlation not causation?](statistics/bayesian-and-causal.md#why-is-correlation-not-causation)
-- [What is causal inference?](statistics/bayesian-and-causal.md#what-is-causal-inference)
-- [What is structural equation modeling?](statistics/bayesian-and-causal.md#what-is-structural-equation-modeling)
-
-</details>
-
-<details><summary>Communicating results (1)</summary>
-
-- [How do you explain a statistical result to non-technical people?](statistics/communication.md#how-do-you-explain-a-statistical-result-to-non-technical-people)
+- [How much does a prior change the answer?](statistics/bayesian-and-causal.md#how-much-does-a-prior-change-the-answer)
+- [Which variables should you not control for?](statistics/bayesian-and-causal.md#which-variables-should-you-not-control-for)
+- [When can you trust a difference in differences?](statistics/bayesian-and-causal.md#when-can-you-trust-a-difference-in-differences)
+- [A reward starts at 100 points. How do you measure its effect?](statistics/bayesian-and-causal.md#a-reward-starts-at-100-points-how-do-you-measure-its-effect)
 
 </details>
 
@@ -437,60 +431,73 @@ Open the repo in Claude Code or Codex. [AGENTS.md](AGENTS.md) tells them how it 
 
 - [When is the median better than the mean?](statistics/descriptive.md#when-is-the-median-better-than-the-mean)
 - [What is the mode, and when is it useful?](statistics/descriptive.md#what-is-the-mode-and-when-is-it-useful)
-- [What do variance and standard deviation measure, and why divide by n - 1?](statistics/descriptive.md#what-do-variance-and-standard-deviation-measure-and-why-divide-by-n---1)
-- [What is skewness, and why does it matter?](statistics/descriptive.md#what-is-skewness-and-why-does-it-matter)
-- [What does a histogram show?](statistics/descriptive.md#what-does-a-histogram-show)
-- [How do descriptive and inferential statistics differ?](statistics/descriptive.md#how-do-descriptive-and-inferential-statistics-differ)
-- [Which sampling methods are common?](statistics/descriptive.md#which-sampling-methods-are-common)
 - [What is covariance, and how is it related to correlation?](statistics/descriptive.md#what-is-covariance-and-how-is-it-related-to-correlation)
+- [When do you report a standard deviation, and when a standard error?](statistics/descriptive.md#when-do-you-report-a-standard-deviation-and-when-a-standard-error)
+- [How can a few users dominate an average?](statistics/descriptive.md#how-can-a-few-users-dominate-an-average)
+- [When does a log scale help?](statistics/descriptive.md#when-does-a-log-scale-help)
+- [How can a rate rise in every group but fall overall?](statistics/descriptive.md#how-can-a-rate-rise-in-every-group-but-fall-overall)
+- [How does selection bias change an answer?](statistics/descriptive.md#how-does-selection-bias-change-an-answer)
 
 </details>
 
-<details><summary>Inference and hypothesis tests (8)</summary>
+<details><summary>Experiments (6)</summary>
 
-- [What does the central limit theorem say?](statistics/inference-and-tests.md#what-does-the-central-limit-theorem-say)
-- [What is a confidence interval, and how do you read it?](statistics/inference-and-tests.md#what-is-a-confidence-interval-and-how-do-you-read-it)
+- [How many users does an A/B test need?](statistics/experiments.md#how-many-users-does-an-ab-test-need)
+- [Why not stop a test as soon as it is significant?](statistics/experiments.md#why-not-stop-a-test-as-soon-as-it-is-significant)
+- [An A/B test has 50,600 users in one group and 49,400 in the other. Is that a problem?](statistics/experiments.md#an-ab-test-has-50600-users-in-one-group-and-49400-in-the-other-is-that-a-problem)
+- [One user makes many requests. How do you compute the error?](statistics/experiments.md#one-user-makes-many-requests-how-do-you-compute-the-error)
+- [How do you make a test more sensitive without more users?](statistics/experiments.md#how-do-you-make-a-test-more-sensitive-without-more-users)
+- [What if treated users affect the control group?](statistics/experiments.md#what-if-treated-users-affect-the-control-group)
+
+</details>
+
+<details><summary>Inference and hypothesis tests (9)</summary>
+
 - [What is the bootstrap, and when do you use it?](statistics/inference-and-tests.md#what-is-the-bootstrap-and-when-do-you-use-it)
-- [What is a p-value?](statistics/inference-and-tests.md#what-is-a-p-value)
-- [What are type I and type II errors, and what is power?](statistics/inference-and-tests.md#what-are-type-i-and-type-ii-errors-and-what-is-power)
 - [How does a t-test work, and which version do you pick?](statistics/inference-and-tests.md#how-does-a-t-test-work-and-which-version-do-you-pick)
-- [When do you pick a non-parametric test over a parametric one?](statistics/inference-and-tests.md#when-do-you-pick-a-non-parametric-test-over-a-parametric-one)
-- [How do you design an A/B test?](statistics/inference-and-tests.md#how-do-you-design-an-ab-test)
+- [How large must a sample be before you can use a normal interval?](statistics/inference-and-tests.md#how-large-must-a-sample-be-before-you-can-use-a-normal-interval)
+- [Two confidence intervals overlap. Are the values the same?](statistics/inference-and-tests.md#two-confidence-intervals-overlap-are-the-values-the-same)
+- [The p-value is 0.03. What may you conclude?](statistics/inference-and-tests.md#the-p-value-is-003-what-may-you-conclude)
+- [You test 20 metrics and one is significant. What now?](statistics/inference-and-tests.md#you-test-20-metrics-and-one-is-significant-what-now)
+- [When is a significant result not important?](statistics/inference-and-tests.md#when-is-a-significant-result-not-important)
+- [How does maximum likelihood estimate a parameter?](statistics/inference-and-tests.md#how-does-maximum-likelihood-estimate-a-parameter)
+- [The test is unclear, and the team wants a yes or no. What do you say?](statistics/inference-and-tests.md#the-test-is-unclear-and-the-team-wants-a-yes-or-no-what-do-you-say)
 
 </details>
 
-<details><summary>Probability and distributions (10)</summary>
+<details><summary>Probability and distributions (11)</summary>
 
 - [How do you compute the probability of combined events?](statistics/probability-and-distributions.md#how-do-you-compute-the-probability-of-combined-events)
-- [How do joint, marginal and conditional probabilities relate to each other?](statistics/probability-and-distributions.md#how-do-joint-marginal-and-conditional-probabilities-relate-to-each-other)
 - [How do you use Bayes' theorem?](statistics/probability-and-distributions.md#how-do-you-use-bayes-theorem)
 - [How do you compute an expected value?](statistics/probability-and-distributions.md#how-do-you-compute-an-expected-value)
-- [What is a probability distribution?](statistics/probability-and-distributions.md#what-is-a-probability-distribution)
 - [Which distributions come up most, and what does each one model?](statistics/probability-and-distributions.md#which-distributions-come-up-most-and-what-does-each-one-model)
-- [What is special about the normal distribution?](statistics/probability-and-distributions.md#what-is-special-about-the-normal-distribution)
-- [When do you use a binomial distribution?](statistics/probability-and-distributions.md#when-do-you-use-a-binomial-distribution)
-- [When do you use a Poisson distribution?](statistics/probability-and-distributions.md#when-do-you-use-a-poisson-distribution)
 - [How does a computer make random numbers?](statistics/probability-and-distributions.md#how-does-a-computer-make-random-numbers)
+- [Can two variables be uncorrelated but dependent?](statistics/probability-and-distributions.md#can-two-variables-be-uncorrelated-but-dependent)
+- [What is the variance of a sum or an average?](statistics/probability-and-distributions.md#what-is-the-variance-of-a-sum-or-an-average)
+- [No failures in 300 runs: how high can the failure rate be?](statistics/probability-and-distributions.md#no-failures-in-300-runs-how-high-can-the-failure-rate-be)
+- [What if counts vary more than a Poisson model allows?](statistics/probability-and-distributions.md#what-if-counts-vary-more-than-a-poisson-model-allows)
+- [Why is the average wait for a bus longer than half the average gap?](statistics/probability-and-distributions.md#why-is-the-average-wait-for-a-bus-longer-than-half-the-average-gap)
+- [What can you say about a tail without knowing the distribution?](statistics/probability-and-distributions.md#what-can-you-say-about-a-tail-without-knowing-the-distribution)
 
 </details>
 
-<details><summary>Regression (5)</summary>
+<details><summary>Regression (7)</summary>
 
-- [What is linear regression, and how is it fitted?](statistics/regression.md#what-is-linear-regression-and-how-is-it-fitted)
-- [What are residuals, and what do they tell you?](statistics/regression.md#what-are-residuals-and-what-do-they-tell-you)
-- [How do you interpret regression coefficients?](statistics/regression.md#how-do-you-interpret-regression-coefficients)
-- [What is multicollinearity, and what do you do about it?](statistics/regression.md#what-is-multicollinearity-and-what-do-you-do-about-it)
 - [What is a loss function?](statistics/regression.md#what-is-a-loss-function)
+- [Why does linear regression minimize squared errors?](statistics/regression.md#why-does-linear-regression-minimize-squared-errors)
+- [Two features carry the same signal. What happens to their coefficients?](statistics/regression.md#two-features-carry-the-same-signal-what-happens-to-their-coefficients)
+- [One point changes the slope. What do you do?](statistics/regression.md#one-point-changes-the-slope-what-do-you-do)
+- [How do you read a model with an interaction?](statistics/regression.md#how-do-you-read-a-model-with-an-interaction)
+- [What does R squared not tell you?](statistics/regression.md#what-does-r-squared-not-tell-you)
+- [Why do the worst cases improve without any treatment?](statistics/regression.md#why-do-the-worst-cases-improve-without-any-treatment)
 
 </details>
 
-<details><summary>Time series and missing data (5)</summary>
+<details><summary>Time series and missing data (3)</summary>
 
-- [How can you tell that a time series is seasonal?](statistics/time-series-and-missing-data.md#how-can-you-tell-that-a-time-series-is-seasonal)
-- [How do exponential smoothing and ARIMA differ?](statistics/time-series-and-missing-data.md#how-do-exponential-smoothing-and-arima-differ)
-- [Which types of missing data are there?](statistics/time-series-and-missing-data.md#which-types-of-missing-data-are-there)
-- [When is it fine to drop rows or columns with missing values?](statistics/time-series-and-missing-data.md#when-is-it-fine-to-drop-rows-or-columns-with-missing-values)
-- [Which imputation methods are there, and what are the trade-offs?](statistics/time-series-and-missing-data.md#which-imputation-methods-are-there-and-what-are-the-trade-offs)
+- [Why is an interval from daily data often too narrow?](statistics/time-series-and-missing-data.md#why-is-an-interval-from-daily-data-often-too-narrow)
+- [Which baseline must a forecast beat?](statistics/time-series-and-missing-data.md#which-baseline-must-a-forecast-beat)
+- [What goes wrong when you fill gaps with the mean?](statistics/time-series-and-missing-data.md#what-goes-wrong-when-you-fill-gaps-with-the-mean)
 
 </details>
 
@@ -754,10 +761,9 @@ Answer a question marked ○, add one you found, or fix a mistake: see [CONTRIBU
 
 | Project | Author | License | Used for | What we changed |
 | --- | --- | --- | --- | --- |
-| [MLQuestions](https://github.com/andrewekhalel/MLQuestions) | andrewekhalel | No license | List of questions in `machine-learning/` and `nlp/` | Questions reworded and regrouped, all answers written new |
+| [MLQuestions](https://github.com/andrewekhalel/MLQuestions) | andrewekhalel | No license | List of questions in `machine-learning/` and `nlp/`, one question in `statistics/` | Questions reworded and regrouped, all answers written new |
 | [llms-interview-questions](https://github.com/Devinterview-io/llms-interview-questions) | Devinterview-io | No license | List of questions in `llm/` | Questions reworded and regrouped, answers written new, some left open |
 | [ai-engineering-interview-questions](https://github.com/amitshekhariitbhu/ai-engineering-interview-questions) | amitshekhariitbhu | Apache-2.0 | Choice of topics in `llm-agents/` | Questions reworded, all answers written new |
-| [Statistics interview questions](https://www.datacamp.com/blog/statistics-interview-questions) | DataCamp | Proprietary, no open license ([terms](https://www.datacamp.com/terms-of-use) read in December 2026) | List of questions in `statistics/` | Questions reworded and regrouped, all answers written new |
 | [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html) | Coraline Ada Ehmke, Organization for Ethical Source | CC BY 4.0 | `CODE_OF_CONDUCT.md` | Only the contact line |
 | [LeetCode](https://leetcode.com) | LeetCode | Proprietary | Problem names and links in `coding/` | Summaries, examples, notes and code are our own |
 

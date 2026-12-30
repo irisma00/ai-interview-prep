@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time series and missing data: statistics interview questions | AI interview prep</title>
-<meta name="description" content="5 statistics interview questions on Time series and missing data, with answers: How can you tell that a time series is seasonal? How do exponential smoothing and ARIMA differ?">
+<meta name="description" content="3 statistics interview questions on Time series and missing data, with answers and mock interviews: Why is an interval from daily data often too narrow? Which baseline must a forecast beat?">
 <link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/time-series-and-missing-data/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Time series and missing data: statistics interview questions | AI interview prep">
-<meta property="og:description" content="5 statistics interview questions on Time series and missing data, with answers: How can you tell that a time series is seasonal? How do exponential smoothing and ARIMA differ?">
+<meta property="og:description" content="3 statistics interview questions on Time series and missing data, with answers and mock interviews: Why is an interval from daily data often too narrow? Which baseline must a forecast beat?">
 <meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/time-series-and-missing-data/">
 <meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,180 +20,88 @@
 <header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
 <main>
 <h1>Time series and missing data: statistics interview questions</h1>
-<ul class="toc"><li><a href="#stat-seasonality">How can you tell that a time series is seasonal?</a></li><li><a href="#stat-smoothing-vs-arima">How do exponential smoothing and ARIMA differ?</a></li><li><a href="#stat-missingness">Which types of missing data are there?</a></li><li><a href="#stat-drop-missing">When is it fine to drop rows or columns with missing values?</a></li><li><a href="#stat-imputation">Which imputation methods are there, and what are the trade-offs?</a></li></ul>
-<section id="stat-seasonality">
-<h2>How can you tell that a time series is seasonal?</h2>
+<ul class="toc"><li><a href="#stat-autocorrelation">Why is an interval from daily data often too narrow?</a></li><li><a href="#stat-forecast-baseline">Which baseline must a forecast beat?</a></li><li><a href="#stat-mean-filling">What goes wrong when you fill gaps with the mean?</a></li></ul>
+<section id="stat-autocorrelation">
+<h2>Why is an interval from daily data often too narrow?</h2>
 <details><summary>Answer</summary>
-<p>Seasonality is a pattern that repeats with a fixed period, such as every 7 days or every 12 months. Check it in this order:</p>
-<ol>
-<li>Plot the series. Then overlay the cycles, for example one line per week.</li>
-<li>Plot the autocorrelation function (ACF). Seasonality of period m gives peaks at lags m, 2m, 3m.</li>
-<li>Decompose the series into trend, seasonal part and remainder, for example with STL, and see how large the seasonal part is.</li>
-<li>If the period is unknown, look for peaks in a periodogram.</li>
-</ol>
-<p><strong>Example:</strong> Daily visits drop every weekend. The ACF shows peaks at lags 7, 14 and 21, so the period is 7 days.</p>
+<p>Neighboring days are alike: a high day often follows a high day. The usual standard error assumes independent values, so it counts the same information several times. If the correlation between neighbors is φ and fades in steps of φ, φ², φ³, the variance of the mean is larger by a factor of about <span class="tex" data-block="0">(1 + \varphi) / (1 - \varphi)</span>.</p>
+<p><strong>Example:</strong> With φ = 0.6, the factor is 1.6 / 0.4 = 4. So 100 days are worth about 25 independent ones, and the interval should be twice as wide.</p>
 <p><strong>Follow-ups:</strong></p>
 <ul>
-<li><em>&quot;Why remove the trend first?&quot;</em> A strong trend makes the autocorrelation high at every lag and hides the seasonal peaks. Differencing or detrending fixes that.</li>
-<li><em>&quot;Is a cycle the same as a season?&quot;</em> No. A season has a fixed, known length. A business cycle rises and falls without a fixed length.</li>
-<li><em>&quot;What does multiplicative mean?&quot;</em> The seasonal swing grows with the level of the series. Taking the log turns it into an additive one.</li>
+<li><em>&quot;How do you see it?&quot;</em> Plot the correlation of the series with itself, shifted by 1, 2, 3 and more days. A peak at 7 shows a weekly pattern.</li>
+<li><em>&quot;What do you do about it?&quot;</em> Remove trend and weekly pattern first. Then use a block bootstrap, which resamples runs of days, or Newey-West standard errors.</li>
+<li><em>&quot;Does it matter for model evaluation?&quot;</em> Yes. The errors of neighboring days are alike too, so an interval for the test error needs the same care.</li>
 </ul>
 </details>
-<p><a href="../../#stat-seasonality">Mark done or take notes</a></p>
+<p><a href="../../#stat-autocorrelation">Mark done or take notes</a></p>
 </section>
-<section id="stat-smoothing-vs-arima">
-<h2>How do exponential smoothing and ARIMA differ?</h2>
+<section id="stat-forecast-baseline">
+<h2>Which baseline must a forecast beat?</h2>
 <details><summary>Answer</summary>
-<p>Exponential smoothing forecasts from a weighted average of past values, where recent values count more and the weights fall by a constant factor. Extended versions add a trend and a season (Holt-Winters). ARIMA models the autocorrelation: it differences the series until it is stationary, then predicts from past values (AR) and past errors (MA).</p>
+<p>At least the simplest rule that fits the pattern of the data. Without a trend or season, repeat the last value. With a weekly pattern, repeat the value from a week ago. Then try exponential smoothing, which weights recent values more, and ARIMA, which models how a value depends on past values and past errors. A complex model is worth its cost only if it beats these on later data.</p>
+<p><strong>Example:</strong> Last week's sales on three days were 120, 130 and 125. This week they are 126, 128 and 131. Repeating last week gives errors of 6, 2 and 6, so a mean absolute error of 4.7. A neural network with an error of 4.6 is hardly worth it.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> My model predicts daily sales with an error of 4.6. Good?</p>
+<p><strong>Candidate:</strong> I need something to compare it with. What do you get if you repeat the same day of last week?</p>
+<p><strong>Interviewer:</strong> 4.7.</p>
+<p><strong>Candidate:</strong> Then the model adds almost nothing. I would check if it uses more than the weekly pattern, for example holidays, prices or weather.</p>
+<p><strong>Interviewer:</strong> How should I test it?</p>
+<p><strong>Candidate:</strong> Move through time. Train up to a day, forecast the next week, move the day forward, and repeat. A random split would let the model see the future.</p>
+<p><strong>Interviewer:</strong> The errors are small on average, but we still run out of stock.</p>
+<p><strong>Candidate:</strong> The average treats a forecast that is too high and one that is too low the same way. If running out costs more, I would forecast a high quantile, such as the 90th percentile of demand.</p>
+</details>
+<p><a href="../../#stat-forecast-baseline">Mark done or take notes</a></p>
+</section>
+<section id="stat-mean-filling">
+<h2>What goes wrong when you fill gaps with the mean?</h2>
+<details><summary>Answer</summary>
+<p>Every filled row gets the same value, so the column looks less spread out than it is. Its correlation with other columns shrinks. The standard error also comes out too small, because the filled rows count as real data. This happens even if the gaps are pure chance. If the gaps are linked to the values, the mean itself is wrong too: for example, high earners skip the income question.</p>
+<p><strong>Example:</strong> A simulation with two columns that correlate at 0.80. 40% of the first column is removed at random and then filled in three ways:</p>
 <table>
 <thead>
 <tr>
-<th></th>
-<th>Exponential smoothing</th>
-<th>ARIMA</th>
+<th>Filled with</th>
+<th>Standard deviation</th>
+<th>Correlation</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Describes</td>
-<td>Level, trend, season</td>
-<td>Autocorrelation</td>
+<td>Nothing removed</td>
+<td>1.00</td>
+<td>0.80</td>
 </tr>
 <tr>
-<td>Stationary data</td>
-<td>Not needed</td>
-<td>Needed after differencing</td>
+<td>The mean</td>
+<td>0.77</td>
+<td>0.62</td>
 </tr>
 <tr>
-<td>Setup</td>
-<td>Few choices</td>
-<td>Orders p, d, q, plus seasonal ones</td>
+<td>A prediction from the other column</td>
+<td>0.93</td>
+<td>0.86</td>
 </tr>
 <tr>
-<td>Outside inputs</td>
-<td>Not in the basic form</td>
-<td>Yes, as ARIMAX</td>
+<td>That prediction plus random noise</td>
+<td>1.00</td>
+<td>0.80</td>
 </tr>
 </tbody>
 </table>
-<p>Neither wins everywhere. Compare them on held-out recent data.</p>
-<p><strong>Example:</strong> With smoothing weight 0.5 and values 10, 12, 14, the level starts at 10, moves to 0.5 × 12 + 0.5 × 10 = 11, then to 0.5 × 14 + 0.5 × 11 = 12.5. The next forecast is 12.5. It lags behind the rising data, which is why a trend term exists.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;What does stationary mean?&quot;</em> The mean, the variance and the autocorrelation do not change over time. The augmented Dickey-Fuller test checks for one common way to break that, a unit root.</li>
-<li><em>&quot;How do you validate a forecast?&quot;</em> Train on the past and test on the period after it, then roll the cut-off forward. Shuffled cross-validation leaks the future.</li>
-<li><em>&quot;What baseline do you use?&quot;</em> The last value, or the value one season ago. Many models fail to beat it.</li>
-</ul>
+<p>The mean hides part of the link. A bare prediction makes the link look too strong, because the filled points lie exactly on the line. Noise fixes both numbers, but a single filled copy still makes the standard error too small.</p>
 </details>
-<p><a href="../../#stat-smoothing-vs-arima">Mark done or take notes</a></p>
-</section>
-<section id="stat-missingness">
-<h2>Which types of missing data are there?</h2>
-<details><summary>Answer</summary>
-<p>The type depends on why the value is missing.</p>
-<table>
-<thead>
-<tr>
-<th>Type</th>
-<th>Meaning</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>MCAR, missing completely at random</td>
-<td>The reason is unrelated to any data</td>
-<td>A sensor battery dies at random</td>
-</tr>
-<tr>
-<td>MAR, missing at random</td>
-<td>The reason depends only on data you have</td>
-<td>Younger users skip the income question, and you know their age</td>
-</tr>
-<tr>
-<td>MNAR, missing not at random</td>
-<td>The reason depends on the missing value itself</td>
-<td>People with high incomes skip the income question</td>
-</tr>
-</tbody>
-</table>
-<p>It matters because dropping rows is unbiased in general only under MCAR. Good imputation handles MAR. MNAR needs a model of why values are missing, or new data.</p>
-<p><strong>Example:</strong> If high earners skip the question, the average of the answers is too low, and filling gaps with that average keeps it too low.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;How do you tell which type you have?&quot;</em> Compare rows with and without the missing value. If other columns differ, it is not MCAR. Data alone cannot separate MAR from MNAR, so ask how the data was collected.</li>
-<li><em>&quot;Can the gap itself be useful?&quot;</em> Yes. An indicator column for &quot;was missing&quot; often helps a predictive model, for example when no lab test was ordered because the patient seemed healthy.</li>
-</ul>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A colleague filled 40% of a column with its mean and now reports a correlation of 0.62. Do you trust it?</p>
+<p><strong>Candidate:</strong> No, it is probably too low. The filled rows carry no information about the link, but they count as rows. If the gaps are random, I would first compute it on the complete rows.</p>
+<p><strong>Interviewer:</strong> Why fill at all, then?</p>
+<p><strong>Candidate:</strong> With gaps in many columns, few rows are complete. And if the gaps depend on another column, the complete rows are not a fair sample.</p>
+<p><strong>Interviewer:</strong> What would you do for a report with intervals?</p>
+<p><strong>Candidate:</strong> Predict each gap from the other columns, add random noise, and do this several times. The spread between the copies shows how much the gaps add to the uncertainty.</p>
+<p><strong>Interviewer:</strong> And for a classifier?</p>
+<p><strong>Candidate:</strong> There I care about the score on new data. The mean plus a column that says &quot;was missing&quot; may be good enough, and the second column can be a useful signal. I compute the mean on the training rows only.</p>
 </details>
-<p><a href="../../#stat-missingness">Mark done or take notes</a></p>
-</section>
-<section id="stat-drop-missing">
-<h2>When is it fine to drop rows or columns with missing values?</h2>
-<details><summary>Answer</summary>
-<p>Drop rows when few are affected and the values are missing completely at random. Then you lose some precision but add no bias. Drop a column when most of it is empty and it carries little signal. Drop rows whose target is missing in supervised learning, since they cannot be scored.</p>
-<p>Do not drop when missing rows form a pattern, when a lot of data would go, or when the model must handle gaps in production anyway.</p>
-<p><strong>Example:</strong> 20 columns each miss 5% of values, independently. Dropping every row with a gap keeps only 0.95²⁰ = 36% of the rows.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;Is there a safe percentage?&quot;</em> No fixed one. 5% is often quoted, but 2% missing in the group you care about can be worse than 20% at random.</li>
-<li><em>&quot;What do you check after dropping?&quot;</em> Compare the kept and dropped rows on the other columns. A clear difference means the result no longer describes the original population.</li>
-</ul>
-</details>
-<p><a href="../../#stat-drop-missing">Mark done or take notes</a></p>
-</section>
-<section id="stat-imputation">
-<h2>Which imputation methods are there, and what are the trade-offs?</h2>
-<details><summary>Answer</summary>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Advantage</th>
-<th>Weakness</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Mean, median or mode</td>
-<td>Fast and simple</td>
-<td>Shrinks variance, weakens correlations</td>
-</tr>
-<tr>
-<td>Constant plus an indicator column</td>
-<td>Keeps the fact that it was missing</td>
-<td>The constant can mislead linear models</td>
-</tr>
-<tr>
-<td>Forward fill</td>
-<td>Natural for slowly changing series</td>
-<td>Wrong after sudden changes</td>
-</tr>
-<tr>
-<td>K nearest neighbors</td>
-<td>Uses similar rows</td>
-<td>Slow on large data, needs scaling</td>
-</tr>
-<tr>
-<td>Regression or another model</td>
-<td>Uses relations between columns</td>
-<td>Values look too certain</td>
-</tr>
-<tr>
-<td>Multiple imputation</td>
-<td>Carries the uncertainty into the result</td>
-<td>More work, several datasets to combine</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example:</strong> <code>[10, 20, 30, 40, 50]</code> has a sample standard deviation of 15.8. Add three missing values filled with the mean, 30, and it drops to 12.0. The data looks less spread out than it is.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;When do you fit the imputer?&quot;</em> On the training data only, inside each cross-validation fold. Using test rows leaks information.</li>
-<li><em>&quot;Why median over mean?&quot;</em> It is safer for skewed columns and columns with outliers.</li>
-<li><em>&quot;Do all models need imputation?&quot;</em> No. Gradient boosting libraries such as XGBoost and LightGBM handle missing values directly.</li>
-</ul>
-</details>
-<p><a href="../../#stat-imputation">Mark done or take notes</a></p>
+<p><a href="../../#stat-mean-filling">Mark done or take notes</a></p>
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

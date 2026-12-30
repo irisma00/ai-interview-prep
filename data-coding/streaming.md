@@ -83,7 +83,7 @@ class StreamMedian:
 **Candidate:** I feed random lists with repeats, and after each value I compare with the median of the sorted prefix.
 
 ## How do you track mean and variance while values stream in?
-<!-- id: dc-running-variance | related: dc-variance, dc-mean, dc-running-median, stat-variance -->
+<!-- id: dc-running-variance | related: dc-variance, dc-mean, dc-running-median, stat-standard-error -->
 
 **Task:** Build an object that takes one value at a time and can report mean and variance at any moment, without storing the values. Two such objects can be merged.
 
@@ -166,7 +166,7 @@ class RunningStats:
 **Candidate:** Each machine sends its three numbers. I merge them in pairs: add the counts, take the weighted mean, and add the two sums plus a term for the distance between the means. The order of merging does not matter, apart from rounding.
 
 ## How do you smooth a series so that recent values count more?
-<!-- id: dc-exponential-average | related: dc-moving-average, dc-mean, stat-smoothing-vs-arima -->
+<!-- id: dc-exponential-average | related: dc-moving-average, dc-mean, stat-forecast-baseline -->
 
 **Task:** Write the exponential moving average. `weight` is the share of the newest value.
 
@@ -239,7 +239,7 @@ def smooth_from_zero(values, weight):
 **Candidate:** For a slow drift, yes. For a sudden failure it reacts late, so I would keep a second rule on the raw value. And I would not smooth percentiles that are already computed per minute, because an average of percentiles is not a percentile of the whole.
 
 ## How do you pick k random items from a stream of unknown length?
-<!-- id: dc-reservoir-sampling | related: dc-weighted-sampling, dc-shuffle, stat-sampling -->
+<!-- id: dc-reservoir-sampling | related: dc-weighted-sampling, dc-shuffle, stat-selection-bias -->
 
 **Task:** Read a stream once and return k items, so that each item has the same chance to be chosen. Only k items may be in memory.
 

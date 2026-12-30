@@ -1,7 +1,7 @@
 # Linear models, loss functions and optimization
 
 ## How does logistic regression classify?
-<!-- id: ml-logistic-regression | related: ml-loss-functions, ml-regularization, ml-gradient-descent, stat-linear-regression -->
+<!-- id: ml-logistic-regression | related: ml-loss-functions, ml-regularization, ml-gradient-descent, stat-squared-error -->
 
 Logistic regression is a linear model for the log-odds of a class. It adds up the weighted inputs to a score $z$, and the sigmoid turns that score into a probability. The weights are chosen to make the observed labels as likely as possible, which is the same as minimizing cross-entropy. The predicted class changes where $z$ crosses a fixed value, so the boundary is linear in the inputs.
 
@@ -36,7 +36,7 @@ Now try linear regression. Learners with 1 and 2 lessons failed, and learners wi
 **Candidate:** Not with lessons as the only input, because the sigmoid only goes one way. With the square of lessons as a second input, the score can rise and then fall.
 
 ## What is a loss function, and which one do you choose?
-<!-- id: ml-loss-functions | related: ml-logistic-regression, ml-gradient-descent, stat-linear-regression -->
+<!-- id: ml-loss-functions | related: ml-logistic-regression, ml-gradient-descent, stat-squared-error -->
 
 A loss function turns the gap between a prediction and the truth into one number. Training minimizes it. Some people use "loss" for one example and "cost" for the average over the data plus any penalty. The choice says which mistakes hurt most.
 

@@ -25,34 +25,41 @@ Each set answers a different question. Training data answers "which parameters f
 
 **Candidate:** The test set has now guided a decision, so it works as validation data. I need new untouched data for the final number, or I must at least report what I did.
 
-## How does k-fold cross-validation work?
+## How many folds should cross-validation use?
 <!-- id: ml-cross-validation | related: ml-stratified-cv, ml-data-splits, ml-data-leakage, dc-k-fold -->
 
-Cross-validation lets every row serve for both training and validation, but never in the same round. You divide the rows into k groups, called folds. In each of k rounds, one fold is held out for scoring and the model is trained on the rest. The mean of the round scores is the estimate. Use it when a single validation set would be too small to trust. Skip it when one training run is already very expensive.
+Five or ten in most cases. With k folds, each model trains on (k - 1) / k of the rows and is scored on the rest, and every row is scored once. Few folds train on less data, so the score is a little too pessimistic. Many folds cost more training runs. Before you choose the number, choose what goes into a fold: rows that belong together must stay together.
 
-**Example:** You have 240 apartments and use 4 folds, so every round trains on 180 and scores on 60. The mean absolute errors of the rent predictions are 31, 28, 35 and 30 euros. Their mean is 31 euros and their standard deviation is 2.9. A rival model with a mean of 30 is not clearly better.
+**Example:** You have 240 apartments and want to predict the rent.
+
+| Folds | Rows for training | Training runs |
+| --- | --- | --- |
+| 2 | 120 | 2 |
+| 5 | 192 | 5 |
+| 10 | 216 | 10 |
+| 240 (leave one out) | 239 | 240 |
 
 **Mock interview:**
 
-**Interviewer:** Why not hold out 60 apartments once and be done?
+**Interviewer:** You have 240 apartments. How many folds?
 
-**Candidate:** The result would depend on which 60 I happened to draw. In a set this small, a few unusual apartments can move the error a lot. With folds, all 240 get scored.
+**Candidate:** I would start with 10. Each model then sees 216 rows, close to what the final model gets. Ten runs are cheap at this size.
 
-**Interviewer:** Then why not use 240 folds?
+**Interviewer:** Why not 240 folds?
 
-**Candidate:** That is leave-one-out. It is a valid choice, but it needs 240 training runs. With 5 or 10 folds I usually learn enough for far less compute.
+**Candidate:** It costs 24 times as many runs for 23 more training rows. I would rather repeat the 10 folds with new random splits, to see how much the score depends on the split.
 
-**Interviewer:** Some apartments are in the same building. Does that matter?
+**Interviewer:** Some apartments are in the same building.
 
-**Candidate:** Yes. Neighbors have similar rents, so the model could look up the building instead of learning what drives the price. I assign whole buildings to folds.
+**Candidate:** Then I put whole buildings into folds. Otherwise the model recognizes the building, and the score is too good for a new one.
 
-**Interviewer:** You use the folds to tune 50 settings. Is the best mean score an honest estimate?
+**Interviewer:** You try 50 settings and keep the best score. Can I report it?
 
-**Candidate:** It is a little optimistic, because I selected on it. I would keep a separate test set, or use nested cross-validation: inner folds tune, and outer folds only score.
+**Candidate:** No, it is too optimistic, because I chose it for being the best. I would report a separate test set, or use nested cross-validation: an inner loop picks the settings, an outer loop scores.
 
-**Interviewer:** What do you deploy in the end?
+**Interviewer:** When would you use no folds at all?
 
-**Candidate:** One new model, fitted on all 240 rows with the settings I selected. The fold models only existed to measure.
+**Candidate:** When one training run takes days, or when there is so much data that a single validation set is already precise.
 
 ## What is stratified cross-validation, and when should you use it?
 <!-- id: ml-stratified-cv | related: ml-cross-validation, ml-class-imbalance, dc-k-fold -->

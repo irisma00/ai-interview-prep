@@ -1,7 +1,7 @@
 # Descriptive statistics
 
 ## When is the median better than the mean?
-<!-- id: stat-mean-vs-median | related: stat-mode, stat-skewness, stat-variance -->
+<!-- id: stat-mean-vs-median | related: stat-mode, stat-heavy-tails, stat-standard-error -->
 
 The mean is the balance point of the data: every value counts, and one extreme value can drag it far. The median only cares about order: half the values lie below it and half above, so extremes barely move it. Prefer the mean when the data is roughly symmetric or when you need a total. Prefer the median when there is a long tail and you want a typical case. A mean far above the median hints at a long right tail.
 
@@ -26,7 +26,7 @@ The mean is the balance point of the data: every value counts, and one extreme v
 **Candidate:** Genres cannot be added or put in order, so there is no mean or median. I would name the mode, the genre borrowed most.
 
 ## What is the mode, and when is it useful?
-<!-- id: stat-mode | related: stat-mean-vs-median, stat-histogram -->
+<!-- id: stat-mode | related: stat-mean-vs-median, stat-heavy-tails -->
 
 The mode is the value that occurs most often. It is the only one of the three common averages that works for categories without an order. For a continuous variable, exact values rarely repeat, so the mode means the peak of the density or the tallest histogram bar. A dataset can have one mode, several modes or no useful mode.
 
@@ -37,105 +37,8 @@ The mode is the value that occurs most often. It is the only one of the three co
 - *"What do two peaks suggest?"* Often two groups mixed together, such as weekday and weekend traffic. Split the data and look at each group.
 - *"Is the mode stable?"* Not for small samples. One extra value can move it, and for continuous data it depends on the bin width.
 
-## What do variance and standard deviation measure, and why divide by n - 1?
-<!-- id: stat-variance | related: stat-mean-vs-median, stat-covariance, stat-clt, ml-bias-variance -->
-
-Both describe spread. To get the variance, take each value's distance from the mean, square it and average the squares. The standard deviation is the square root of that, so it has the same unit as the data and is easier to picture.
-
-With a sample, the average uses n - 1 in place of n. The reason is that the true mean is unknown, so the sample mean stands in for it. The sample mean is the point that makes the sum of squared distances as small as it can be. Around the true mean the sum would be the same or larger. Dividing by n is therefore too low on average, and n - 1 (Bessel's correction) makes the variance estimate unbiased.
-
-```math
-s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2
-```
-
-**Example:** A machine should fill bags with 250 g. Four bags weigh 247, 250, 252 and 255 g, so the sample mean is 251. The squared distances are 16, 1, 1 and 16, with sum 34. The sample variance is 34 / 3 = 11.33 and the standard deviation is 3.37 g. With n it would be 34 / 4 = 8.5. Measured from the true mean of 250, the squares sum to 38, which is more than 34.
-
-**Mock interview:**
-
-**Interviewer:** Why report a standard deviation when you already have the variance?
-
-**Candidate:** For the unit. If I weigh bags in grams, the variance is in square grams, which means nothing to the reader. The square root brings it back to grams.
-
-**Interviewer:** Your code divides by n minus 1. Why not n?
-
-**Candidate:** I measured from the sample mean, not from the true mean. The sample mean minimizes the sum of squared distances for this sample, so that sum can only be equal to or smaller than the one around the true mean. Dividing by n would come out too low on average, and n minus 1 corrects it.
-
-**Interviewer:** So every value is closer to the sample mean than to the true mean?
-
-**Candidate:** No, that holds only for the sum of squares. With bags of 247, 250, 252 and 255 g and a true mean of 250, the second bag sits exactly on the true mean but 1 g from the sample mean.
-
-**Interviewer:** What are the "degrees of freedom" here?
-
-**Candidate:** The number of deviations that can vary freely. Deviations from the sample mean always add up to zero, so with four bags, three deviations determine the fourth. That leaves three.
-
-**Interviewer:** When can you ignore the difference?
-
-**Candidate:** With large samples. At 200 values the two versions differ by half a percent. And if the data is the full population, n is the right divisor.
-
-**Follow-ups:**
-
-- *"Why square the distances instead of using absolute values?"* The mean absolute deviation is a valid measure and is less sensitive to outliers. Squares are smoother to work with, and variances of independent variables add, which is why most of the theory uses them.
-- *"Is the standard deviation with n - 1 unbiased too?"* No. The square root brings back a small downward bias. It is usually ignored.
-
-## What is skewness, and why does it matter?
-<!-- id: stat-skewness | related: stat-mean-vs-median, stat-histogram, stat-clt -->
-
-Skewness measures how lopsided a distribution is. Positive (right) skew means a long tail of large values, and the mean usually sits above the median. Negative (left) skew means a long tail of small values, and the mean usually sits below the median. A symmetric distribution has skewness 0.
-
-It matters because the mean and standard deviation describe skewed data poorly, the normal approximation needs larger samples, and extreme values can dominate a least squares fit.
-
-**Example:** `[1, 2, 2, 3, 3, 4, 20]` has mean 5, median 3 and skewness of about 1.95. One large value creates the right tail.
-
-**Follow-ups:**
-
-- *"How do you handle a right-skewed variable?"* Report the median and percentiles, or take the log if all values are positive. Tree models do not need the change, because they only use the order of values.
-- *"Does linear regression need unskewed inputs?"* No. The usual assumption is about the residuals, not the inputs or the raw target. A log can still help if it makes the relationship straighter.
-- *"Does zero skewness mean normal?"* No. A uniform distribution also has zero skewness.
-
-## What does a histogram show?
-<!-- id: stat-histogram | related: stat-skewness, stat-mode, stat-distributions -->
-
-A histogram splits a numeric variable into bins and draws a bar for the count in each bin. It shows the center, spread, skew, gaps, outliers and number of peaks at a glance. It differs from a bar chart, which compares separate categories.
-
-**Example:** Page load times often show a tall peak near the typical time and a long right tail. A second small peak may point to a separate group, such as users on slow connections.
-
-**Follow-ups:**
-
-- *"How does the bin width change the picture?"* Bins that are too wide hide peaks. Bins that are too narrow show noise. Try several widths.
-- *"What else can you use?"* A box plot to compare many groups, a density plot for a smooth curve, or an empirical cumulative plot, which needs no bins.
-
-## How do descriptive and inferential statistics differ?
-<!-- id: stat-descriptive-vs-inferential | related: stat-sampling, stat-confidence-interval, stat-p-value -->
-
-Descriptive statistics summarize the data you have: means, medians, spreads, charts. Inferential statistics use a sample to say something about a larger population, with a measure of uncertainty: confidence intervals, hypothesis tests, regression estimates.
-
-**Example:** "The 500 surveyed users rated the app 4.1 on average" is descriptive. "The average rating among all users is between 4.0 and 4.2, with 95% confidence" is inferential.
-
-**Follow-ups:**
-
-- *"What does inference need that description does not?"* An assumption about how the sample was drawn. If only happy users answered, no formula fixes the estimate.
-- *"If you have data on every user, do you still need inference?"* Not to describe those users. You do if you want to speak about future users or about a cause.
-
-## Which sampling methods are common?
-<!-- id: stat-sampling | related: stat-descriptive-vs-inferential, stat-clt, stat-ab-testing -->
-
-| Method | How it works | Good for | Risk |
-| --- | --- | --- | --- |
-| Simple random | Every unit has the same chance | A clean list of the population | Small groups may be missed |
-| Stratified | Split into groups, sample inside each | Making sure each group is covered | Needs the group labels in advance |
-| Cluster | Pick whole groups at random | Cutting cost, such as visiting 20 schools | Units in a cluster are alike, so precision drops |
-| Systematic | Take every k-th unit after a random start | Streams and lists | Fails if the list has a cycle of length k |
-| Convenience | Take whoever is easy to reach | Quick pilots | Biased, not valid for inference |
-
-**Example:** 2% of users are on a rare platform. A simple random sample of 500 users contains about 10 of them. A stratified sample can take 100 from that group on purpose, then weight the groups back to their true shares.
-
-**Follow-ups:**
-
-- *"Does a bigger sample fix bias?"* No. It shrinks random error only. A large biased sample gives a precise wrong answer.
-- *"What is selection bias?"* The way units enter the sample is related to the thing you measure. Surveying only current customers about why people leave is one case.
-
 ## What is covariance, and how is it related to correlation?
-<!-- id: stat-covariance | related: stat-variance, stat-correlation-causation, stat-linear-regression, ml-pca -->
+<!-- id: stat-covariance | related: stat-standard-error, stat-correlation-causation, stat-squared-error, ml-pca -->
 
 Covariance measures whether two variables move together. It is positive when both tend to be above their means at the same time, and negative when one is high while the other is low. Its size depends on the units, so it is hard to read. Correlation divides the covariance by both standard deviations, which gives a unit-free number from -1 to 1.
 
@@ -147,5 +50,113 @@ r = \frac{\text{cov}(x, y)}{s_x s_y}
 
 **Follow-ups:**
 
-- *"Does zero covariance mean independent?"* No. It only rules out a linear trend. If x is symmetric around 0 and y = x², the covariance is 0 but y is fully determined by x.
+- *"Does zero covariance mean independent?"* No. It only rules out a linear trend. See [uncorrelated but dependent](probability-and-distributions.md#can-two-variables-be-uncorrelated-but-dependent).
 - *"Where is the covariance matrix used?"* PCA takes its eigenvectors as the main directions of spread, and the multivariate normal uses it as its shape.
+
+## When do you report a standard deviation, and when a standard error?
+<!-- id: stat-standard-error | related: stat-sample-mean, stat-confidence-interval, stat-variance-of-sum, dc-variance -->
+
+The standard deviation says how much single values differ from each other. The standard error says how much an estimate, such as the mean, would differ from sample to sample. Report the first to describe the data and the second to show how well you know the mean. More data shrinks the standard error, but not the standard deviation. For independent values, the standard error of the mean is $s / \sqrt{n}$.
+
+**Example:** 36 deliveries take 40 minutes on average, with a standard deviation of 12. The standard error is 12 / 6 = 2 minutes. One delivery can easily take 55 minutes, but the true mean is probably between about 36 and 44. To halve the standard error, you need 144 deliveries.
+
+The sample variance divides the squared gaps by n - 1, not n. The gaps are measured from the sample's own mean, which sits closer to the sample than the true mean does, so dividing by n gives a value that is too small on average.
+
+**Mock interview:**
+
+**Interviewer:** A chart shows a mean of 40 minutes with a bar of plus or minus 2. What does the bar tell me?
+
+**Candidate:** Nothing until the chart says what it is. If 2 is a standard deviation, almost all deliveries take 36 to 44 minutes. If it is a standard error, single deliveries may vary far more.
+
+**Interviewer:** It is a standard error from 36 deliveries.
+
+**Candidate:** Then the standard deviation is 2 times the root of 36, so 12 minutes. A customer should expect a wide range.
+
+**Interviewer:** Which of the two do I promise customers?
+
+**Candidate:** Neither. They care about a single delivery, so I would use a high percentile, such as "95% arrive within this time".
+
+**Interviewer:** All 36 deliveries came from the same two drivers. Does that change anything?
+
+**Candidate:** Yes. Deliveries by one driver are alike, so there is less information than 36 independent values would give. The real standard error is larger than 2.
+
+## How can a few users dominate an average?
+<!-- id: stat-heavy-tails | related: stat-mean-vs-median, stat-log-scale, stat-tail-bounds, dc-histogram -->
+
+In a heavy-tailed distribution, rare values are so large that they decide the mean. Spending, session length and file size often look like this. The mean then jumps between samples, and a test on it has little power. First ask what the decision needs. If it needs the total, keep the mean and show how much the top users add. If it needs the usual user, use a median or another percentile. Capping values at a fixed limit makes the mean more stable, but it answers a slightly different question, so set the limit before you see the result.
+
+**Example:** 98 customers spend 10 euros, one spends 1,000 and one 3,000. The mean is 49.80 and the median 10. The two large customers bring in 80% of the money. Without the largest one, the mean falls to 20.
+
+**Follow-ups:**
+
+- *"How do you spot a heavy tail?"* Sort the values and see what share of the total the top 1% holds. A plot on a log scale also shows it.
+- *"Does more data fix it?"* Slowly. If the true mean is finite, the sample mean settles in the end, but it takes far more data than for a bell-shaped variable.
+
+## When does a log scale help?
+<!-- id: stat-log-scale | related: stat-heavy-tails, stat-interaction, stat-distributions -->
+
+Use logs when differences are better described as ratios: doubling matters the same at 10 and at 1,000. Logs pull in a long right tail and turn multiplied effects into added ones. The mean of the logs, transformed back, is the geometric mean, not the ordinary mean. Logs need values above zero.
+
+**Example:** The values 10, 20, 40, 80 and 160 double each time. Their mean is 62, and their geometric mean is 40, the middle step. On a log scale the five points are evenly spaced.
+
+**Follow-ups:**
+
+- *"What if some values are zero?"* Adding 1 before the log is common, but the result then depends on the unit. Modeling "zero or not" and "how much if not zero" separately is clearer.
+- *"The outcome is a log and a coefficient is 0.05. What does it say?"* One more unit of the feature multiplies the outcome by exp(0.05), so it rises by about 5%.
+
+## How can a rate rise in every group but fall overall?
+<!-- id: stat-simpson | related: stat-bad-controls, stat-correlation-causation, stat-selection-bias -->
+
+The overall rate is a weighted average of the group rates. If the weights move toward a group with a low rate, the total can fall while each group improves. This is Simpson's paradox. Which number to trust depends on the question. To judge the product, compare inside the groups or hold the mix fixed. To forecast total sales, use the overall rate.
+
+**Example:** Visitors come from search or from ads.
+
+| Month | Search | Ads | Overall |
+| --- | --- | --- | --- |
+| May | 5% of 800 | 1% of 200 | 4.2% |
+| June | 6% of 400 | 1.5% of 1,600 | 2.4% |
+
+Both sources convert better in June. The overall rate falls because ads grew from 20% to 80% of the visits.
+
+**Mock interview:**
+
+**Interviewer:** Conversion fell from 4.2% to 2.4% in a month. The design team says the new page is better. Who is right?
+
+**Candidate:** Both may be. I would first split the visits by source, because the mix may have changed.
+
+**Interviewer:** Search went from 5% to 6%, ads from 1% to 1.5%.
+
+**Candidate:** Then each source improved, and the total fell because more visits now come from ads, which convert less. I would show the June rates with the May mix: 0.8 times 6% plus 0.2 times 1.5% is 5.1%, up from 4.2%.
+
+**Interviewer:** So the new page caused the gain?
+
+**Candidate:** The split does not prove that. The ads may target other people now, or June may differ from May. A randomized test of the two pages would tell.
+
+**Interviewer:** Should I always split by group?
+
+**Candidate:** No. If the page itself changes who ends up in a group, splitting hides part of its effect. I split by things that were fixed before the change.
+
+## How does selection bias change an answer?
+<!-- id: stat-selection-bias | related: stat-mean-filling, stat-bad-controls, stat-simpson, dc-reservoir-sampling -->
+
+Selection bias appears when the chance of being in your data depends on the thing you measure. More data does not help: a larger biased sample is wrong with more confidence. Ask how a row got into the table, and who could never get in. Common cases are surveys that only some people answer, studies of customers who stayed, and labels that exist only for approved cases.
+
+**Example:** 40% of 100,000 users are happy. 10% of the happy users and 30% of the unhappy ones answer a survey. Of the 22,000 answers, only 18% are happy.
+
+**Mock interview:**
+
+**Interviewer:** We have 22,000 survey answers and only 18% are happy. That is a large sample. Should we worry?
+
+**Candidate:** I would first ask how many people got the survey. If 100,000 did, 78% did not answer, and unhappy people may be more eager to reply.
+
+**Interviewer:** How would you check that?
+
+**Candidate:** I compare people who answered with those who did not on things we know for both, such as usage and refunds. I would also pick a small random group and follow up until most of them answer.
+
+**Interviewer:** Can't we just reweight?
+
+**Candidate:** Weights fix differences we can see, such as age or plan. They do not fix it if, among similar users, the unhappy ones still reply more.
+
+**Interviewer:** What is the use of the 22,000 answers then?
+
+**Candidate:** They are good for finding which problems exist. They are poor for saying how common a problem is.

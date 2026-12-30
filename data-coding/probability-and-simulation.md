@@ -3,7 +3,7 @@
 Compute a probability exactly, draw random values, and estimate by repetition what has no easy formula. Every simulation takes its own `random.Random(seed)`, so each printed number can be reproduced. Code: [`probability_and_simulation.py`](probability_and_simulation.py).
 
 ## How do you check whether counts fit a Poisson model?
-<!-- id: dc-distributions | related: dc-binomial-pmf, dc-sampling, stat-distributions, stat-poisson -->
+<!-- id: dc-distributions | related: dc-binomial-pmf, dc-sampling, stat-distributions, stat-overdispersion -->
 
 **Task:** A help desk logs the number of tickets per hour. Compare the counts with a Poisson distribution of the same mean. Which model belongs to which kind of data is in [the table of distributions](../statistics/probability-and-distributions.md#which-distributions-come-up-most-and-what-does-each-one-model).
 
@@ -171,7 +171,7 @@ def binomial_pmf_logs(successes, trials, p):
 **Candidate:** For small n it must agree with the direct version. For any n, the probabilities of all counts must add up to 1. And p of 0 or 1 needs its own branch, because the log of 0 does not exist.
 
 ## How do you turn uniform random numbers into other distributions?
-<!-- id: dc-sampling | related: dc-distributions, dc-weighted-sampling, stat-distributions, stat-clt -->
+<!-- id: dc-sampling | related: dc-distributions, dc-weighted-sampling, stat-distributions, stat-sample-mean -->
 
 **Task:** `rng.random()` is the only source of randomness. Draw Bernoulli, binomial, exponential and normal values.
 
@@ -591,7 +591,7 @@ def shared_birthday_exact(people):
 **Candidate:** The exact formula gives 0.4757 for 22 and 0.5073 for 23, so from 23. I would not use the simulation for this, because its noise is close to the distance from one half.
 
 ## How do you know how far to trust a simulated number?
-<!-- id: dc-simulation-error | related: dc-birthday, dc-expected-flips, dc-bootstrap, stat-confidence-interval, stat-clt -->
+<!-- id: dc-simulation-error | related: dc-birthday, dc-expected-flips, dc-bootstrap, stat-confidence-interval, stat-sample-mean -->
 
 **Task:** Five cards are dealt from a deck of 52. You win if at least two of them have the same rank. Decide by simulation if the bet is in your favor.
 

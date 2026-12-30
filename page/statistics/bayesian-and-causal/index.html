@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bayesian and causal reasoning: statistics interview questions | AI interview prep</title>
-<meta name="description" content="5 statistics interview questions on Bayesian and causal reasoning, with answers and mock interviews: How do Bayesian and frequentist statistics differ? What is Markov chain Monte Carlo?">
+<meta name="description" content="5 statistics interview questions on Bayesian and causal reasoning, with answers and mock interviews: Why is correlation not causation? How much does a prior change the answer?">
 <link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/bayesian-and-causal/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bayesian and causal reasoning: statistics interview questions | AI interview prep">
-<meta property="og:description" content="5 statistics interview questions on Bayesian and causal reasoning, with answers and mock interviews: How do Bayesian and frequentist statistics differ? What is Markov chain Monte Carlo?">
+<meta property="og:description" content="5 statistics interview questions on Bayesian and causal reasoning, with answers and mock interviews: Why is correlation not causation? How much does a prior change the answer?">
 <meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/bayesian-and-causal/">
 <meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,78 +20,7 @@
 <header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
 <main>
 <h1>Bayesian and causal reasoning: statistics interview questions</h1>
-<ul class="toc"><li><a href="#stat-bayesian-vs-frequentist">How do Bayesian and frequentist statistics differ?</a></li><li><a href="#stat-mcmc">What is Markov chain Monte Carlo?</a></li><li><a href="#stat-correlation-causation">Why is correlation not causation?</a></li><li><a href="#stat-causal-inference">What is causal inference?</a></li><li><a href="#stat-sem">What is structural equation modeling?</a></li></ul>
-<section id="stat-bayesian-vs-frequentist">
-<h2>How do Bayesian and frequentist statistics differ?</h2>
-<details><summary>Answer</summary>
-<p>A frequentist treats the unknown parameter as a fixed number and probability as a long-run frequency. Uncertainty comes from imagining repeated samples. A Bayesian describes the parameter itself with a probability distribution: start with a prior belief, multiply by the likelihood of the data and get a posterior.</p>
-<p><span class="tex" data-block="1">\text{posterior} \propto \text{likelihood} \times \text{prior}</span></p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Frequentist</th>
-<th>Bayesian</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Parameter</td>
-<td>Fixed, unknown</td>
-<td>Has a distribution</td>
-</tr>
-<tr>
-<td>Prior</td>
-<td>Not used</td>
-<td>Required</td>
-</tr>
-<tr>
-<td>Result</td>
-<td>Estimate, p-value, confidence interval</td>
-<td>Posterior, credible interval</td>
-</tr>
-<tr>
-<td>95% interval means</td>
-<td>95% of such intervals contain the truth</td>
-<td>95% probability that the parameter is inside, given the model and prior</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example:</strong> A coin lands heads 7 times in 10. The frequentist estimate is 0.7, and the two-sided p-value for a fair coin is 0.34, so there is no evidence of bias. A Bayesian with a flat prior gets a Beta(8, 4) posterior: mean 0.67, 95% credible interval 0.39 to 0.89, and an 89% probability that the coin favors heads.</p>
-</details>
-<details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> A coin gives 7 heads in 10 flips. How would a frequentist and a Bayesian describe it?</p>
-<p><strong>Candidate:</strong> The frequentist estimates 0.7 and asks how odd 7 of 10 is for a fair coin. The p-value is 0.34, so there is no evidence against fairness. The Bayesian starts with a prior, say flat, and gets a posterior with mean 0.67. From it I can say there is an 89% probability the coin favors heads.</p>
-<p><strong>Interviewer:</strong> Those sound like opposite conclusions.</p>
-<p><strong>Candidate:</strong> They answer different questions. The first is how surprising the data is if the coin is fair. The second is how plausible each bias is. With a flat prior, I also said that a fair coin is nothing special. For a real coin, I would use a prior centered tightly on 0.5, and the posterior would barely move.</p>
-<p><strong>Interviewer:</strong> Isn't the prior just a way to get the answer you want?</p>
-<p><strong>Candidate:</strong> It can be abused, so I would state it and show the result under a few priors. With plenty of data the prior matters little.</p>
-<p><strong>Interviewer:</strong> When would you choose Bayesian methods?</p>
-<p><strong>Candidate:</strong> With little data and real prior knowledge, with many small groups that should share information, or when a decision needs a direct probability. For a standard large A/B test, the frequentist route is simple and well understood.</p>
-</details>
-<p><a href="../../#stat-bayesian-vs-frequentist">Mark done or take notes</a></p>
-</section>
-<section id="stat-mcmc">
-<h2>What is Markov chain Monte Carlo?</h2>
-<details><summary>Answer</summary>
-<p>MCMC draws samples from a distribution you can score but cannot sample directly. It is mostly used for Bayesian posteriors, where the normalizing constant is too hard to compute. It builds a random walk whose long-run visits match the target distribution. Then any quantity, such as a mean or an interval, is computed from the samples.</p>
-<p>The Metropolis algorithm is the simplest version, for a symmetric proposal:</p>
-<ol>
-<li>From the current point, propose a random nearby point.</li>
-<li>If the target density is higher there, move.</li>
-<li>If it is lower, move with probability equal to the ratio of the two densities. Otherwise stay and count the current point again.</li>
-</ol>
-<p>Only the ratio is needed, so the unknown constant cancels.</p>
-<p><strong>Example:</strong> The posterior for a coin with 7 heads in 10 flips and a flat prior is proportional to p⁷(1 - p)³. A Metropolis run of 100,000 steps on that expression gives a mean of about 0.667. The exact answer is 8 / 12 = 0.667.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;What is burn-in?&quot;</em> The first samples depend on the starting point, so they are thrown away.</li>
-<li><em>&quot;How do you know it converged?&quot;</em> Run several chains from different starts and compare them. The R-hat statistic should be close to 1. Also check the effective sample size, because neighboring samples are correlated.</li>
-<li><em>&quot;What is used in practice?&quot;</em> Hamiltonian Monte Carlo and its NUTS variant, in tools such as Stan and PyMC. They use gradients and take longer, better steps.</li>
-</ul>
-</details>
-<p><a href="../../#stat-mcmc">Mark done or take notes</a></p>
-</section>
+<ul class="toc"><li><a href="#stat-correlation-causation">Why is correlation not causation?</a></li><li><a href="#stat-prior">How much does a prior change the answer?</a></li><li><a href="#stat-bad-controls">Which variables should you not control for?</a></li><li><a href="#stat-diff-in-diff">When can you trust a difference in differences?</a></li><li><a href="#stat-cutoff">A reward starts at 100 points. How do you measure its effect?</a></li></ul>
 <section id="stat-correlation-causation">
 <h2>Why is correlation not causation?</h2>
 <details><summary>Answer</summary>
@@ -100,14 +29,14 @@
 <p><strong>Example:</strong> People who own a running watch run more each week than people who do not. The watch may motivate them. But keen runners are also the ones who buy such watches. To separate the two, hand out watches by lottery and compare the winners with the losers.</p>
 <p><strong>Follow-ups:</strong></p>
 <ul>
-<li><em>&quot;Pearson or Spearman?&quot;</em> Pearson asks how close the points are to a line. Spearman applies the same formula to ranks, so any relationship that never changes direction scores high, and outliers matter less. For x from 1 to 10 and y = x³, Pearson is 0.93 and Spearman is exactly 1.</li>
+<li><em>&quot;Pearson or Spearman?&quot;</em> Pearson asks how close the points are to a line. Spearman applies the same formula to ranks, so any relationship that never changes direction scores close to 1 or -1, and outliers matter less. For x from 1 to 10 and y = x³, Pearson is 0.93 and Spearman is exactly 1.</li>
 </ul>
 </details>
 <details><summary>Mock interview</summary>
 <p><strong>Interviewer:</strong> Employees with a fitness watch walk 2,000 more steps a day. Should the company buy one for everybody?</p>
 <p><strong>Candidate:</strong> The gap alone does not support that. People who like to move are more likely to buy a watch, so motivation could explain all of it. It is a confounder: it affects both owning a watch and walking.</p>
 <p><strong>Interviewer:</strong> What evidence would convince you?</p>
-<p><strong>Candidate:</strong> A lottery. Offer watches to a random half of the volunteers and measure everyone's steps the same way, for example with their phones. Chance spreads motivated people over both halves, so a remaining gap comes from the watch.</p>
+<p><strong>Candidate:</strong> A lottery. Offer watches to a random half of the volunteers and measure everyone's steps the same way, for example with their phones. Chance spreads motivated people over both halves, so a gap larger than chance would produce comes from the watch.</p>
 <p><strong>Interviewer:</strong> The watches are already ordered, and offices get them in different months.</p>
 <p><strong>Candidate:</strong> That helps. I can compare how steps change in the offices that got watches with the change in offices still waiting. It assumes that both would have followed the same trend, so I would check that they did in the months before.</p>
 <p><strong>Interviewer:</strong> Suppose motivation is not the reason. What else could create the gap?</p>
@@ -115,67 +44,150 @@
 </details>
 <p><a href="../../#stat-correlation-causation">Mark done or take notes</a></p>
 </section>
-<section id="stat-causal-inference">
-<h2>What is causal inference?</h2>
+<section id="stat-prior">
+<h2>How much does a prior change the answer?</h2>
 <details><summary>Answer</summary>
-<p>Causal inference estimates what an action changes. For each unit there are two possible outcomes, with and without the action, and only one is ever seen. The work is to find a fair stand-in for the missing one.</p>
+<p>A lot with little data, and hardly at all with much data. A prior acts like extra data that you had before. For a rate, a Beta(a, b) prior counts as a successes and b failures. After k successes in n trials, the mean estimate is <span class="tex" data-block="0">(a + k) / (a + b + n)</span>.</p>
+<p><strong>Example:</strong> Past campaigns had a click rate near 5%, which you write as Beta(2, 38), worth 40 views. A new campaign has 3 clicks in 20 views.</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Idea</th>
-<th>Main assumption</th>
+<th>Data</th>
+<th>Raw rate</th>
+<th>With the prior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Randomized experiment</td>
-<td>Chance decides who is treated</td>
-<td>Units do not affect each other</td>
+<td>3 of 20</td>
+<td>15%</td>
+<td>5 / 60 = 8.3%</td>
 </tr>
 <tr>
-<td>Regression or matching</td>
-<td>Compare units with the same confounders</td>
-<td>All confounders are measured</td>
-</tr>
-<tr>
-<td>Difference-in-differences</td>
-<td>Compare changes over time in two groups</td>
-<td>Trends would have been parallel</td>
-</tr>
-<tr>
-<td>Instrumental variable</td>
-<td>Use an outside push that affects only the treatment</td>
-<td>The push affects the outcome only through the treatment</td>
-</tr>
-<tr>
-<td>Regression discontinuity</td>
-<td>Compare units just above and below a cutoff</td>
-<td>Units cannot fine-tune their side of the cutoff</td>
+<td>300 of 2,000</td>
+<td>15%</td>
+<td>302 / 2,040 = 14.8%</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Example:</strong> A free shipping rule starts at 50 dollars. Customers just above and just below that amount are alike, so comparing their return rate estimates the effect of free shipping near the cutoff. If customers add small items to reach 50 dollars, the comparison breaks.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;Should you control for every variable you have?&quot;</em> No. Controlling for something the treatment changes hides part of the effect. Controlling for a common result of treatment and outcome (a collider) creates a false link.</li>
-<li><em>&quot;What is Simpson's paradox?&quot;</em> A trend in every group that reverses when the groups are pooled, because the group sizes differ. The causal story tells you which view is right.</li>
-</ul>
 </details>
-<p><a href="../../#stat-causal-inference">Mark done or take notes</a></p>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> A new campaign has 3 clicks in 20 views. Is it three times better than the usual 5%?</p>
+<p><strong>Candidate:</strong> I doubt it. With 20 views, one click more or less moves the rate by 5 points. Using our past campaigns as a prior, I estimate about 8%.</p>
+<p><strong>Interviewer:</strong> Where do the 40 extra views come from?</p>
+<p><strong>Candidate:</strong> From how much past campaigns differed. If they were all close to 5%, the prior should count for more views. If they varied widely, for fewer.</p>
+<p><strong>Interviewer:</strong> Isn't that subjective?</p>
+<p><strong>Candidate:</strong> It is an assumption that I can show and test. I would repeat the result with a weaker and a stronger prior. If the decision changes, the data is too thin to decide.</p>
+<p><strong>Interviewer:</strong> When would you skip the prior?</p>
+<p><strong>Candidate:</strong> With 2,000 views it moves the rate by 0.2 points, so it no longer matters.</p>
+</details>
+<p><a href="../../#stat-prior">Mark done or take notes</a></p>
 </section>
-<section id="stat-sem">
-<h2>What is structural equation modeling?</h2>
+<section id="stat-bad-controls">
+<h2>Which variables should you not control for?</h2>
 <details><summary>Answer</summary>
-<p>Structural equation modeling (SEM) fits several linked regression equations at once. It has two parts. A measurement model ties hidden concepts, such as satisfaction, to the items that measure them. A structural model describes how those concepts affect each other. The fit is judged by how well the model reproduces the observed covariances.</p>
-<p><strong>Example:</strong> Three survey items measure &quot;ease of use&quot; and three measure &quot;satisfaction&quot;. An SEM estimates how well each item reflects its concept, and how strongly ease of use predicts satisfaction, with measurement noise taken into account.</p>
+<p>Do not control for anything that the treatment changes, or for a common result of the treatment and the outcome. Control for causes that both share. More controls are not always safer.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Picture</th>
+<th>Control?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confounder</td>
+<td>treatment ← Z → outcome</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Mediator</td>
+<td>treatment → Z → outcome</td>
+<td>no, if you want the total effect</td>
+</tr>
+<tr>
+<td>Collider</td>
+<td>treatment → Z ← outcome</td>
+<td>no, it creates a false link</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> A company hires people if skill plus charm is high enough. In a simulation with normal scores, the two are unrelated among all applicants. Among the 14% who are hired, their correlation is -0.68. The hiring rule is the collider: a hired person with little charm must have a lot of skill.</p>
 <p><strong>Follow-ups:</strong></p>
 <ul>
-<li><em>&quot;Does a good fit prove the arrows are causal?&quot;</em> No. Different arrow directions can fit the same data equally well. The direction comes from theory or design.</li>
-<li><em>&quot;How does it differ from ordinary regression?&quot;</em> A variable can be an outcome in one equation and an input in another, and concepts can be hidden. Ordinary regression has one outcome and treats inputs as measured without error.</li>
+<li><em>&quot;You want the effect of training on pay. Do you control for the job title?&quot;</em> Not for the total effect. Training may raise pay through a better title, and the control removes that part.</li>
+<li><em>&quot;How do you decide which role a variable has?&quot;</em> From knowledge of how the data came about, drawn as a graph. The correlations alone cannot tell.</li>
 </ul>
 </details>
-<p><a href="../../#stat-sem">Mark done or take notes</a></p>
+<p><a href="../../#stat-bad-controls">Mark done or take notes</a></p>
+</section>
+<section id="stat-diff-in-diff">
+<h2>When can you trust a difference in differences?</h2>
+<details><summary>Answer</summary>
+<p>When the two groups would have moved in parallel without the change. You compare how much each group changed, so a fixed gap between them does no harm. A gap that was already growing does. You cannot prove the assumption, but you can look at the time before the change: the gap should be steady there.</p>
+<p><strong>Example:</strong> Store A gets a new layout before month 4. Store B does not. The table shows average sales per day.</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Store A</td>
+<td>18</td>
+<td>19</td>
+<td>20</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Store B</td>
+<td>16</td>
+<td>17</td>
+<td>18</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Gap</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>The estimate is (26 - 20) - (21 - 18) = 3. Now suppose store A had sold 14, 17 and 20 before. The estimate is still 3, but the gap was already growing by 2 a month: -2, 0, 2. Only 1 of the 3 is more than that trend.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;How sure can you be with two stores?&quot;</em> Not very. Anything that happens to only one store in month 4 looks like the effect. More stores in both groups help. If store A takes customers from store B, the estimate is also too high.</li>
+<li><em>&quot;Store A was chosen because month 3 was bad. Does it matter?&quot;</em> Yes. A bad month tends to be followed by a better one, so the estimate is too high.</li>
+<li><em>&quot;Does the scale matter?&quot;</em> Yes. Two groups that start at different levels and both grow by 10% are parallel in logs, but not in sales.</li>
+</ul>
+</details>
+<p><a href="../../#stat-diff-in-diff">Mark done or take notes</a></p>
+</section>
+<section id="stat-cutoff">
+<h2>A reward starts at 100 points. How do you measure its effect?</h2>
+<details><summary>Answer</summary>
+<p>Compare people just above the limit with people just below it. They are almost the same, except for the reward. Fit a line on each side near the limit: the jump at the limit is the effect. This is a regression discontinuity. It works if people cannot place themselves exactly on one side, and if nothing else changes at the same limit.</p>
+<p><strong>Example:</strong> Customers with 100 points or more get free shipping. Near the limit, the line from below reaches 8 orders a year at 100 points, and the line from above starts at 10. The effect is 2 orders a year. All customers with free shipping average 15 orders and all others 5, but that gap of 10 mixes the effect with who they are. Count only orders placed after the points were checked.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> Customers with free shipping order three times as often. Does free shipping cause that?</p>
+<p><strong>Candidate:</strong> Probably not all of it. Customers get it by collecting points, so they were active before. I would compare those just above 100 points with those just below.</p>
+<p><strong>Interviewer:</strong> What could break that?</p>
+<p><strong>Candidate:</strong> Customers who know the rule may buy something small to reach 100. I would check for a jump in the number of customers right at the limit.</p>
+<p><strong>Interviewer:</strong> You find an effect of 2 orders a year. Does it hold for everyone?</p>
+<p><strong>Candidate:</strong> Not necessarily. I measured it only for customers near 100 points. For new customers it may be very different.</p>
+<p><strong>Interviewer:</strong> How near is near?</p>
+<p><strong>Candidate:</strong> It is a trade. A narrow window is fairer, but has fewer people. I would show the result for several widths. If it changes a lot with the width, I do not trust it.</p>
+</details>
+<p><a href="../../#stat-cutoff">Mark done or take notes</a></p>
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

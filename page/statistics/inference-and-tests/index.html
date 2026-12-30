@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inference and hypothesis tests: statistics interview questions | AI interview prep</title>
-<meta name="description" content="8 statistics interview questions on Inference and hypothesis tests, with answers and mock interviews: What does the central limit theorem say? What is a confidence interval, and how do you read it?">
+<meta name="description" content="9 statistics interview questions on Inference and hypothesis tests, with answers and mock interviews: What is the bootstrap, and when do you use it?">
 <link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/inference-and-tests/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Inference and hypothesis tests: statistics interview questions | AI interview prep">
-<meta property="og:description" content="8 statistics interview questions on Inference and hypothesis tests, with answers and mock interviews: What does the central limit theorem say? What is a confidence interval, and how do you read it?">
+<meta property="og:description" content="9 statistics interview questions on Inference and hypothesis tests, with answers and mock interviews: What is the bootstrap, and when do you use it?">
 <meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/inference-and-tests/">
 <meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,54 +20,12 @@
 <header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
 <main>
 <h1>Inference and hypothesis tests: statistics interview questions</h1>
-<ul class="toc"><li><a href="#stat-clt">What does the central limit theorem say?</a></li><li><a href="#stat-confidence-interval">What is a confidence interval, and how do you read it?</a></li><li><a href="#stat-bootstrap">What is the bootstrap, and when do you use it?</a></li><li><a href="#stat-p-value">What is a p-value?</a></li><li><a href="#stat-errors">What are type I and type II errors, and what is power?</a></li><li><a href="#stat-t-test">How does a t-test work, and which version do you pick?</a></li><li><a href="#stat-parametric-tests">When do you pick a non-parametric test over a parametric one?</a></li><li><a href="#stat-ab-testing">How do you design an A/B test?</a></li></ul>
-<section id="stat-clt">
-<h2>What does the central limit theorem say?</h2>
-<details><summary>Answer</summary>
-<p>Take many random samples of size n and compute the mean of each one. The central limit theorem describes how those means spread out: for large n they follow a nearly normal curve, even if single values do not. The curve is centered at the true mean and its width is the standard error, σ / √n. The values must be independent and have a finite variance. Because of this, tests and intervals for a mean work on data that is far from bell-shaped.</p>
-<p><strong>Example:</strong> One die roll is uniform: every face is equally likely. The average of 50 rolls is close to normal, centered at 3.5 with a standard error of 1.708 / √50 = 0.24.</p>
-</details>
-<details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> Why can you put a normal-based interval around the average of dice rolls? A die is not normal.</p>
-<p><strong>Candidate:</strong> The interval is about the average, not about one roll. If I repeat the experiment of 50 rolls again and again, the averages pile up in a bell shape around 3.5. Its width is σ over the square root of n, here about 0.24.</p>
-<p><strong>Interviewer:</strong> If I roll a million times, does the histogram of the rolls become a bell?</p>
-<p><strong>Candidate:</strong> No, it stays flat, with about a sixth of the rolls on each face. More rolls only make the average more precise.</p>
-<p><strong>Interviewer:</strong> Is n equal to 30 enough?</p>
-<p><strong>Candidate:</strong> For a symmetric variable such as a die, even 10 is fine. For moderate skew, 30 is a common guide. For revenue per user, where a few people spend most of the money, it can take thousands. I can check by simulation: resample the data and look at the shape of the means.</p>
-<p><strong>Interviewer:</strong> When does it break?</p>
-<p><strong>Candidate:</strong> With dependent values, σ over √n is the wrong width. Strongly related measurements carry less information than their count suggests. And with infinite variance, as in a Cauchy distribution, the average never settles down.</p>
-</details>
-<p><a href="../../#stat-clt">Mark done or take notes</a></p>
-</section>
-<section id="stat-confidence-interval">
-<h2>What is a confidence interval, and how do you read it?</h2>
-<details><summary>Answer</summary>
-<p>A confidence interval gives a range of plausible values for an unknown quantity, computed from a sample. For a mean with a large sample, the central limit theorem gives:</p>
-<p><span class="tex" data-block="1">\bar{x} \pm 1.96 \cdot \frac{s}{\sqrt{n}}</span></p>
-<p>The 95% is the success rate of the recipe. Draw a fresh sample every day and compute an interval from each: in the long run, 95 of every 100 intervals cover the true mean and 5 miss it. Larger samples give narrower intervals.</p>
-<p><strong>Example:</strong> A phone model is tested in 64 battery runs. The average is 8.2 hours and the standard deviation is 1.6 hours. The standard error is 1.6 / √64 = 0.2, so the interval is 8.2 ± 0.39, from 7.81 to 8.59 hours.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;What changes with only 10 values?&quot;</em> Use the t distribution instead of 1.96. For 10 values the multiplier is about 2.26, so the interval is wider. The data must also be roughly normal.</li>
-</ul>
-</details>
-<details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> 64 battery tests average 8.2 hours, with a standard deviation of 1.6. How precise is that average?</p>
-<p><strong>Candidate:</strong> The standard error is 1.6 over 8, which is 0.2 hours. A 95% interval is the mean plus or minus about 0.39, so roughly 7.8 to 8.6 hours.</p>
-<p><strong>Interviewer:</strong> Can I print &quot;95% chance that the true average is between 7.8 and 8.6&quot;?</p>
-<p><strong>Candidate:</strong> Strictly, no. In this framework the true average is a fixed number, and it is either in that range or not. The 95% belongs to the procedure, which covers the truth in 95% of repeated samples. A Bayesian credible interval would allow your sentence, but it needs a prior.</p>
-<p><strong>Interviewer:</strong> Marketing wants plus or minus 0.2 instead of 0.39.</p>
-<p><strong>Candidate:</strong> That is about half the width. The width falls with the square root of n, so I need about four times as many runs, around 256.</p>
-<p><strong>Interviewer:</strong> And an interval for the median?</p>
-<p><strong>Candidate:</strong> I can read one from the sorted data. Each value falls below the true median with probability one half, so the number below it follows a Binomial(n, 1/2). For 64 values, the 24th and the 41st smallest form an interval with at least 95% coverage, whatever the shape of the distribution. The bootstrap is an alternative.</p>
-</details>
-<p><a href="../../#stat-confidence-interval">Mark done or take notes</a></p>
-</section>
+<ul class="toc"><li><a href="#stat-bootstrap">What is the bootstrap, and when do you use it?</a></li><li><a href="#stat-t-test">How does a t-test work, and which version do you pick?</a></li><li><a href="#stat-sample-mean">How large must a sample be before you can use a normal interval?</a></li><li><a href="#stat-confidence-interval">Two confidence intervals overlap. Are the values the same?</a></li><li><a href="#stat-p-value">The p-value is 0.03. What may you conclude?</a></li><li><a href="#stat-multiple-testing">You test 20 metrics and one is significant. What now?</a></li><li><a href="#stat-effect-size">When is a significant result not important?</a></li><li><a href="#stat-max-likelihood">How does maximum likelihood estimate a parameter?</a></li><li><a href="#stat-unclear-result">The test is unclear, and the team wants a yes or no. What do you say?</a></li></ul>
 <section id="stat-bootstrap">
 <h2>What is the bootstrap, and when do you use it?</h2>
 <details><summary>Answer</summary>
 <p>The bootstrap treats your sample as if it were the population. Pick n values from it at random, putting each one back after it is picked, and calculate the statistic on this resample. Do that thousands of times. The spread of the results shows how much the statistic would vary between real samples, and their 2.5th and 97.5th percentiles make a 95% interval. The same recipe works for a median, a ratio, AUC or F1.</p>
-<p><strong>Example:</strong> Eleven support calls last 3, 4, 4, 5, 6, 7, 7, 8, 9, 11 and 60 minutes. The median is 7 minutes, and 10,000 resamples with one fixed seed give a 95% interval of 4 to 9. The mean is 11.3 minutes, with an interval of about 5.4 to 21.5. The mean is much less certain, because it depends on how many times the 60 is drawn.</p>
+<p><strong>Example:</strong> Eleven support calls last 3, 4, 4, 5, 6, 7, 7, 8, 9, 11 and 60 minutes. The median is 7 minutes, and 10,000 resamples with one fixed seed give a 95% interval of 4 to 9. The mean is 11.3 minutes, with an interval of about 5.4 to 21.5. The mean is much less certain, because it depends on how many times the 60 is drawn. With only 11 calls, read both intervals as rough.</p>
 </details>
 <details><summary>Mock interview</summary>
 <p><strong>Interviewer:</strong> Your model has an F1 of 0.82 on the test set. How sure are you about that number?</p>
@@ -80,69 +38,6 @@
 <p><strong>Candidate:</strong> With very small samples, because they do not represent the population. For extremes such as the maximum, because a resample can never exceed the largest value seen. And with dependent rows, such as many rows per user. Then I would resample whole users.</p>
 </details>
 <p><a href="../../#stat-bootstrap">Mark done or take notes</a></p>
-</section>
-<section id="stat-p-value">
-<h2>What is a p-value?</h2>
-<details><summary>Answer</summary>
-<p>Start by assuming the null hypothesis: there is no effect. The p-value is how often, in that world, random variation alone would produce data that disagrees with the null as much as your data does, or more. If that is rare, the null looks doubtful. The usual cutoff is 0.05, set before the test. The p-value says nothing direct about how probable the null is, or how large the effect is.</p>
-<p><strong>Example:</strong> A grower tests a seed coating. Of 200 coated seeds, 172 sprout (86%). Of 200 plain seeds, 154 do (77%). A two-sided z-test gives p = 0.02. If the coating did nothing, about 2 experiments in 100 would show a gap of 9 points or more, in one direction or the other.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;What does a large p-value, such as 0.4, mean?&quot;</em> The test failed to find a difference. That does not prove there is none. The sample may have been too small to see it.</li>
-<li><em>&quot;Can a tiny p-value go with a useless effect?&quot;</em> Yes. With enough data, even a gap of 0.1 points gets a small p-value. Always show the effect with its interval.</li>
-</ul>
-</details>
-<details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> 86% of the coated seeds sprouted and 77% of the plain ones, with p = 0.02. Explain the 0.02 to me.</p>
-<p><strong>Candidate:</strong> Imagine the coating is useless and you repeat this experiment many times. About 2 in 100 repeats would still show a gap of 9 points or more, just from which seeds landed in which group. That is unusual enough to doubt that the coating is useless.</p>
-<p><strong>Interviewer:</strong> Great, so we are 98% certain that it works.</p>
-<p><strong>Candidate:</strong> The number does not say that. It was computed by assuming the coating does not work, so it cannot also be the probability of that assumption. To get such a probability, I would need a prior and Bayes' theorem.</p>
-<p><strong>Interviewer:</strong> Should the grower buy it?</p>
-<p><strong>Candidate:</strong> That depends on the size of the gain. The 95% interval for the gap runs from about 1.4 to 16.6 points. At the low end, the coating may not pay for itself. I would compare the range with its price, or test more seeds.</p>
-<p><strong>Interviewer:</strong> They tried ten coatings, and this was the best one.</p>
-<p><strong>Candidate:</strong> Then I trust it less. With ten useless coatings, the chance that at least one gets below 0.05 is about 40%, if the tests are independent. A Bonferroni correction asks for 0.05 / 10 = 0.005, and 0.02 misses that. I would retest this coating on new seeds.</p>
-</details>
-<p><a href="../../#stat-p-value">Mark done or take notes</a></p>
-</section>
-<section id="stat-errors">
-<h2>What are type I and type II errors, and what is power?</h2>
-<details><summary>Answer</summary>
-<p>A test can go wrong in two ways. The first is a false alarm, called a type I error: the null is true, but you reject it. You control its rate, α, by choosing the threshold, commonly 0.05. The second is a miss, called a type II error: there is an effect, but the test does not detect it. Its rate is β. Power is 1 - β, the chance of finding an effect that is really there.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Null is true</th>
-<th>Null is false</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Reject the null</td>
-<td>Type I error (α)</td>
-<td>Correct (power)</td>
-</tr>
-<tr>
-<td>Do not reject</td>
-<td>Correct</td>
-<td>Type II error (β)</td>
-</tr>
-</tbody>
-</table>
-<p>With a fixed sample size, lowering one error raises the other. More data lowers β without raising α.</p>
-<p><strong>Example:</strong> In a spam filter where the null is &quot;this email is fine&quot;, a type I error sends a real email to spam and a type II error lets spam through.</p>
-</details>
-<details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> Explain type I and type II errors with an example.</p>
-<p><strong>Candidate:</strong> Take a fire alarm. The null is &quot;no fire&quot;. A type I error is the alarm ringing with no fire. A type II error is a fire with no alarm.</p>
-<p><strong>Interviewer:</strong> Which is worse?</p>
-<p><strong>Candidate:</strong> It depends on the cost. For the fire alarm, a missed fire is far worse, so I accept more false alarms. For a filter that deletes email, a false alarm loses a real message, so I would be stricter.</p>
-<p><strong>Interviewer:</strong> How do you lower both?</p>
-<p><strong>Candidate:</strong> Collect more data or reduce the noise. Moving the threshold only trades one for the other.</p>
-<p><strong>Interviewer:</strong> 8% of visitors sign up. You want to detect a rise to 9%. How many visitors?</p>
-<p><strong>Candidate:</strong> With α at 0.05 and 80% power, the usual formula gives about 12,200 per group. Half the effect would need about four times as many, because the sample size grows with one over the effect squared.</p>
-</details>
-<p><a href="../../#stat-errors">Mark done or take notes</a></p>
 </section>
 <section id="stat-t-test">
 <h2>How does a t-test work, and which version do you pick?</h2>
@@ -191,69 +86,208 @@
 </details>
 <p><a href="../../#stat-t-test">Mark done or take notes</a></p>
 </section>
-<section id="stat-parametric-tests">
-<h2>When do you pick a non-parametric test over a parametric one?</h2>
+<section id="stat-sample-mean">
+<h2>How large must a sample be before you can use a normal interval?</h2>
 <details><summary>Answer</summary>
-<p>A parametric test assumes the data, or the statistic, follows a known family such as the normal, and tests its parameters. A non-parametric test makes weaker assumptions and often works on ranks or on shuffled data. Parametric tests have a little more power when their assumptions hold. Non-parametric tests are safer for small, skewed or ordinal data.</p>
+<p>There is no fixed number. The central limit theorem says that the average of many independent values with finite variance is close to normal, whatever the single values look like. How fast this happens depends on the skew. For a symmetric variable, 30 values can be plenty. For a rare event or a long tail, even hundreds may be too few. For a rate, a common check is at least 10 expected successes and 10 expected failures.</p>
+<p><strong>Example:</strong> The interval &quot;estimate plus or minus 1.96 standard errors&quot; should cover the true rate 95% of the time. The exact coverage:</p>
 <table>
 <thead>
 <tr>
-<th>Parametric</th>
-<th>Non-parametric counterpart</th>
+<th>True rate</th>
+<th>n = 30</th>
+<th>n = 100</th>
+<th>n = 1,000</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Two-sample t-test</td>
-<td>Mann-Whitney U, permutation test</td>
-</tr>
-<tr>
-<td>Paired t-test</td>
-<td>Wilcoxon signed-rank</td>
-</tr>
-<tr>
-<td>One-way ANOVA</td>
-<td>Kruskal-Wallis</td>
-</tr>
-<tr>
-<td>Pearson correlation</td>
-<td>Spearman correlation</td>
+<td>2%</td>
+<td>45%</td>
+<td>87%</td>
+<td>95%</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Example:</strong> Ten users per group rate a feature from 1 to 5. The scale is ordinal and the samples are small, so Mann-Whitney fits better than a t-test.</p>
-<p><strong>Follow-ups:</strong></p>
-<ul>
-<li><em>&quot;Does non-parametric mean no assumptions?&quot;</em> No. Most still need independent observations.</li>
-<li><em>&quot;Does Mann-Whitney compare medians?&quot;</em> Not in general. It tests whether values in one group tend to be larger. It compares medians only if the two distributions have the same shape.</li>
-</ul>
-</details>
-<p><a href="../../#stat-parametric-tests">Mark done or take notes</a></p>
-</section>
-<section id="stat-ab-testing">
-<h2>How do you design an A/B test?</h2>
-<details><summary>Answer</summary>
-<p>An A/B test splits users at random into two groups, shows each group one version and compares one metric. Random assignment makes the groups alike on average, so a difference can be credited to the change.</p>
-<ol>
-<li>State the hypothesis and one main metric. Add guardrail metrics, such as latency.</li>
-<li>Choose the smallest effect worth finding, α and power. Compute the sample size.</li>
-<li>Assign users at random and keep each user in the same group.</li>
-<li>Run for the planned time, in full weeks, so all weekdays are covered.</li>
-<li>Check that the group sizes match the plan, then compute the effect, its interval and the p-value.</li>
-</ol>
-<p><strong>Example:</strong> To detect a move from 8% to 9% with α = 0.05 and 80% power, you need about 12,200 users per group.</p>
+<p>For a true rate of 50%, 30 values already give 96%.</p>
 </details>
 <details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> We want to test a new checkout button. How do you set it up?</p>
-<p><strong>Candidate:</strong> I would randomize by user and take purchase rate as the main metric. Then I agree on the smallest lift worth launching, and compute the sample size from that lift, 5% significance and 80% power.</p>
-<p><strong>Interviewer:</strong> On day three the p-value is 0.04. Do we stop?</p>
-<p><strong>Candidate:</strong> No. Checking every day and stopping at the first good value raises the false positive rate well above 5%. I would run to the planned size, or use a sequential method that is built for early looks.</p>
-<p><strong>Interviewer:</strong> The split came out 52 to 48 on a million users. We planned 50 to 50.</p>
-<p><strong>Candidate:</strong> That is a sample ratio mismatch. On a million users, chance does not explain it. Something in assignment or logging is broken, so I would find the cause before reading any metric.</p>
-<p><strong>Interviewer:</strong> When would you not randomize by user?</p>
-<p><strong>Candidate:</strong> When users affect each other, as in a social network or a marketplace. Then I would randomize by cluster, such as a city.</p>
+<p><strong>Interviewer:</strong> You have 30 values. Is the mean normal?</p>
+<p><strong>Candidate:</strong> I cannot say from the 30 alone. If the values are roughly symmetric, the mean is close to normal. If this is a click rate of 2%, no: I expect less than one click.</p>
+<p><strong>Interviewer:</strong> What goes wrong then?</p>
+<p><strong>Candidate:</strong> More than half of such samples have no click at all. The interval is then zero wide and misses the true rate. In total it covers the truth 45% of the time, not 95%.</p>
+<p><strong>Interviewer:</strong> What do you use for rates like this?</p>
+<p><strong>Candidate:</strong> A Wilson interval or an exact binomial one. Both work with zero clicks.</p>
+<p><strong>Interviewer:</strong> Does the theorem say that the data becomes normal with more rows?</p>
+<p><strong>Candidate:</strong> No. The data keeps its shape. Only the distribution of the average gets closer to normal.</p>
 </details>
-<p><a href="../../#stat-ab-testing">Mark done or take notes</a></p>
+<p><a href="../../#stat-sample-mean">Mark done or take notes</a></p>
+</section>
+<section id="stat-confidence-interval">
+<h2>Two confidence intervals overlap. Are the values the same?</h2>
+<details><summary>Answer</summary>
+<p>Not necessarily. Two 95% intervals can overlap although the difference is significant. Compute an interval for the difference itself and check if it contains 0. A 95% interval comes from a method that catches the true value in 95% of repeated samples. It is a range of values that fit the data, not a range that holds 95% of the rows.</p>
+<p><strong>Example:</strong> Version A scores 100 and version B 107, each with a standard error of 2. The intervals are 96.1 to 103.9 and 103.1 to 110.9, so they overlap. For independent samples, the difference has a standard error of √(2² + 2²) = 2.83. Its interval is 1.5 to 12.5, which excludes 0.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> The error bars of A and B overlap, so I wrote &quot;no difference&quot;. All right?</p>
+<p><strong>Candidate:</strong> I would not write that yet. The bars describe A and B one at a time. The question is about B minus A.</p>
+<p><strong>Interviewer:</strong> The scores are 100 and 107, each with a standard error of 2.</p>
+<p><strong>Candidate:</strong> If the samples are independent, the standard error of the difference is 2.83. The interval is 7 plus or minus 5.5, so about 1.5 to 12.5. There is a difference, but its size is quite uncertain.</p>
+<p><strong>Interviewer:</strong> And if both versions ran on the same test cases?</p>
+<p><strong>Candidate:</strong> Then I use the difference per case. Easy and hard cases affect both versions, so the interval is usually narrower.</p>
+<p><strong>Interviewer:</strong> Is there a 95% chance that the true difference is between 1.5 and 12.5?</p>
+<p><strong>Candidate:</strong> Not in the strict reading. The 95% describes the method over many samples. For a probability about this one difference, I need a prior and a Bayesian interval.</p>
+</details>
+<p><a href="../../#stat-confidence-interval">Mark done or take notes</a></p>
+</section>
+<section id="stat-p-value">
+<h2>The p-value is 0.03. What may you conclude?</h2>
+<details><summary>Answer</summary>
+<p>If there were no effect and the test's assumptions held, a result at least this extreme would turn up 3% of the time. That is all. It is not the chance that there is no effect, and it says nothing about the size of the effect. How much you should believe the result also depends on how plausible the effect was before the test.</p>
+<p><strong>Example:</strong> A team tests 1,000 ideas, and 100 of them really work. With a cutoff of 0.05 and 80% power, it finds 80 of the 100. It also gets 45 false alarms from the other 900. So 36% of its 125 &quot;wins&quot; are wrong, not 5%.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> The p-value is 0.03. So the chance that our change does nothing is 3%?</p>
+<p><strong>Candidate:</strong> No. The 3% assumes that the change does nothing. It tells how rare the data would then be, not how likely that assumption is.</p>
+<p><strong>Interviewer:</strong> How would I get the number I want?</p>
+<p><strong>Candidate:</strong> I need to know how often such changes work. If 1 in 10 of your ideas works, with 80% power and a cutoff of 0.05, about 36% of all significant results are false.</p>
+<p><strong>Interviewer:</strong> That is a lot. What should we do?</p>
+<p><strong>Candidate:</strong> Repeat the important tests, use a stricter cutoff for surprising claims, and always look at the interval of the effect.</p>
+<p><strong>Interviewer:</strong> The next test gives 0.3. Is the idea dead?</p>
+<p><strong>Candidate:</strong> Not from that alone. If the interval includes gains that you would care about, the test was too small. If it includes only tiny effects, I would drop the idea.</p>
+</details>
+<p><a href="../../#stat-p-value">Mark done or take notes</a></p>
+</section>
+<section id="stat-multiple-testing">
+<h2>You test 20 metrics and one is significant. What now?</h2>
+<details><summary>Answer</summary>
+<p>One hit is what chance alone would give. With 20 independent tests at 0.05 and no real effect, you expect one false alarm, and the chance of at least one is 64%. Choose one main metric before the test. For the others, correct the cutoffs or treat them as ideas for the next test.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Controls</th>
+<th>Rule for m tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bonferroni</td>
+<td>the chance of any false alarm</td>
+<td>p ≤ α / m</td>
+</tr>
+<tr>
+<td>Benjamini-Hochberg</td>
+<td>the expected share of false alarms among the hits</td>
+<td>sort the p-values, find the largest k with p(k) ≤ kα / m, call the k smallest significant</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> For six tests, the p-values are 0.001, 0.012, 0.021, 0.04, 0.3 and 0.6. Bonferroni needs 0.0083, so only the first passes. Benjamini-Hochberg compares them with 0.0083, 0.0167, 0.025, 0.0333, 0.0417 and 0.05, so the first three pass.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Which one do you pick?&quot;</em> Bonferroni if a single false claim is costly. Benjamini-Hochberg if you screen many candidates and will check them again.</li>
+<li><em>&quot;We only looked at 20 user groups, not 20 metrics. Same thing?&quot;</em> Yes. Every group you check is another chance for a false alarm.</li>
+</ul>
+</details>
+<p><a href="../../#stat-multiple-testing">Mark done or take notes</a></p>
+</section>
+<section id="stat-effect-size">
+<h2>When is a significant result not important?</h2>
+<details><summary>Answer</summary>
+<p>When the effect is too small to matter. With enough data, almost any difference becomes significant. The reverse also happens: a small test can miss a large effect. Decide before the test which effect would change your decision, and compare the interval with that value.</p>
+<p><strong>Example:</strong> You need a gain of 1 point to pay for a feature.</p>
+<table>
+<thead>
+<tr>
+<th>Users per group</th>
+<th>Rates</th>
+<th>p-value</th>
+<th>95% interval of the gain</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2,000,000</td>
+<td>10.00% and 10.08%</td>
+<td>0.008</td>
+<td>0.02 to 0.14 points</td>
+<td>real, but too small</td>
+</tr>
+<tr>
+<td>400</td>
+<td>10% and 13%</td>
+<td>0.18</td>
+<td>-1.4 to 7.4 points</td>
+<td>unclear, test more users</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What is Cohen's d?&quot;</em> The difference of two means divided by their pooled standard deviation. It has no unit, so you can compare studies that use different scales. In a product, points or euros are easier to judge.</li>
+<li><em>&quot;How do you show that two versions are equally good?&quot;</em> Set a margin first. If the whole 90% interval lies inside plus or minus that margin, they are equivalent at the 5% level.</li>
+</ul>
+</details>
+<p><a href="../../#stat-effect-size">Mark done or take notes</a></p>
+</section>
+<section id="stat-max-likelihood">
+<h2>How does maximum likelihood estimate a parameter?</h2>
+<details><summary>Answer</summary>
+<p>Pick the parameter value under which the observed data is most probable. Write down the probability of the data as a function of the parameter, take the log so that products become sums, and find the maximum. Minimizing cross-entropy when you train a classifier is the same thing. With little data the estimate can be extreme, because it uses no other knowledge.</p>
+<p><strong>Example:</strong> Four waiting times are 2, 3, 7 and 8 minutes. For an exponential distribution with rate λ, the log-likelihood is <span class="tex" data-block="0">4 \log \lambda - 20 \lambda</span>. Its derivative, <span class="tex" data-block="0">4 / \lambda - 20</span>, is zero at λ = 0.2. That is one event per 5 minutes, which matches the mean wait.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;Is the likelihood a probability distribution over λ?&quot;</em> No. It does not have to add up to 1. With a prior, Bayes' theorem turns it into one.</li>
+<li><em>&quot;A coin shows heads 3 times out of 3. What is the estimate?&quot;</em> It is 1, which nobody believes. A prior or smoothing fixes it.</li>
+<li><em>&quot;What if the model family is wrong?&quot;</em> You get the closest member of that family, measured by KL divergence. Check the fit before you use it.</li>
+</ul>
+</details>
+<p><a href="../../#stat-max-likelihood">Mark done or take notes</a></p>
+</section>
+<section id="stat-unclear-result">
+<h2>The test is unclear, and the team wants a yes or no. What do you say?</h2>
+<details><summary>Answer</summary>
+<p>Give them a choice, not a p-value. An unclear test still rules things out: the ends of the 95% interval show a bad and a good case that fit the data. The truth can still lie outside. Compare both with the cost of being wrong. If the bad case is cheap and easy to undo, shipping can be right. If it is expensive, wait or test more.</p>
+<p><strong>Example:</strong> A new checkout changes the number of orders by -5 to +45 a day (95% interval), and the best guess is +20. Running it costs as much as 15 orders bring in.</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>At -5</th>
+<th>At +20</th>
+<th>At +45</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ship</td>
+<td>lose 20 a day</td>
+<td>gain 5 a day</td>
+<td>gain 30 a day</td>
+</tr>
+<tr>
+<td>Keep the old one</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> I run the shop. Is the new checkout better, yes or no?</p>
+<p><strong>Candidate:</strong> Probably, but maybe not enough to pay for itself. It could cost you up to about 20 orders a day, or earn you about 30.</p>
+<p><strong>Interviewer:</strong> That does not help me.</p>
+<p><strong>Candidate:</strong> More testing will not settle it soon. If the best guess stays at 20, we need about 25 times the data to tell it from 15. So the cost of a mistake should decide. How hard is it to go back?</p>
+<p><strong>Interviewer:</strong> One click.</p>
+<p><strong>Candidate:</strong> Then yes, ship it, if you can live with losing up to about 20 orders a day for a while. The best guess is a small gain. Keep a small group on the old checkout, and agree now on the drop that makes us switch back. We may not notice a small loss. If that worries you, keep the old one and test a bolder change.</p>
+<p><strong>Interviewer:</strong> The analyst before you said &quot;not significant&quot;, so I thought it did nothing.</p>
+<p><strong>Candidate:</strong> It meant that we could not tell. &quot;No effect&quot; would need a narrow range around zero, and this range is wide.</p>
+</details>
+<p><a href="../../#stat-unclear-result">Mark done or take notes</a></p>
 </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

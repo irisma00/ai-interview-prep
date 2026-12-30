@@ -234,7 +234,7 @@ def mean_of_stream(stream):
 **Candidate:** Each new value has weight 1 / count, which is almost nothing by now. I would use a window or a constant step, so old values fade.
 
 ## How do you measure the spread of a sample in code?
-<!-- id: dc-variance | related: dc-running-variance, dc-z-score, stat-variance -->
+<!-- id: dc-variance | related: dc-running-variance, dc-z-score, stat-standard-error -->
 
 **Task:** Support both conventions: divide by n for a full population, by n - 1 for a sample.
 
@@ -270,7 +270,7 @@ def std(values, ddof=1):
 - NumPy uses `ddof=0` unless told otherwise. pandas and `statistics.stdev` use n - 1. The same data then gives 6.0 in one tool and 6.928 in the other.
 
 **Follow-ups:**
-- *What does n - 1 repair?* A bias: the gaps to the sample mean are too small on average. The reason is in [variance and standard deviation](../statistics/descriptive.md#what-do-variance-and-standard-deviation-measure-and-why-divide-by-n---1).
+- *What does n - 1 repair?* A bias: the gaps to the sample mean are too small on average. The reason is in [standard deviation and standard error](../statistics/descriptive.md#when-do-you-report-a-standard-deviation-and-when-a-standard-error).
 - *When does the choice matter?* For small samples. With 5 values the sample version is 25% larger, with 50 values 2%.
 - *How do you write it without `sum` and `math`?* Two plain loops, the first for the mean and the second for the squared gaps. For the root, see [a square root with basic arithmetic](../machine-learning/coding-tasks.md#compute-a-square-root-with-basic-arithmetic).
 
@@ -392,7 +392,7 @@ def modes_one_loop(values):
 **Candidate:** The memory depends on the number of different answers, not on the rows. For a survey with few options that is tiny, and parts of the file can be counted in parallel and added.
 
 ## How do you sort numbers into histogram bins?
-<!-- id: dc-histogram | related: dc-percentile, dc-mode, stat-histogram -->
+<!-- id: dc-histogram | related: dc-percentile, dc-mode, stat-heavy-tails -->
 
 **Task:** Split the range of the data into equal bins. Return the edges and the count per bin.
 

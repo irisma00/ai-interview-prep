@@ -55,7 +55,7 @@ _No answer yet._
 _No answer yet._
 
 ## How would you A/B test a new version of an LLM application?
-<!-- id: llm-ab-testing | related: stat-ab-testing, llm-evaluation -->
+<!-- id: llm-ab-testing | related: stat-sample-size, llm-evaluation -->
 
 _No answer yet._
 

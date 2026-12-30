@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiments: statistics interview questions | AI interview prep</title>
+<meta name="description" content="6 statistics interview questions on Experiments, with answers and mock interviews: How many users does an A/B test need? Why not stop a test as soon as it is significant?">
+<link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/statistics/experiments/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Experiments: statistics interview questions | AI interview prep">
+<meta property="og:description" content="6 statistics interview questions on Experiments, with answers and mock interviews: How many users does an A/B test need? Why not stop a test as soon as it is significant?">
+<meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/statistics/experiments/">
+<meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../group.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("interview-questions-theme") || ""; } catch (_) {}</script>
+</head>
+<body>
+<header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
+<main>
+<h1>Experiments: statistics interview questions</h1>
+<ul class="toc"><li><a href="#stat-sample-size">How many users does an A/B test need?</a></li><li><a href="#stat-peeking">Why not stop a test as soon as it is significant?</a></li><li><a href="#stat-sample-ratio">An A/B test has 50,600 users in one group and 49,400 in the other. Is that a problem?</a></li><li><a href="#stat-clustered-data">One user makes many requests. How do you compute the error?</a></li><li><a href="#stat-variance-reduction">How do you make a test more sensitive without more users?</a></li><li><a href="#stat-interference">What if treated users affect the control group?</a></li></ul>
+<section id="stat-sample-size">
+<h2>How many users does an A/B test need?</h2>
+<details><summary>Answer</summary>
+<p>It depends on four things: the base rate or the noise, the smallest effect worth finding, the false alarm rate α, and the power, which is the chance to detect that effect if it exists. For two rates, each group needs about</p>
+<p><span class="tex" data-block="1">n = \frac{(z_{1-\alpha/2} + z_{\text{power}})^2 \, [p_1(1-p_1) + p_2(1-p_2)]}{(p_2 - p_1)^2}</span></p>
+<p>With α = 0.05 and 80% power, the first factor is 7.85. The effect is squared, so an effect half as large needs about four times the users.</p>
+<p><strong>Example:</strong> The base rate is 5%.</p>
+<table>
+<thead>
+<tr>
+<th>Rate to detect</th>
+<th>Users per group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6%</td>
+<td>8,155</td>
+</tr>
+<tr>
+<td>5.5%</td>
+<td>31,231</td>
+</tr>
+<tr>
+<td>5.25%</td>
+<td>122,121</td>
+</tr>
+</tbody>
+</table>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> 5% of visitors sign up. How long should we test a new form?</p>
+<p><strong>Candidate:</strong> I need two more facts: the smallest gain that would make you ship it, and the visitors per day.</p>
+<p><strong>Interviewer:</strong> Half a point, and 10,000 visitors a day.</p>
+<p><strong>Candidate:</strong> That takes about 31,000 per group, so 62,000 in total. It is a bit more than 6 days. I would run it for two full weeks, because weekends may differ and a new form can get extra attention at first.</p>
+<p><strong>Interviewer:</strong> We only have 1,000 a day.</p>
+<p><strong>Candidate:</strong> Then it takes 62 days. I would look for a larger change, a metric with less noise, or a step earlier in the funnel that more people reach.</p>
+<p><strong>Interviewer:</strong> Why 80% power?</p>
+<p><strong>Candidate:</strong> It is a habit, not a law. It means missing one in five real effects of that size. For 90%, we need about 42,000 per group.</p>
+</details>
+<p><a href="../../#stat-sample-size">Mark done or take notes</a></p>
+</section>
+<section id="stat-peeking">
+<h2>Why not stop a test as soon as it is significant?</h2>
+<details><summary>Answer</summary>
+<p>Each look is another chance for a false alarm. A p-value below 0.05 at some moment is much more likely than at one fixed moment. Fix the sample size and look once, or use a method made for repeated looks: group sequential bounds, or always-valid p-values.</p>
+<p><strong>Example:</strong> In a simulation of 20,000 tests with no effect, one look at the end gives 5% false alarms. Looking 10 times at equal steps and stopping at the first p-value below 0.05 gives 19%.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> The dashboard shows p = 0.04 on day 3 of 14. Can we ship?</p>
+<p><strong>Candidate:</strong> Was day 3 planned as a look?</p>
+<p><strong>Interviewer:</strong> No, someone checks it every day.</p>
+<p><strong>Candidate:</strong> Then 0.04 is weak evidence. If we stop at the first good day, the false alarm rate is far above 5%. With 14 daily looks it is about 22%. The effect is also likely to be overstated, because we stop on a lucky high.</p>
+<p><strong>Interviewer:</strong> But waiting costs money if the change is good.</p>
+<p><strong>Candidate:</strong> Then I would plan early looks for the next test. With an O'Brien-Fleming bound, early looks need very strong evidence, and the final look keeps almost the full 0.05.</p>
+<p><strong>Interviewer:</strong> What if the test clearly hurts users on day 3?</p>
+<p><strong>Candidate:</strong> I stop it. Protecting users is a different decision, so I set a limit for harm before the test starts.</p>
+</details>
+<p><a href="../../#stat-peeking">Mark done or take notes</a></p>
+</section>
+<section id="stat-sample-ratio">
+<h2>An A/B test has 50,600 users in one group and 49,400 in the other. Is that a problem?</h2>
+<details><summary>Answer</summary>
+<p>Yes, if the plan was an even split. The gap looks small, but chance almost never makes one this large. The standard deviation of the difference is √100,000 = 316, so 1,200 is 3.8 of them, with p = 0.00015. Something removes or adds users in one group, and those users may differ from the rest. Do not read the results before you find the cause.</p>
+<p><strong>Example:</strong> With 50,100 and 49,900 users, the gap is 0.6 standard deviations, with p = 0.53. That is normal.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;What are common causes?&quot;</em> One version crashes before it is logged, a redirect loses slow users, a bot filter reacts to one version, or users are assigned at one point and counted at another.</li>
+<li><em>&quot;Can you drop users at random until the groups are equal?&quot;</em> No. That repairs the count, not the bias. The missing users are still missing.</li>
+<li><em>&quot;Where do you look first?&quot;</em> Split the ratio by browser, country and day. If it is off in one place only, the bug is there.</li>
+</ul>
+</details>
+<p><a href="../../#stat-sample-ratio">Mark done or take notes</a></p>
+</section>
+<section id="stat-clustered-data">
+<h2>One user makes many requests. How do you compute the error?</h2>
+<details><summary>Answer</summary>
+<p>Count users, not requests. Requests of one user are alike, so they carry less information than the same number of independent ones. A formula that treats them as independent gives a standard error that is too small, and too many false alarms. If you assign users to groups at random, analyze by user: average per user, resample whole users in a bootstrap, or use cluster-robust standard errors.</p>
+<p><strong>Example:</strong> 1,000 users make 20 requests each. The correlation between two requests of one user is 0.2. The variance is 1 + 19 × 0.2 = 4.8 times what the simple formula says. The 20,000 requests are worth about 4,200 independent ones, and the true standard error is 2.2 times as large.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;The metric is clicks per view, and users have different numbers of views. What then?&quot;</em> It is a ratio of two averages. Use the delta method, or a bootstrap over users.</li>
+<li><em>&quot;Does this matter for model evaluation?&quot;</em> Yes. Ten questions about one document are a cluster. Resample documents, not questions.</li>
+</ul>
+</details>
+<p><a href="../../#stat-clustered-data">Mark done or take notes</a></p>
+</section>
+<section id="stat-variance-reduction">
+<h2>How do you make a test more sensitive without more users?</h2>
+<details><summary>Answer</summary>
+<p>Remove noise that has nothing to do with the treatment. The best source is each user's own behavior before the test. CUPED subtracts the part of the metric that the earlier value predicts:</p>
+<p><span class="tex" data-block="1">Y&#x27; = Y - \theta (X - \bar{X}), \quad \theta = \mathrm{Cov}(X, Y) / \mathrm{Var}(X)</span></p>
+<p>The variance falls to <span class="tex" data-block="0">1 - \rho^2</span> of its old value, where ρ is the correlation between before and after. The expected effect stays the same, because the random split makes X equal in both groups on average.</p>
+<p><strong>Example:</strong> Spending before and during the test correlates at 0.7. The variance falls to 51%, so the test needs about half the users.</p>
+<p><strong>Follow-ups:</strong></p>
+<ul>
+<li><em>&quot;May X come from the time of the test?&quot;</em> No. The treatment may have changed it, and then you subtract part of the effect.</li>
+<li><em>&quot;What about new users without a history?&quot;</em> CUPED does not help them. Use what you know at the start, such as country or device.</li>
+<li><em>&quot;What else helps?&quot;</em> Count only users who could see the change, cap extreme values, or choose a metric with less noise.</li>
+</ul>
+</details>
+<p><a href="../../#stat-variance-reduction">Mark done or take notes</a></p>
+</section>
+<section id="stat-interference">
+<h2>What if treated users affect the control group?</h2>
+<details><summary>Answer</summary>
+<p>Then the control group no longer shows what happens without the change, and the simple comparison is biased. This is interference. It happens in social networks, in marketplaces with limited supply, and in systems that share a cache or a budget. Randomize larger units that barely touch each other, such as cities, groups of friends or time slots.</p>
+<p><strong>Example:</strong> A taxi app gives half of its riders a discount. They order more and take cars away from the others. Treated riders go up and control riders go down, so the gap overstates the gain. If the number of cars is fixed, the total number of trips may not change at all.</p>
+</details>
+<details><summary>Mock interview</summary>
+<p><strong>Interviewer:</strong> We gave half of the riders in one city a discount, and their trips rose by 10% compared with the rest. What will a full launch bring?</p>
+<p><strong>Candidate:</strong> Probably less than 10%. Both groups share the same drivers. Some of the extra trips may have been taken from the control group.</p>
+<p><strong>Interviewer:</strong> How would you test it?</p>
+<p><strong>Candidate:</strong> I would switch the whole city between discount and no discount, in random time slots. Everyone in a slot then gets the same treatment.</p>
+<p><strong>Interviewer:</strong> What can go wrong with that?</p>
+<p><strong>Candidate:</strong> Effects can carry over from one slot to the next, so I use slots of a few hours and leave out the start of each one. The number of slots is also my sample size, not the number of trips.</p>
+<p><strong>Interviewer:</strong> Why not compare two cities?</p>
+<p><strong>Candidate:</strong> With two cities, any other difference between them looks like the effect. I would need many cities.</p>
+</details>
+<p><a href="../../#stat-interference">Mark done or take notes</a></p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../../group.js"></script>
+</body>
+</html>

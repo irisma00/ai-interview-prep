@@ -173,7 +173,7 @@ $$\text{error} = \text{bias}^2 + \text{variance} + \text{noise}$$
 **Candidate:** Not always. Test error can rise as the model grows and then fall again once it is far larger than needed to fit the data. This is called double descent.
 
 ## What is regularization, and how do L1 and L2 differ?
-<!-- id: ml-regularization | related: ml-reduce-overfitting, ml-logistic-regression, ml-dropout, stat-multicollinearity -->
+<!-- id: ml-regularization | related: ml-reduce-overfitting, ml-logistic-regression, ml-dropout, stat-correlated-features -->
 
 Regularization means adding a preference for simple solutions to training, so that the model does not follow every detail of the data. With a weight penalty, a weight may only be large if it lowers the prediction error enough to pay for itself. L1 charges for the absolute size of a weight, and L2 charges for its square. The factor $\lambda$ sets the price.
 

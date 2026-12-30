@@ -1,7 +1,7 @@
 # Probability and distributions
 
 ## How do you compute the probability of combined events?
-<!-- id: stat-combining-probabilities | related: stat-joint-marginal-conditional, stat-bayes, stat-expected-value -->
+<!-- id: stat-combining-probabilities | related: stat-uncorrelated, stat-bayes, stat-expected-value -->
 
 - **Both happen:** multiply, P(A and B) = P(A) × P(B | A). If the events are independent, the second factor is just P(B).
 - **Either happens:** add, then subtract the part counted twice, P(A or B) = P(A) + P(B) - P(A and B).
@@ -27,30 +27,8 @@
 
 **Candidate:** The opposite, as long as both are possible. Their joint probability is 0, while independence would require the product of two positive numbers. Seeing one rules out the other.
 
-## How do joint, marginal and conditional probabilities relate to each other?
-<!-- id: stat-joint-marginal-conditional | related: stat-bayes, stat-combining-probabilities -->
-
-- **Joint**, P(A, B): both happen.
-- **Marginal**, P(A): A happens, whatever B does. Sum the joint over all values of B.
-- **Conditional**, P(A | B): A happens, given that B did. It is P(A, B) / P(B).
-
-**Example:** 100 visitors:
-
-| | Bought | Did not buy | Total |
-| --- | --- | --- | --- |
-| Phone | 6 | 54 | 60 |
-| Laptop | 8 | 32 | 40 |
-| Total | 14 | 86 | 100 |
-
-The joint P(phone, bought) is 0.06. The marginal P(bought) is 0.14. The conditional P(bought | phone) is 6 / 60 = 0.10, and P(phone | bought) is 6 / 14 = 0.43.
-
-**Follow-ups:**
-
-- *"Are device and buying independent here?"* No. P(bought | phone) is 0.10, but P(bought) is 0.14. Independence needs them to be equal.
-- *"What is the chain rule?"* P(A, B, C) = P(A) × P(B | A) × P(C | A, B). Language models score a sentence this way, one token at a time.
-
 ## How do you use Bayes' theorem?
-<!-- id: stat-bayes | related: stat-joint-marginal-conditional, stat-bayesian-vs-frequentist, ml-precision-recall -->
+<!-- id: stat-bayes | related: stat-uncorrelated, stat-prior, ml-precision-recall -->
 
 A conditional probability P(A | B) looks only at the cases where B happened and asks in what share of them A happened too. Bayes' theorem links the two directions, P(A | B) and P(B | A). That matters because data often gives you one direction, such as how often a detector fires on a real defect, while the decision needs the other: how likely a defect is once the detector fires.
 
@@ -94,7 +72,7 @@ P(cracked | flagged) = 90 / 482 = 0.187. Fewer than one flagged part in five is 
 - *"What if you do not know the prior?"* Try a range. At a crack rate of 10%, the same flag would mean 56%.
 
 ## How do you compute an expected value?
-<!-- id: stat-expected-value | related: stat-distributions, stat-combining-probabilities, stat-variance -->
+<!-- id: stat-expected-value | related: stat-distributions, stat-combining-probabilities, stat-standard-error -->
 
 The expected value is a weighted average of the outcomes, with the probabilities as weights. If you repeat the random process many times, the average result settles near it. A useful property is that expectations add up without any condition: E[X + Y] = E[X] + E[Y], also for dependent X and Y.
 
@@ -130,20 +108,8 @@ E[X] = \sum_x x \, P(X = x)
 
 - *"How would you check the coat answer?"* Shuffle the numbers 0 to 9 many times, count how many land in their own position, and average the counts. Give a standard error with the average.
 
-## What is a probability distribution?
-<!-- id: stat-probability-distribution | related: stat-distributions, stat-histogram, stat-expected-value -->
-
-A probability distribution says which values a random variable can take and how likely they are. A discrete variable has a probability mass function (PMF), which gives a probability for each value, and they sum to 1. A continuous variable has a probability density function (PDF). A single point has probability 0, and the chance of landing in a range is the area under the density over that range. The total area is 1.
-
-**Example:** The number of heads in two fair flips is 0, 1 or 2 with probabilities 0.25, 0.5 and 0.25. A height has a density: the chance of exactly 170 cm is 0, but the chance of 169 to 171 cm is not.
-
-**Follow-ups:**
-
-- *"Can a density be larger than 1?"* Yes. A uniform variable on 0 to 0.5 has density 2 everywhere. Only the area must equal 1.
-- *"What is a CDF?"* The cumulative distribution function gives P(X ≤ x). It exists for both kinds and rises from 0 to 1.
-
 ## Which distributions come up most, and what does each one model?
-<!-- id: stat-distributions | related: stat-normal, stat-binomial, stat-poisson, stat-expected-value -->
+<!-- id: stat-distributions | related: stat-sample-mean, stat-rule-of-three, stat-overdispersion, stat-expected-value -->
 
 Pick the distribution from the way the data arises. These six come up most:
 
@@ -178,54 +144,8 @@ The first three count things, so they are discrete. The last three, in this form
 
 **Candidate:** It is a sum of independent Bernoulli trials. When n is large and p is not close to 0 or 1, its shape approaches the normal curve. When n is large and p is tiny, a Poisson with λ equal to n times p is a good stand-in.
 
-## What is special about the normal distribution?
-<!-- id: stat-normal | related: stat-distributions, stat-clt, stat-t-test -->
-
-The normal distribution is the symmetric bell curve, set by its mean μ and standard deviation σ. The share of values near the mean is always the same: 68% lie within one σ, 95% within about two σ, and all but 0.3% within three σ. It appears often because sums and averages of many small independent effects are close to normal.
-
-**Example:** Heights have mean 170 cm and standard deviation 10 cm. A height of 190 cm has z-score (190 - 170) / 10 = 2. About 95% of people are between 150 and 190 cm, and about 2.3% are taller than 190 cm.
-
-**Follow-ups:**
-
-- *"How do you check whether data is normal?"* Look at a Q-Q plot: normal data follows a straight line. A test such as Shapiro-Wilk also works, but with a large sample it flags tiny differences that do not matter.
-- *"What is not normal in practice?"* Incomes, session lengths and file sizes. They have heavy right tails, so the 68-95-99.7 rule fails.
-
-## When do you use a binomial distribution?
-<!-- id: stat-binomial | related: stat-distributions, stat-poisson, stat-combining-probabilities -->
-
-Use it to count successes in a fixed number of trials, when each trial is independent and has the same success probability p.
-
-```math
-P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}
-```
-
-The binomial coefficient counts the orders in which k successes can appear. The mean is np and the variance is np(1 - p).
-
-**Example:** 10 users each click with probability 0.2. The chance of exactly 2 clicks is 45 × 0.2² × 0.8⁸ = 0.302. The chance of at least one click is 1 - 0.8¹⁰ = 0.893.
-
-**Follow-ups:**
-
-- *"What if you draw without replacement?"* The trials are no longer independent, and the count is hypergeometric. If the population is much larger than the sample, the binomial is still a good approximation.
-- *"What if you count trials until the first success?"* That is geometric, with mean 1 / p.
-
-## When do you use a Poisson distribution?
-<!-- id: stat-poisson | related: stat-distributions, stat-binomial -->
-
-Use it to count events in a fixed window of time or space, when events are independent and happen at a constant average rate λ. Its mean and variance are both λ.
-
-```math
-P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}
-```
-
-**Example:** A site has 4 errors per hour on average. The chance of an hour with no errors is e⁻⁴ = 0.018. The chance of 8 or more is about 0.051, so an hour with 8 errors is unusual but not proof of a problem.
-
-**Follow-ups:**
-
-- *"How does it relate to the binomial?"* It is the limit for many trials with a small p. For n = 1000 and p = 0.004, the binomial chance of zero events is 0.0182 and the Poisson gives 0.0183.
-- *"How do you change the window?"* Scale the rate. 4 per hour is 2 per half hour.
-
 ## How does a computer make random numbers?
-<!-- id: stat-random-numbers | related: stat-distributions, stat-bootstrap, stat-mcmc -->
+<!-- id: stat-random-numbers | related: stat-distributions, stat-bootstrap, stat-prior -->
 
 Most code uses a pseudo-random number generator. It is a fixed formula that keeps an internal state, updates it on every call and returns a number computed from it. The output passes statistical tests for randomness, but it is fully determined by the starting value, the seed. The same seed gives the same sequence, which makes experiments repeatable.
 
@@ -236,3 +156,111 @@ Most code uses a pseudo-random number generator. It is a fixed formula that keep
 - *"How do you get a normal or exponential value from a uniform one?"* Inverse transform sampling: feed a uniform value u in [0, 1) through the inverse CDF. For the exponential that is -ln(1 - u) / λ. For the normal, the Box-Muller method turns two uniforms into two normals.
 - *"Can you use this for passwords or tokens?"* No. The Mersenne Twister can be predicted after enough outputs. Use a cryptographic source, such as Python's `secrets` module.
 - *"Is one seed enough to trust a result?"* It makes a run repeatable, not reliable. Run several seeds and report the spread.
+
+## Can two variables be uncorrelated but dependent?
+<!-- id: stat-uncorrelated | related: stat-covariance, stat-variance-of-sum, stat-bayes, dc-pearson -->
+
+Yes. Correlation measures only how well a straight line fits. Two variables are independent if knowing one never changes the distribution of the other. Independence implies zero correlation when the variances are finite, but not the other way around. If the two variables are jointly normal, zero correlation does imply independence.
+
+**Example:** X is -2, -1, 0, 1 or 2 with equal chance, and Y is X squared. The correlation is 0, because the left half falls as much as the right half rises. Yet X fixes Y completely.
+
+**Follow-ups:**
+
+- *"How do you find such a link?"* Plot the pair first. Mutual information and distance correlation also react to curved links.
+- *"Is it enough that both variables are normal?"* No. Take a normal X and flip its sign with a coin. Both are normal and uncorrelated, but always have the same size. The pair must be jointly normal.
+
+## What is the variance of a sum or an average?
+<!-- id: stat-variance-of-sum | related: stat-covariance, stat-standard-error, stat-expected-value, stat-clustered-data -->
+
+Means always add. Variances add only if the variables are uncorrelated. Otherwise every pair adds twice its covariance:
+
+$$\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X, Y)$$
+
+This explains why averaging helps. The average of n uncorrelated values has a variance of $\sigma^2 / n$. If every pair has correlation ρ, the variance never falls below $\rho\sigma^2$, however many values you add.
+
+**Example:** Four models each make errors with a standard deviation of 3. If the errors are uncorrelated, their average has a standard deviation of 1.5. With a correlation of 0.5 between each pair it is 2.37, and even endless models cannot get below 2.12.
+
+**Mock interview:**
+
+**Interviewer:** Four models each have an error with a standard deviation of 3. What do you gain by averaging them?
+
+**Candidate:** With uncorrelated errors, the variance falls from 9 to 9 / 4, so the standard deviation is 1.5.
+
+**Interviewer:** They were trained on the same data.
+
+**Candidate:** Then their errors are probably correlated. At a correlation of 0.5 the variance is 9 / 4 times (1 + 3 times 0.5), which is 5.6. The standard deviation is 2.37.
+
+**Interviewer:** Would 100 such models solve it?
+
+**Candidate:** No. The variance approaches 0.5 times 9, so the standard deviation stays above 2.12. I would rather add models that make different mistakes, for example with other features. Random forests do this by giving each split a random set of features.
+
+**Interviewer:** What if two errors are negatively correlated?
+
+**Candidate:** Then they cancel in part, and the average does better than in the uncorrelated case.
+
+## No failures in 300 runs: how high can the failure rate be?
+<!-- id: stat-rule-of-three | related: stat-confidence-interval, stat-distributions, stat-prior, agent-reliability -->
+
+Zero failures do not mean a rate of zero. With n clean independent runs, the 95% upper limit for the rate is about 3 / n. It comes from asking which rate p would give a clean series only 5% of the time: $(1 - p)^n = 0.05$. The usual interval, the estimate plus or minus two standard errors, fails here, because it has a width of zero.
+
+**Example:** After 300 clean runs the limit is 3 / 300 = 1%. A system that fails once in 200 runs would still pass all 300 with a chance of 22%.
+
+**Mock interview:**
+
+**Interviewer:** Our agent finished 300 test tasks without an unsafe action. Can we say it is safe?
+
+**Candidate:** We can say, with 95% confidence, that the rate of unsafe actions is below 1%, for tasks like these. That is the rule of three: 3 divided by 300.
+
+**Interviewer:** How many tasks for a limit of 0.1%?
+
+**Candidate:** About 3,000 clean ones.
+
+**Interviewer:** One of the 3,000 fails. What then?
+
+**Candidate:** The rule no longer applies. An exact binomial interval still works, and I would look at that failure closely, because its cause may matter more than the rate.
+
+**Interviewer:** Are you happy with the 3,000 as evidence?
+
+**Candidate:** Only if they are independent and look like real use. If they are 30 tasks repeated 100 times, I learned about 30 tasks. And attackers choose rare inputs on purpose, so I would test those separately.
+
+## What if counts vary more than a Poisson model allows?
+<!-- id: stat-overdispersion | related: stat-distributions, stat-clustered-data, dc-distributions -->
+
+A Poisson model has one number for two jobs: its variance equals its mean. Real counts often vary more, because the rate changes over time or events come in bursts. This is overdispersion. If you ignore it, standard errors are too small, and alarms go off too often. Compare the variance with the mean first. Then add the cause to the model, use a negative binomial, or scale the standard errors.
+
+**Example:** Ten hours bring 0, 1, 0, 2, 14, 0, 1, 12, 0 and 10 support calls. The mean is 4, but the variance is 31.8, almost 8 times as large. A Poisson model with a mean of 4 gives 12 or more calls a chance of about 1 in 1,100. It happened twice in ten hours.
+
+**Follow-ups:**
+
+- *"How much too small are the standard errors?"* By the root of the ratio. Here that is √7.9, so a factor of about 2.8.
+- *"What if there are only too many zeros?"* Some hours may be unable to have calls, such as when the line is closed. Remove those hours, or use a model with a separate part for zeros.
+
+## Why is the average wait for a bus longer than half the average gap?
+<!-- id: stat-waiting-time | related: stat-expected-value, stat-selection-bias, stat-distributions -->
+
+You are more likely to arrive in a long gap than in a short one, because it covers more time. So the gap you land in is longer than the average gap. This is the inspection paradox. The mean wait is $E[G^2] / (2E[G])$ for a gap G. It equals half the mean gap only if all gaps are the same.
+
+**Example:** Buses leave gaps of 2 and 18 minutes in turn. The average gap is 10 minutes. But 90% of the time falls into a long gap, where you wait 9 minutes on average. In total: 0.1 × 1 + 0.9 × 9 = 8.2 minutes, not 5.
+
+**Follow-ups:**
+
+- *"What if the buses arrive completely at random?"* With exponential gaps of mean 10, the mean wait is also 10 minutes, no matter how long ago the last bus left.
+- *"Where else does this happen?"* If you sample the jobs running right now, long jobs appear too often. If you ask students about their class size, large classes are counted more often.
+
+## What can you say about a tail without knowing the distribution?
+<!-- id: stat-tail-bounds | related: stat-heavy-tails, stat-sample-mean, stat-expected-value, dc-simulation-error -->
+
+Use a bound that holds for every distribution. It is safe but often loose.
+
+| Bound | Needs | Says |
+| --- | --- | --- |
+| Markov | values of 0 or more, the mean | P(X ≥ a) ≤ mean / a |
+| Chebyshev | mean and variance | at most 1 / k² lies k or more standard deviations away |
+| Hoeffding | independent values between 0 and 1 | P(the average is off by t or more) ≤ 2 exp(-2nt²) |
+
+**Example:** Response times average 200 ms with a standard deviation of 100 ms. Markov allows up to 20% of requests at 1,000 ms or more. Chebyshev lowers that to 1 / 64, or 1.6%, because 1,000 ms is 8 standard deviations away.
+
+**Follow-ups:**
+
+- *"How loose is Chebyshev?"* At 3 standard deviations it allows 11%. A normal distribution has 0.27% there.
+- *"How many labels do you need to know an accuracy within 2 points, with 95% confidence?"* Hoeffding gives 4,612. The normal approximation gives 2,401 in the worst case, an accuracy of 50%.

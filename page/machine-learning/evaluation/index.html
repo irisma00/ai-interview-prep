@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Model evaluation: machine learning interview questions | AI interview prep</title>
-<meta name="description" content="8 machine learning interview questions on Model evaluation, with answers and mock interviews: What are the training, validation and test sets for? How does k-fold cross-validation work?">
+<meta name="description" content="8 machine learning interview questions on Model evaluation, with answers and mock interviews: What are the training, validation and test sets for? How many folds should cross-validation use?">
 <link rel="canonical" href="https://irisma00.github.io/ai-interview-prep/page/machine-learning/evaluation/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Model evaluation: machine learning interview questions | AI interview prep">
-<meta property="og:description" content="8 machine learning interview questions on Model evaluation, with answers and mock interviews: What are the training, validation and test sets for? How does k-fold cross-validation work?">
+<meta property="og:description" content="8 machine learning interview questions on Model evaluation, with answers and mock interviews: What are the training, validation and test sets for? How many folds should cross-validation use?">
 <meta property="og:url" content="https://irisma00.github.io/ai-interview-prep/page/machine-learning/evaluation/">
 <meta property="og:image" content="https://irisma00.github.io/ai-interview-prep/page/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
 <header><a href="../../">Questions</a><a href="../../groups/">All groups</a></header>
 <main>
 <h1>Model evaluation: machine learning interview questions</h1>
-<ul class="toc"><li><a href="#ml-data-splits">What are the training, validation and test sets for?</a></li><li><a href="#ml-cross-validation">How does k-fold cross-validation work?</a></li><li><a href="#ml-stratified-cv">What is stratified cross-validation, and when should you use it?</a></li><li><a href="#ml-split-bug">What is wrong with a new random split for each model?</a></li><li><a href="#ml-precision-recall">What are precision, recall and F1, and when is accuracy misleading?</a></li><li><a href="#ml-roc-auc">What is a ROC curve, and when would you use PR-AUC instead?</a></li><li><a href="#ml-class-imbalance">What can you do when one class is rare?</a></li><li><a href="#ml-data-leakage">How does data leakage happen, and how do you prevent it?</a></li></ul>
+<ul class="toc"><li><a href="#ml-data-splits">What are the training, validation and test sets for?</a></li><li><a href="#ml-cross-validation">How many folds should cross-validation use?</a></li><li><a href="#ml-stratified-cv">What is stratified cross-validation, and when should you use it?</a></li><li><a href="#ml-split-bug">What is wrong with a new random split for each model?</a></li><li><a href="#ml-precision-recall">What are precision, recall and F1, and when is accuracy misleading?</a></li><li><a href="#ml-roc-auc">What is a ROC curve, and when would you use PR-AUC instead?</a></li><li><a href="#ml-class-imbalance">What can you do when one class is rare?</a></li><li><a href="#ml-data-leakage">How does data leakage happen, and how do you prevent it?</a></li></ul>
 <section id="ml-data-splits">
 <h2>What are the training, validation and test sets for?</h2>
 <details><summary>Answer</summary>
@@ -40,22 +40,53 @@
 <p><a href="../../#ml-data-splits">Mark done or take notes</a></p>
 </section>
 <section id="ml-cross-validation">
-<h2>How does k-fold cross-validation work?</h2>
+<h2>How many folds should cross-validation use?</h2>
 <details><summary>Answer</summary>
-<p>Cross-validation lets every row serve for both training and validation, but never in the same round. You divide the rows into k groups, called folds. In each of k rounds, one fold is held out for scoring and the model is trained on the rest. The mean of the round scores is the estimate. Use it when a single validation set would be too small to trust. Skip it when one training run is already very expensive.</p>
-<p><strong>Example:</strong> You have 240 apartments and use 4 folds, so every round trains on 180 and scores on 60. The mean absolute errors of the rent predictions are 31, 28, 35 and 30 euros. Their mean is 31 euros and their standard deviation is 2.9. A rival model with a mean of 30 is not clearly better.</p>
+<p>Five or ten in most cases. With k folds, each model trains on (k - 1) / k of the rows and is scored on the rest, and every row is scored once. Few folds train on less data, so the score is a little too pessimistic. Many folds cost more training runs. Before you choose the number, choose what goes into a fold: rows that belong together must stay together.</p>
+<p><strong>Example:</strong> You have 240 apartments and want to predict the rent.</p>
+<table>
+<thead>
+<tr>
+<th>Folds</th>
+<th>Rows for training</th>
+<th>Training runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>120</td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>192</td>
+<td>5</td>
+</tr>
+<tr>
+<td>10</td>
+<td>216</td>
+<td>10</td>
+</tr>
+<tr>
+<td>240 (leave one out)</td>
+<td>239</td>
+<td>240</td>
+</tr>
+</tbody>
+</table>
 </details>
 <details><summary>Mock interview</summary>
-<p><strong>Interviewer:</strong> Why not hold out 60 apartments once and be done?</p>
-<p><strong>Candidate:</strong> The result would depend on which 60 I happened to draw. In a set this small, a few unusual apartments can move the error a lot. With folds, all 240 get scored.</p>
-<p><strong>Interviewer:</strong> Then why not use 240 folds?</p>
-<p><strong>Candidate:</strong> That is leave-one-out. It is a valid choice, but it needs 240 training runs. With 5 or 10 folds I usually learn enough for far less compute.</p>
-<p><strong>Interviewer:</strong> Some apartments are in the same building. Does that matter?</p>
-<p><strong>Candidate:</strong> Yes. Neighbors have similar rents, so the model could look up the building instead of learning what drives the price. I assign whole buildings to folds.</p>
-<p><strong>Interviewer:</strong> You use the folds to tune 50 settings. Is the best mean score an honest estimate?</p>
-<p><strong>Candidate:</strong> It is a little optimistic, because I selected on it. I would keep a separate test set, or use nested cross-validation: inner folds tune, and outer folds only score.</p>
-<p><strong>Interviewer:</strong> What do you deploy in the end?</p>
-<p><strong>Candidate:</strong> One new model, fitted on all 240 rows with the settings I selected. The fold models only existed to measure.</p>
+<p><strong>Interviewer:</strong> You have 240 apartments. How many folds?</p>
+<p><strong>Candidate:</strong> I would start with 10. Each model then sees 216 rows, close to what the final model gets. Ten runs are cheap at this size.</p>
+<p><strong>Interviewer:</strong> Why not 240 folds?</p>
+<p><strong>Candidate:</strong> It costs 24 times as many runs for 23 more training rows. I would rather repeat the 10 folds with new random splits, to see how much the score depends on the split.</p>
+<p><strong>Interviewer:</strong> Some apartments are in the same building.</p>
+<p><strong>Candidate:</strong> Then I put whole buildings into folds. Otherwise the model recognizes the building, and the score is too good for a new one.</p>
+<p><strong>Interviewer:</strong> You try 50 settings and keep the best score. Can I report it?</p>
+<p><strong>Candidate:</strong> No, it is too optimistic, because I chose it for being the best. I would report a separate test set, or use nested cross-validation: an inner loop picks the settings, an outer loop scores.</p>
+<p><strong>Interviewer:</strong> When would you use no folds at all?</p>
+<p><strong>Candidate:</strong> When one training run takes days, or when there is so much data that a single validation set is already precise.</p>
 </details>
 <p><a href="../../#ml-cross-validation">Mark done or take notes</a></p>
 </section>

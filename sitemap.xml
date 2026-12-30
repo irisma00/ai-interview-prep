@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/coding/arrays-and-hashing/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/coding/backtracking/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/coding/binary-search/</loc><lastmod>2026-12-26</lastmod></url>
@@ -17,7 +17,7 @@
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/coding/two-pointers/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/data-coding/cleaning-and-transforms/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/data-coding/correlation-and-regression/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/data-coding/descriptive-stats/</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/data-coding/descriptive-stats/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/data-coding/entropy-and-loss/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/data-coding/general-patterns/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/data-coding/model-evaluation/</loc><lastmod>2026-12-26</lastmod></url>
@@ -29,20 +29,20 @@
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/coding-tasks/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/computer-vision/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/data-and-features/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/evaluation/</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/evaluation/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/fundamentals/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/linear-models-and-optimization/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/neural-networks/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/sequence-models/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/trees-and-ensembles/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/machine-learning/unsupervised-and-dimensionality/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/bayesian-and-causal/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/communication/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/descriptive/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/inference-and-tests/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/probability-and-distributions/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/regression/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/time-series-and-missing-data/</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/bayesian-and-causal/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/descriptive/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/experiments/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/inference-and-tests/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/probability-and-distributions/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/regression/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/statistics/time-series-and-missing-data/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/nlp/language-models-and-evaluation/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/nlp/text-processing/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/nlp/text-representation/</loc><lastmod>2026-12-26</lastmod></url>
@@ -64,5 +64,5 @@
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/llm-agents/safety/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/llm-agents/system-design/</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://irisma00.github.io/ai-interview-prep/page/llm-agents/tools-and-mcp/</loc><lastmod>2026-12-26</lastmod></url>
-<url><loc>https://irisma00.github.io/ai-interview-prep/page/groups/</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://irisma00.github.io/ai-interview-prep/page/groups/</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>

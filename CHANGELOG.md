@@ -4,6 +4,8 @@
 
 - One plain page per question group, a sitemap and link previews
 - Shorter titles for eight questions
+- Statistics: 30 questions based on an outside list are gone, 37 of our own are new, with a group on experiments
+- One new question on cross-validation replaces the old one
 
 ## 1.0.0
 
